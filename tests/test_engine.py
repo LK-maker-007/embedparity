@@ -65,6 +65,13 @@ def snapshot(tmp_path_factory: pytest.TempPathFactory) -> Path:
     }
     for name, content in legacy.items():
         (path / name).write_text(json.dumps(content), encoding="utf-8")
+    # The current huggingface_hub links large files through the repository's blobs/ into the cache-wide blobs/
+    store = root / "blobs" / "ab" / "weights"
+    store.parent.mkdir(parents=True)
+    (path / "model.safetensors").rename(store)
+    (root / "models--embedparity--tiny" / "blobs").mkdir()
+    (root / "models--embedparity--tiny" / "blobs" / "weights").symlink_to("../../blobs/ab/weights")
+    (path / "model.safetensors").symlink_to("../../blobs/weights")
     return path
 
 

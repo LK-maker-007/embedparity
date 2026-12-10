@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import time
@@ -135,8 +136,22 @@ def tei_server(
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         run += ["-v", f"{DATA_DIR}:/data", image, "--model-id", model_id, "--revision", revision]
     else:
-        # Snapshot files are relative symlinks into ../../blobs, so the whole repository directory is mounted
-        run += ["-v", f"{mount.parent.parent}:/repo:ro", image, "--model-id", f"/repo/snapshots/{mount.name}"]
+        hub, repository = mount.parent.parent.parent, mount.parent.parent.name
+        if mount.parent.name != "snapshots" or not repository.startswith("models--"):
+            raise ValueError(f"{mount} is not a snapshot directory inside a Hub cache")
+        # Snapshot files link into the repository's blobs/, and new downloads link on into the cache-wide blobs/
+        for path in mount.rglob("*"):
+            if path.is_dir():
+                continue
+            hop, hops = path, 0
+            while hop.is_symlink() and hops < 8:
+                target = Path(os.readlink(hop))
+                if target.is_absolute():
+                    raise ValueError(f"{hop} links to the absolute path {target}, which the container cannot see")
+                hop, hops = hop.parent / target, hops + 1
+            if hop.is_symlink() or not hop.is_file() or not hop.resolve().is_relative_to(hub.resolve()):
+                raise ValueError(f"{path} does not resolve to a file under {hub}")
+        run += ["-v", f"{hub}:/hub:ro", image, "--model-id", f"/hub/{repository}/snapshots/{mount.name}"]
     _docker(*run, "--json-output")
     try:
         base_url = f"http://127.0.0.1:{port}"

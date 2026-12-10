@@ -133,17 +133,62 @@ def test_the_server_is_yielded_only_after_health(stub: StubTei, monkeypatch, tmp
     assert (tmp_path / "tei.log").read_text(encoding="utf-8") == CANDLE_LINE
 
 
+def hub_snapshot(hub: Path) -> Path:
+    snapshot = hub / "models--org--model" / "snapshots" / "abc"
+    snapshot.mkdir(parents=True)
+    (snapshot / "config.json").write_text("{}", encoding="utf-8")
+    (hub / "blobs" / "ab").mkdir(parents=True)
+    (hub / "blobs" / "ab" / "abcd").write_bytes(b"weights")
+    (hub / "models--org--model" / "blobs").mkdir()
+    (hub / "models--org--model" / "blobs" / "abcd").symlink_to("../../blobs/ab/abcd")
+    (snapshot / "model.safetensors").symlink_to("../../blobs/abcd")
+    return snapshot
+
+
 def test_a_mounted_snapshot_replaces_the_hub_download(stub: StubTei, monkeypatch, tmp_path: Path) -> None:
     docker = FakeDocker()
     monkeypatch.setattr(tei, "_docker", docker)
+    snapshot = hub_snapshot(tmp_path)
 
-    snapshot = tmp_path / "models--org--model" / "snapshots" / "abc"
     with tei_server(IMAGE, DIGEST, "org/model", "abc", stub.port, tmp_path / "tei.log", mount=snapshot):
         pass
 
     run = next(call for call in docker.calls if call[:2] == ("run", "-d"))
-    assert f"{tmp_path / 'models--org--model'}:/repo:ro" in run
-    assert run[run.index("--model-id") + 1] == "/repo/snapshots/abc" and "--revision" not in run
+    assert f"{tmp_path}:/hub:ro" in run
+    assert run[run.index("--model-id") + 1] == "/hub/models--org--model/snapshots/abc" and "--revision" not in run
+
+
+@pytest.mark.parametrize(
+    ("case", "message"),
+    [
+        ("absolute", "links to the absolute path"),
+        ("outside-the-hub", "model.safetensors does not resolve to a file under"),
+        ("dangling", "model.safetensors does not resolve to a file under"),
+    ],
+)
+def test_a_snapshot_the_container_cannot_resolve_is_refused(case: str, message: str, monkeypatch, tmp_path) -> None:
+    docker = FakeDocker()
+    monkeypatch.setattr(tei, "_docker", docker)
+    hub = tmp_path / "hub"
+    snapshot = hub_snapshot(hub)
+    (tmp_path / "outside").write_bytes(b"weights")
+    link = {
+        "absolute": str(hub / "blobs" / "ab" / "abcd"),
+        "outside-the-hub": "../../../outside",
+        "dangling": "../../blobs/ab/missing",
+    }[case]
+    repository_blob = hub / "models--org--model" / "blobs" / "abcd"
+    repository_blob.unlink()
+    repository_blob.symlink_to(link)
+    assert (repository_blob.resolve() == (tmp_path / "outside").resolve()) == (case == "outside-the-hub")
+
+    with (
+        pytest.raises(ValueError, match=message),
+        tei_server(IMAGE, DIGEST, "org/model", "abc", 1, tmp_path / "tei.log", mount=snapshot),
+    ):
+        pass
+
+    assert not any(call[:2] == ("run", "-d") for call in docker.calls)
 
 
 def test_an_early_exit_keeps_the_log_and_removes_the_container(stub: StubTei, monkeypatch, tmp_path: Path) -> None:
