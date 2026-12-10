@@ -1,0 +1,7 @@
+# Planning, research archive and working notes live in a separate private repository
+internal/
+
+__pycache__/
+.venv/
+.ruff_cache/
+*.egg-info/

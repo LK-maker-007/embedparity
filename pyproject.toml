@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "embedparity"
+version = "0.1.0"
+description = "Retrieval quality lost when embedding models are served through inference engines"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "mteb==2.28.2",
+    "sentence-transformers==6.3.0",
+    "transformers==5.27.0",
+    "tokenizers==0.23.3",
+    "torch==2.15.0",
+    "numpy",
+    "pytrec-eval-terrier",
+    "huggingface-hub",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff==0.16.4"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.setuptools]
+packages = ["embedparity"]
+
+[tool.ruff]
+line-length = 119
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM", "C4"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["embedparity"]
+required-imports = ["from __future__ import annotations"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
