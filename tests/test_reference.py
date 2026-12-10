@@ -181,3 +181,29 @@ def test_run_mteb_reference_records_and_scores(
     monkeypatch.setattr(reference, "EXPECTED_TEXTS", {"SciFact": {"query": 300, "document": 5183}})
     with pytest.raises(ValueError, match="expected"):
         run_mteb_reference("org/model", REVISION, ["SciFact"], tmp_path / "ref2")
+
+
+def test_the_device_reaches_sentence_transformers_and_mteb(
+    snapshot: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    devices: list[str] = []
+
+    def spy(*args, device, **kwargs):
+        devices.append(device)
+        return SentenceTransformer(*args, device="cpu", **kwargs)
+
+    monkeypatch.setattr(reference, "SentenceTransformer", spy)
+    load_reference_model(snapshot, drop_dense=True, device="cuda")
+    assert devices == ["cuda", "cuda"]
+
+    seen: dict[str, str] = {}
+
+    def get_model(name, revision, device, model_kwargs):
+        seen["device"] = device
+        raise RuntimeError("stopped after get_model")
+
+    monkeypatch.setattr(reference, "hf_hub_download", lambda repo, name, revision: str(snapshot / name))
+    monkeypatch.setattr(mteb, "get_model", get_model)
+    with pytest.raises(RuntimeError, match="stopped after get_model"):
+        run_mteb_reference("org/model", REVISION, ["SciFact"], tmp_path / "ref", device="cuda")
+    assert seen == {"device": "cuda"}

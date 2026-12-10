@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Builds the session tarball from the committed code plus the inputs that live outside git.
+set -euo pipefail
+
+out_dir="${1:?usage: session/build.sh OUT_DIR}"
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+dirty="$(git status --porcelain --untracked-files=all -- . ':!results')"
+if [ -n "$dirty" ]; then
+    echo "$dirty"
+    echo "refusing: commit these first, the tarball must come from a clean commit"
+    exit 1
+fi
+commit="$(git rev-parse HEAD)"
+commit_time="$(git log -1 --format=%ct)"
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/embedparity"
+git archive "$commit" | tar -x -C "$stage/embedparity"
+
+mkdir -p "$stage/embedparity/results/pins" "$stage/embedparity/results/reference/labse" \
+    "$stage/embedparity/results/gpu-gate" "$stage/embedparity/bin"
+cp results/pins/images.json "$stage/embedparity/results/pins/"
+cp results/reference/labse/strings.json results/reference/labse/reproduce.json "$stage/embedparity/results/reference/labse/"
+cp results/gpu-gate/e5-cpu.npz results/gpu-gate/qwen3-cpu.npz "$stage/embedparity/results/gpu-gate/"
+cp "$(command -v uv)" "$stage/embedparity/bin/uv"
+
+.venv/bin/python - "$stage/embedparity" "$commit" "$commit_time" <<'EOF'
+import hashlib, json, sys
+from pathlib import Path
+import numpy as np
+
+stage, commit, commit_time = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+full = Path("results/reference/labse/arrays.npz")
+arrays = np.load(full)
+np.savez(stage / "results/reference/labse/arrays.npz", erf=arrays["erf"], floor=arrays["floor"])
+added = sorted(p for p in (stage / "results").rglob("*") if p.is_file()) + [stage / "bin/uv"]
+record = {
+    "commit": commit,
+    "commit_time": commit_time,
+    "reduced_from": {str(full): hashlib.sha256(full.read_bytes()).hexdigest()},
+    "files": {str(p.relative_to(stage)): hashlib.sha256(p.read_bytes()).hexdigest() for p in added},
+}
+(stage / "provenance.json").write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+print(f"provenance: commit {commit}, {len(record['files'])} added files")
+EOF
+
+mkdir -p "$out_dir"
+tarball="$out_dir/embedparity-${commit:0:12}.tar.gz"
+# Fixed order, owners, modes and times, and gzip without a timestamp, so one commit always gives one sha256
+tar --sort=name --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' --mtime="@$commit_time" \
+    -C "$stage" -cf - embedparity | gzip -n > "$tarball"
+echo "tarball: $tarball, $(stat -c %s "$tarball") bytes"
+sha256sum "$tarball"

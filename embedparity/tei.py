@@ -29,6 +29,10 @@ _FIRST_ORT_VERSION = (1, 7, 2)
 _FIRST_TOKENIZE_VERSION = (1, 0, 0)
 
 
+class ContainerOutOfMemory(RuntimeError):
+    pass
+
+
 @dataclass(frozen=True)
 class TeiServer:
     base_url: str
@@ -79,11 +83,21 @@ def parse_backend(log: str, version: str) -> str:
     raise ValueError(f"TEI {version} log shows neither a Candle start line nor a working ORT backend")
 
 
+def memory_bytes(memory: str) -> int:
+    match = re.fullmatch(r"([1-9][0-9]*)([kmg])", memory)
+    if match is None:
+        raise ValueError(f"{memory!r} is not a Docker memory size such as 8g")
+    return int(match.group(1)) * 1024 ** ("kmg".index(match.group(2)) + 1)
+
+
 def _wait_healthy(base_url: str, name: str) -> None:
     deadline = time.monotonic() + HEALTH_TIMEOUT_S
     while time.monotonic() < deadline:
         if _docker("inspect", "--format", "{{.State.Running}}", name).strip() != "true":
-            raise RuntimeError(f"Container {name} stopped before it was healthy:\n{_docker('logs', name)}")
+            logs = _docker("logs", name)
+            if _docker("inspect", "--format", "{{.State.OOMKilled}}", name).strip() == "true":
+                raise ContainerOutOfMemory(f"Container {name} was killed for memory before it was healthy:\n{logs}")
+            raise RuntimeError(f"Container {name} stopped before it was healthy:\n{logs}")
         try:
             status, _ = _request("GET", base_url + "/health")
         except (urllib.error.URLError, ConnectionError, TimeoutError):
@@ -111,7 +125,14 @@ def tei_server(
     log_path: Path,
     *,
     mount: Path | None = None,
+    cpus: str = CPU_SET,
+    memory: str = MEMORY_LIMIT,
+    max_batch_tokens: int | None = None,
 ) -> Iterator[TeiServer]:
+    physical = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    # A limit near the machine's RAM lets one container push the whole machine into an out-of-memory kill
+    if memory_bytes(memory) > 0.75 * physical:
+        raise ValueError(f"--memory {memory} is over three quarters of this machine's {physical / 2**30:.1f} GiB")
     version = _image_version(image)
     repo_digests = json.loads(_docker("image", "inspect", "--format", "{{json .RepoDigests}}", image))
     if not any(entry.endswith(f"@{digest}") for entry in repo_digests):
@@ -125,9 +146,9 @@ def tei_server(
         "--name",
         name,
         "--cpuset-cpus",
-        CPU_SET,
+        cpus,
         "--memory",
-        MEMORY_LIMIT,
+        memory,
         "-p",
         f"127.0.0.1:{port}:80",
     ]
@@ -152,6 +173,8 @@ def tei_server(
             if hop.is_symlink() or not hop.is_file() or not hop.resolve().is_relative_to(hub.resolve()):
                 raise ValueError(f"{path} does not resolve to a file under {hub}")
         run += ["-v", f"{hub}:/hub:ro", image, "--model-id", f"/hub/{repository}/snapshots/{mount.name}"]
+    if max_batch_tokens is not None:
+        run += ["--max-batch-tokens", str(max_batch_tokens)]
     _docker(*run, "--json-output")
     try:
         base_url = f"http://127.0.0.1:{port}"

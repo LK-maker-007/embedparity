@@ -79,11 +79,13 @@ def _texts_by_prompt_type(calls: Sequence[RecordedCall]) -> Counter[str | None]:
     return counts
 
 
-def run_mteb_reference(model_name: str, revision: str, tasks: Sequence[str], out_dir: Path) -> ReferenceRun:
+def run_mteb_reference(
+    model_name: str, revision: str, tasks: Sequence[str], out_dir: Path, *, device: str = "cpu"
+) -> ReferenceRun:
     if out_dir.exists():
         raise FileExistsError(f"Refusing to reuse {out_dir}")
     _check_snapshot(Path(hf_hub_download(model_name, "config.json", revision=revision)).parent, revision)
-    wrapper = mteb.get_model(model_name, revision=revision, device="cpu", model_kwargs={"dtype": torch.float32})
+    wrapper = mteb.get_model(model_name, revision=revision, device=device, model_kwargs={"dtype": torch.float32})
     model = wrapper.model
     _check_float32(model)
     _check_text_only(model)
@@ -192,11 +194,11 @@ def fetch_snapshot(model_id: str, revision: str) -> Path:
 
 
 def load_reference_model(
-    snapshot: Path, *, hidden_act: str | None = None, drop_dense: bool = False
+    snapshot: Path, *, hidden_act: str | None = None, drop_dense: bool = False, device: str = "cpu"
 ) -> SentenceTransformer:
     model = SentenceTransformer(
         str(snapshot),
-        device="cpu",
+        device=device,
         model_kwargs={"dtype": torch.float32},
         config_kwargs={"hidden_act": hidden_act} if hidden_act is not None else None,
     )
@@ -204,7 +206,7 @@ def load_reference_model(
         kept = [module for module in model if not isinstance(module, Dense)]
         if len(kept) == len(model):
             raise ValueError(f"{snapshot} has no Dense module to drop")
-        model = SentenceTransformer(modules=kept, device="cpu")
+        model = SentenceTransformer(modules=kept, device=device)
     _check_float32(model)
     _check_text_only(model)
     if hidden_act is not None:

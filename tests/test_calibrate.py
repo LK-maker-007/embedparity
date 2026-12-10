@@ -3,24 +3,35 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
+import torch
 
 import embedparity.calibrate as calibrate
 from embedparity.calibrate import (
     CASES,
     MODELS,
     STAGES,
+    Machine,
     combine_labels,
+    configure_cuda,
     encode_counts,
     equal_length_groups,
+    gate_gpu,
     held_out_texts,
     long_inputs,
+    machine_from_env,
     main,
     mechanism_part,
+    parse_cpus,
+    run_stage,
     truncate_ids,
 )
+from embedparity.tei import ContainerOutOfMemory
 
 
 def words(text: str) -> int:
@@ -144,8 +155,372 @@ def test_the_command_line_takes_exactly_one_command() -> None:
 
 
 def test_limit_cpus_pins_the_process_and_torch() -> None:
-    script = "import os, torch; from embedparity.calibrate import limit_cpus; limit_cpus(4); "
+    script = "import os, torch; from embedparity.calibrate import limit_cpus; limit_cpus((0, 1, 2, 3)); "
     script += "print(sorted(os.sched_getaffinity(0)), torch.get_num_threads())"
     output = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True).stdout
 
     assert output.strip() == "[0, 1, 2, 3] 4"
+
+
+def test_machine_settings_default_to_the_laptop_and_parse_cpu_lists() -> None:
+    assert machine_from_env({}) == Machine("cpu", (0, 1, 2, 3), "8g", "math")
+    box = machine_from_env(
+        {
+            "EMBEDPARITY_DEVICE": "cuda",
+            "EMBEDPARITY_CPUS": "8-15",
+            "EMBEDPARITY_MEMORY": "24g",
+            "EMBEDPARITY_ATTENTION": "efficient",
+        }
+    )
+
+    assert box == Machine("cuda", tuple(range(8, 16)), "24g", "efficient")
+    assert box.cpu_set == "8,9,10,11,12,13,14,15"
+    assert parse_cpus("0,2,4-6") == (0, 2, 4, 5, 6)
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("EMBEDPARITY_CPUS", "a"),
+        ("EMBEDPARITY_CPUS", ""),
+        ("EMBEDPARITY_CPUS", "3-1"),
+        ("EMBEDPARITY_CPUS", "0,0-1"),
+        ("EMBEDPARITY_DEVICE", "gpu"),
+        ("EMBEDPARITY_MEMORY", "8 g"),
+        ("EMBEDPARITY_MEMORY", "0g"),
+        ("EMBEDPARITY_ATTENTION", "flash"),
+    ],
+)
+def test_bad_machine_settings_are_refused(name: str, value: str) -> None:
+    with pytest.raises(ValueError, match=name):
+        machine_from_env({name: value})
+
+
+def test_configure_cuda_refuses_without_the_cublas_setting(monkeypatch) -> None:
+    monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG", raising=False)
+
+    with pytest.raises(RuntimeError, match="CUBLAS_WORKSPACE_CONFIG"):
+        configure_cuda("math")
+
+
+def test_configure_cuda_refuses_without_exactly_one_gpu(monkeypatch) -> None:
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
+    with pytest.raises(RuntimeError, match="exactly one visible CUDA device, found 0"):
+        configure_cuda("math")
+
+
+def unit_rows(count: int, seed: int) -> np.ndarray:
+    rows = np.random.default_rng(seed).standard_normal((count, 8)).astype(np.float32)
+    return rows / np.linalg.norm(rows, axis=1, keepdims=True)
+
+
+def prepare_gate(tmp_path: Path, monkeypatch, served: list[np.ndarray], recorded_sha: str | None = None) -> np.ndarray:
+    texts = ["first text", "second text", "third text"]
+    cpu = unit_rows(3, seed=1)
+    sha = recorded_sha if recorded_sha is not None else calibrate._texts_sha256(texts)
+    np.savez(tmp_path / "e5-cpu.npz", vectors=cpu, texts=np.array(texts), texts_sha256=np.array(sha))
+    monkeypatch.setattr(calibrate, "GATE_DIR", tmp_path)
+    monkeypatch.setattr(calibrate, "fetch_snapshot", lambda name, revision: tmp_path)
+    monkeypatch.setattr(calibrate, "load_reference_model", lambda snapshot, device: object())
+    answers = iter(served)
+    monkeypatch.setattr(calibrate, "encode_reference", lambda model, texts, batch: next(answers))
+    return cpu
+
+
+def test_the_gate_passes_a_device_that_reproduces_the_cpu_sample(tmp_path: Path, monkeypatch) -> None:
+    cpu = unit_rows(3, seed=1)
+    prepare_gate(tmp_path, monkeypatch, [cpu.copy(), cpu.copy()])
+
+    assert gate_gpu("e5") is True
+    record = json.loads((tmp_path / "e5-math.json").read_text(encoding="utf-8"))
+    assert record["passed"] and record["below_tau"] == 0 and record["identical_twice"]
+
+
+def test_the_gate_fails_a_row_below_tau(tmp_path: Path, monkeypatch) -> None:
+    cpu = unit_rows(3, seed=1)
+    moved = cpu.copy()
+    moved[1] = unit_rows(1, seed=7)[0]
+    prepare_gate(tmp_path, monkeypatch, [moved, moved.copy()])
+
+    assert gate_gpu("e5") is False
+    record = json.loads((tmp_path / "e5-math.json").read_text(encoding="utf-8"))
+    assert record["below_tau"] == 1 and record["below_tau_rows"] == [1]
+
+
+def test_the_gate_fails_a_device_that_differs_from_itself(tmp_path: Path, monkeypatch) -> None:
+    cpu = unit_rows(3, seed=1)
+    nudged = cpu.copy()
+    nudged[2, 0] = np.nextafter(nudged[2, 0], np.float32(1))
+    prepare_gate(tmp_path, monkeypatch, [cpu.copy(), nudged])
+
+    assert gate_gpu("e5") is False
+    record = json.loads((tmp_path / "e5-math.json").read_text(encoding="utf-8"))
+    assert record["below_tau"] == 0 and not record["identical_twice"]
+
+
+def test_the_gate_refuses_a_sample_whose_texts_do_not_match_their_hash(tmp_path: Path, monkeypatch) -> None:
+    cpu = unit_rows(3, seed=1)
+    prepare_gate(tmp_path, monkeypatch, [cpu, cpu], recorded_sha="0" * 64)
+
+    with pytest.raises(ValueError, match="do not match"):
+        gate_gpu("e5")
+
+
+def prepare_labse_gate(tmp_path: Path, monkeypatch, gpu_scores: dict[str, float], floor: np.ndarray) -> np.ndarray:
+    unique = [f"string {i}" for i in range(4)]
+    erf, cpu_floor = unit_rows(4, seed=2), unit_rows(4, seed=3)
+    ref = tmp_path / "reference"
+    ref.mkdir()
+    np.savez(ref / "arrays.npz", erf=erf, floor=cpu_floor)
+    (ref / "strings.json").write_text(json.dumps({"unique": unique}), encoding="utf-8")
+    (ref / "reproduce.json").write_text(json.dumps({"R": MODELS["labse"].published}), encoding="utf-8")
+    monkeypatch.setattr(calibrate, "GATE_DIR", tmp_path / "gate")
+    monkeypatch.setattr(calibrate, "_reference_dir", lambda model: ref)
+    monkeypatch.setattr(calibrate, "fetch_snapshot", lambda name, revision: tmp_path)
+    monkeypatch.setattr(calibrate, "load_reference_model", lambda snapshot, device: object())
+    run = SimpleNamespace(calls=[], scores=gpu_scores)
+    monkeypatch.setattr(calibrate, "run_mteb_reference", lambda name, revision, tasks, out, device: run)
+    monkeypatch.setattr(calibrate, "_task_strings", lambda calls: ({}, unique))
+    monkeypatch.setattr(calibrate, "_first_vectors", lambda calls, keyed, texts: erf.copy())
+    monkeypatch.setattr(
+        calibrate, "encode_reference", lambda model, texts, batch: floor.copy() if batch == 1 else erf[: len(texts)]
+    )
+    return cpu_floor
+
+
+def test_the_labse_gate_passes_when_every_check_holds(tmp_path: Path, monkeypatch) -> None:
+    prepare_labse_gate(tmp_path, monkeypatch, dict(MODELS["labse"].published), unit_rows(4, seed=3))
+
+    assert gate_gpu("labse") is True
+    record = json.loads((tmp_path / "gate" / "labse-math.json").read_text(encoding="utf-8"))
+    assert record["gpu_minus_cpu"] == {"SciFact": 0.0, "STS12": 0.0} and record["below_tau_floor_rows"] == []
+
+
+def test_the_labse_gate_fails_a_floor_row_below_tau(tmp_path: Path, monkeypatch) -> None:
+    moved = unit_rows(4, seed=3)
+    moved[2] = unit_rows(1, seed=9)[0]
+    prepare_labse_gate(tmp_path, monkeypatch, dict(MODELS["labse"].published), moved)
+
+    assert gate_gpu("labse") is False
+    record = json.loads((tmp_path / "gate" / "labse-math.json").read_text(encoding="utf-8"))
+    assert record["below_tau"] == 0 and record["below_tau_floor_rows"] == [2]
+
+
+def test_the_labse_gate_fails_a_score_away_from_the_published_one(tmp_path: Path, monkeypatch) -> None:
+    scores = dict(MODELS["labse"].published)
+    scores["STS12"] += 0.0021
+    prepare_labse_gate(tmp_path, monkeypatch, scores, unit_rows(4, seed=3))
+
+    assert gate_gpu("labse") is False
+    record = json.loads((tmp_path / "gate" / "labse-math.json").read_text(encoding="utf-8"))
+    assert record["below_tau_floor"] == 0 and record["published_gap"]["STS12"] > calibrate.REPRODUCTION_TOLERANCE
+
+
+def test_the_memory_probe_records_running_out_of_memory(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(calibrate, "MACHINE", Machine("cuda", (0,), "24g", "math"))
+    monkeypatch.setattr(calibrate, "GATE_DIR", tmp_path)
+    monkeypatch.setattr(calibrate, "fetch_snapshot", lambda name, revision: tmp_path)
+    tokenizer = SimpleNamespace(tokenizer=lambda text: {"input_ids": text.split()})
+    monkeypatch.setattr(calibrate, "load_reference_model", lambda snapshot, device: [tokenizer])
+    corpus = {"title": ["", "b"], "text": ["one two three", "four"]}
+    task = SimpleNamespace(load_data=lambda: None, dataset={"default": {"test": {"corpus": corpus}}})
+    monkeypatch.setattr(calibrate.mteb, "get_task", lambda name: task)
+
+    def out_of_memory(model, texts, batch):
+        raise torch.OutOfMemoryError("CUDA out of memory")
+
+    monkeypatch.setattr(calibrate, "encode_reference", out_of_memory)
+    for name in ("reset_peak_memory_stats", "synchronize"):
+        monkeypatch.setattr(torch.cuda, name, lambda: None)
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda: 23 * 2**30)
+    monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda: 23.5 * 2**30)
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda: (0.5 * 2**30, 24 * 2**30))
+    monkeypatch.setattr(calibrate, "machine_record", lambda: {"device": "cuda"})
+
+    calibrate.memory_probe("qwen3")
+
+    record = json.loads((tmp_path / "qwen3-memory-math.json").read_text(encoding="utf-8"))
+    assert record["oom"] is True and record["tokens_max"] == 3 and record["peak_reserved_gib"] == 23.5
+    assert record["device_used_gib"] == 23.5
+    with pytest.raises(FileExistsError):
+        calibrate.memory_probe("qwen3")
+
+
+def write_gate(directory: Path, name: str, passed: bool) -> None:
+    (directory / f"{name}.json").write_text(json.dumps({"passed": passed}), encoding="utf-8")
+
+
+def test_a_cuda_stage_runs_only_behind_passed_gates(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(calibrate, "GATE_DIR", tmp_path)
+    monkeypatch.setattr(calibrate, "RESULTS", tmp_path)
+    monkeypatch.setattr(calibrate, "MACHINE", Machine("cuda", (0,), "24g", "math"))
+
+    def started(model: str) -> None:
+        raise AssertionError(f"stage b started {model} past its gate")
+
+    for name in ("reproduce", "run_case", "budget_check"):
+        monkeypatch.setattr(calibrate, name, started)
+
+    with pytest.raises(SystemExit, match="No gate file at .*labse-math.json"):
+        run_stage("b")
+    write_gate(tmp_path, "labse-math", passed=False)
+    with pytest.raises(SystemExit, match="did not pass .*labse-math.json"):
+        run_stage("b")
+    write_gate(tmp_path, "labse-math", passed=True)
+    write_gate(tmp_path, "qwen3-efficient", passed=True)
+    with pytest.raises(SystemExit, match="No gate file at .*qwen3-math.json"):
+        run_stage("b")
+    write_gate(tmp_path, "qwen3-math", passed=False)
+    with pytest.raises(SystemExit, match="did not pass .*qwen3-math.json"):
+        run_stage("b")
+
+
+def test_an_efficient_stage_runs_behind_the_math_labse_gate_and_its_own(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(calibrate, "GATE_DIR", tmp_path)
+    monkeypatch.setattr(calibrate, "RESULTS", tmp_path)
+    monkeypatch.setattr(calibrate, "MACHINE", Machine("cuda", (0,), "24g", "efficient"))
+    monkeypatch.setattr(calibrate, "_reference_dir", lambda model: tmp_path / "reference" / model)
+
+    def started(model: str) -> None:
+        raise RuntimeError(f"stage b started {model}")
+
+    for name in ("reproduce", "budget_check"):
+        monkeypatch.setattr(calibrate, name, started)
+    write_gate(tmp_path, "labse-math", passed=True)
+    write_gate(tmp_path, "qwen3-efficient", passed=True)
+
+    with pytest.raises(RuntimeError, match="stage b started qwen3"):
+        run_stage("b")
+
+
+def test_the_gate_file_names_its_attention_backend(tmp_path: Path, monkeypatch) -> None:
+    cpu = unit_rows(3, seed=1)
+    prepare_gate(tmp_path, monkeypatch, [cpu.copy(), cpu.copy()])
+    monkeypatch.setattr(calibrate, "MACHINE", Machine("cpu", (0,), "8g", "efficient"))
+
+    assert gate_gpu("e5") is True
+    assert sorted(path.name for path in tmp_path.glob("e5-*.json")) == ["e5-efficient.json"]
+
+
+def prepare_budget(tmp_path: Path, monkeypatch, killed: set[tuple[str, int]], broken: str = "") -> list:
+    monkeypatch.setattr(calibrate, "RESULTS", tmp_path)
+    monkeypatch.setattr(calibrate, "_image_digests", lambda: {"1.9.4": "d", "1.10.1": "d", "1.7.4": "d"})
+    monkeypatch.setattr(calibrate, "machine_record", lambda: {"device": "cpu"})
+    monkeypatch.setattr(calibrate, "embed", lambda server, texts, batch: None)
+    started = []
+
+    @contextmanager
+    def server(image, digest, model_id, revision, port, log, *, mount, cpus, memory, max_batch_tokens):
+        tag = image.rsplit("cpu-", 1)[1]
+        started.append((tag, max_batch_tokens))
+        if (tag, max_batch_tokens) in killed:
+            raise ContainerOutOfMemory("Container x was killed for memory before it was healthy:\nlogs")
+        if tag == broken:
+            raise RuntimeError("Container x stopped before it was healthy:\nlogs")
+        yield object()
+
+    monkeypatch.setattr(calibrate, "tei_server", server)
+    return started
+
+
+def read_budget(tmp_path: Path) -> dict:
+    return json.loads((tmp_path / "calibration" / "qwen3-budget.json").read_text(encoding="utf-8"))
+
+
+def test_the_budget_check_keeps_8192_when_every_image_starts(tmp_path: Path, monkeypatch) -> None:
+    started = prepare_budget(tmp_path, monkeypatch, killed=set())
+
+    calibrate.budget_check("qwen3")
+
+    assert started == [("1.9.4", 8192), ("1.10.1", 8192), ("1.7.4", 8192)]
+    assert read_budget(tmp_path)["chosen"] == 8192
+
+
+def test_one_image_failing_at_8192_moves_every_image_to_4096(tmp_path: Path, monkeypatch) -> None:
+    started = prepare_budget(tmp_path, monkeypatch, killed={("1.10.1", 8192)})
+
+    calibrate.budget_check("qwen3")
+
+    assert started == [("1.9.4", 8192), ("1.10.1", 8192), ("1.9.4", 4096), ("1.10.1", 4096), ("1.7.4", 4096)]
+    record = read_budget(tmp_path)
+    assert record["chosen"] == 4096
+    assert {
+        "case": "q3-1101",
+        "budget": 8192,
+        "started": False,
+        "error": "Container x was killed for memory before it was healthy:",
+    } in record["attempts"]
+    with pytest.raises(FileExistsError):
+        calibrate.budget_check("qwen3")
+
+
+def test_no_budget_that_starts_every_image_stops_the_cases(tmp_path: Path, monkeypatch) -> None:
+    prepare_budget(tmp_path, monkeypatch, killed={("1.9.4", 8192), ("1.9.4", 4096)})
+
+    with pytest.raises(SystemExit, match="no candidate budget"):
+        calibrate.budget_check("qwen3")
+    assert read_budget(tmp_path)["chosen"] is None
+    with pytest.raises(SystemExit, match="no candidate budget started every image"):
+        calibrate._case_budget(CASES["q3-194"])
+
+
+def test_a_failure_other_than_memory_is_not_taken_for_a_budget_miss(tmp_path: Path, monkeypatch) -> None:
+    prepare_budget(tmp_path, monkeypatch, killed=set(), broken="1.10.1")
+
+    with pytest.raises(RuntimeError, match="stopped before it was healthy"):
+        calibrate.budget_check("qwen3")
+    assert not (tmp_path / "calibration" / "qwen3-budget.json").exists()
+
+
+def test_only_budgeted_cases_need_a_budget(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(calibrate, "RESULTS", tmp_path)
+
+    assert calibrate._case_budget(CASES["e5-1101"]) is None
+    with pytest.raises(SystemExit, match="q3-1101 needs a token budget"):
+        calibrate.run_case("q3-1101")
+    assert not (tmp_path / "calibration" / "q3-1101").exists()
+
+
+def test_run_case_starts_tei_at_the_chosen_budget(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(calibrate, "RESULTS", tmp_path)
+    (tmp_path / "calibration").mkdir()
+    (tmp_path / "calibration" / "qwen3-budget.json").write_text(json.dumps({"chosen": 4096}), encoding="utf-8")
+    ref = tmp_path / "reference" / "qwen3"
+    ref.mkdir(parents=True)
+    np.savez(ref / "arrays.npz", erf=unit_rows(2, seed=1), probe_erf=unit_rows(1, seed=2))
+    (ref / "strings.json").write_text(json.dumps({"keyed": [], "unique": ["a", "b"]}), encoding="utf-8")
+    (ref / "held_out.json").write_text(json.dumps({"prompt": "", "texts": ["q"]}), encoding="utf-8")
+    (ref / "reproduce.json").write_text(json.dumps({"floor": {"d_ref": 0}}), encoding="utf-8")
+    monkeypatch.setattr(calibrate, "_image_digests", lambda: {"1.10.1": "d"})
+    monkeypatch.setattr(calibrate, "fetch_snapshot", lambda name, revision: tmp_path)
+    model = [SimpleNamespace(tokenizer=None)]
+    monkeypatch.setattr(calibrate, "load_reference_model", lambda snapshot, hidden_act, device: model)
+    seen = {}
+
+    def server(*args, **kwargs):
+        seen.update(kwargs)
+        raise RuntimeError("stopped once tei_server was called")
+
+    monkeypatch.setattr(calibrate, "tei_server", server)
+
+    with pytest.raises(RuntimeError, match="stopped once tei_server was called"):
+        calibrate.run_case("q3-1101")
+    assert seen["max_batch_tokens"] == 4096
+
+
+def test_a_stage_runs_the_budget_check_before_its_first_budgeted_model(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(calibrate, "RESULTS", tmp_path)
+    calls = []
+    monkeypatch.setattr(calibrate, "budget_check", lambda model: calls.append(("check", model)))
+
+    def reproduce(model: str) -> None:
+        calls.append(("reproduce", model))
+        raise RuntimeError("stopped at the reference")
+
+    monkeypatch.setattr(calibrate, "reproduce", reproduce)
+    for stage in ("b", "c"):
+        with pytest.raises(RuntimeError, match="stopped at the reference"):
+            run_stage(stage)
+
+    assert calls == [("check", "qwen3"), ("reproduce", "qwen3"), ("reproduce", "e5")]

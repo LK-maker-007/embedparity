@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 import embedparity.tei as tei
-from embedparity.tei import TeiServer, embed, parse_backend, tei_server, tokenize
+from embedparity.tei import ContainerOutOfMemory, TeiServer, embed, parse_backend, tei_server, tokenize
 
 DIGEST = "sha256:65757d88aaaa"
 IMAGE = "ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1"
@@ -65,7 +65,10 @@ class StubTei:
 
 
 class FakeDocker:
-    def __init__(self, running: str = "true", digests: tuple[str, ...] = (f"ghcr.io/x@{DIGEST}",)) -> None:
+    def __init__(
+        self, running: str = "true", digests: tuple[str, ...] = (f"ghcr.io/x@{DIGEST}",), oom: str = "false"
+    ) -> None:
+        self.oom = oom
         self.calls: list[tuple[str, ...]] = []
         self.running = running
         self.digests = list(digests)
@@ -77,7 +80,7 @@ class FakeDocker:
         if args[:2] == ("run", "--rm"):
             return "Usage: text-embeddings-router"
         if args[0] == "inspect":
-            return self.running
+            return self.oom if "{{.State.OOMKilled}}" in args else self.running
         if args[0] == "logs":
             return CANDLE_LINE
         return ""
@@ -156,6 +159,72 @@ def test_a_mounted_snapshot_replaces_the_hub_download(stub: StubTei, monkeypatch
     run = next(call for call in docker.calls if call[:2] == ("run", "-d"))
     assert f"{tmp_path}:/hub:ro" in run
     assert run[run.index("--model-id") + 1] == "/hub/models--org--model/snapshots/abc" and "--revision" not in run
+
+
+def test_a_memory_limit_near_the_machine_s_ram_is_refused_before_docker(
+    stub: StubTei, monkeypatch, tmp_path: Path
+) -> None:
+    docker = FakeDocker()
+    monkeypatch.setattr(tei, "_docker", docker)
+    pages = {"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 16 * 2**30 // 4096}
+    monkeypatch.setattr(tei.os, "sysconf", lambda name: pages[name])
+
+    with (
+        pytest.raises(ValueError, match="over three quarters of this machine's 16.0 GiB"),
+        tei_server(IMAGE, DIGEST, "org/model", "abc", stub.port, tmp_path / "tei.log", memory="24g"),
+    ):
+        pass
+    assert docker.calls == []
+    assert tei.memory_bytes("24g") == 25769803776 and tei.memory_bytes("512m") == 2**29
+
+
+def test_a_container_killed_for_memory_raises_its_own_error(stub: StubTei, monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(tei, "_docker", FakeDocker(running="false", oom="true"))
+
+    with (
+        pytest.raises(ContainerOutOfMemory, match="killed for memory before it was healthy"),
+        tei_server(IMAGE, DIGEST, "org/model", "abc", stub.port, tmp_path / "tei.log"),
+    ):
+        pass
+
+
+def test_a_container_stopped_for_another_reason_is_not_called_out_of_memory(
+    stub: StubTei, monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(tei, "_docker", FakeDocker(running="false", oom="false"))
+
+    with (
+        pytest.raises(RuntimeError, match="stopped before it was healthy") as caught,
+        tei_server(IMAGE, DIGEST, "org/model", "abc", stub.port, tmp_path / "tei.log"),
+    ):
+        pass
+    assert not isinstance(caught.value, ContainerOutOfMemory)
+
+
+def test_the_token_budget_reaches_docker_only_when_given(stub: StubTei, monkeypatch, tmp_path: Path) -> None:
+    runs = []
+    for budget in (None, 4096):
+        docker = FakeDocker()
+        monkeypatch.setattr(tei, "_docker", docker)
+        with tei_server(IMAGE, DIGEST, "org/model", "abc", stub.port, tmp_path / "tei.log", max_batch_tokens=budget):
+            pass
+        runs.append(next(call for call in docker.calls if call[:2] == ("run", "-d")))
+
+    assert "--max-batch-tokens" not in runs[0]
+    assert runs[1][-3:] == ("--max-batch-tokens", "4096", "--json-output")
+
+
+def test_the_cpu_set_and_memory_reach_docker(stub: StubTei, monkeypatch, tmp_path: Path) -> None:
+    docker = FakeDocker()
+    monkeypatch.setattr(tei, "_docker", docker)
+    pages = {"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 64 * 2**30 // 4096}
+    monkeypatch.setattr(tei.os, "sysconf", lambda name: pages[name])
+
+    with tei_server(IMAGE, DIGEST, "org/model", "abc", stub.port, tmp_path / "tei.log", cpus="8,9", memory="24g"):
+        pass
+
+    run = next(call for call in docker.calls if call[:2] == ("run", "-d"))
+    assert run[run.index("--cpuset-cpus") + 1] == "8,9" and run[run.index("--memory") + 1] == "24g"
 
 
 @pytest.mark.parametrize(
