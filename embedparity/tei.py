@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -31,6 +32,22 @@ _FIRST_TOKENIZE_VERSION = (1, 0, 0)
 
 class ContainerOutOfMemory(RuntimeError):
     pass
+
+
+class Progress:
+    def __init__(self, label: str, total: int) -> None:
+        self.label, self.total, self.done = label, total, 0
+        self.started = self.shown = time.monotonic()
+
+    def advance(self, count: int) -> None:
+        self.done += count
+        now = time.monotonic()
+        # One line rewritten in place at most once a second keeps a streamed log live without flooding it
+        if now - self.shown >= 1.0 or self.done >= self.total:
+            self.shown = now
+            rate = self.done / max(now - self.started, 1e-9)
+            end = "\n" if self.done >= self.total else ""
+            print(f"\r{self.label}: {self.done}/{self.total}, {rate:.1f}/s", end=end, file=sys.stderr, flush=True)
 
 
 @dataclass(frozen=True)
@@ -91,8 +108,15 @@ def memory_bytes(memory: str) -> int:
 
 
 def _wait_healthy(base_url: str, name: str) -> None:
-    deadline = time.monotonic() + HEALTH_TIMEOUT_S
+    started = time.monotonic()
+    deadline = started + HEALTH_TIMEOUT_S
     while time.monotonic() < deadline:
+        print(
+            f"\rwaiting for {name} to be healthy: {time.monotonic() - started:.0f} s",
+            end="",
+            file=sys.stderr,
+            flush=True,
+        )
         if _docker("inspect", "--format", "{{.State.Running}}", name).strip() != "true":
             logs = _docker("logs", name)
             if _docker("inspect", "--format", "{{.State.OOMKilled}}", name).strip() == "true":
@@ -103,6 +127,7 @@ def _wait_healthy(base_url: str, name: str) -> None:
         except (urllib.error.URLError, ConnectionError, TimeoutError):
             status = 0
         if status == 200:
+            print(file=sys.stderr, flush=True)
             return
         time.sleep(2.0)
     raise TimeoutError(f"Container {name} was not healthy after {HEALTH_TIMEOUT_S} s")
@@ -207,6 +232,7 @@ def _batches(texts: Sequence[str], batch_size: int) -> Iterator[list[str]]:
 
 def embed(server: TeiServer, texts: Sequence[str], batch_size: int) -> np.ndarray:
     rows: list[list[float]] = []
+    progress = Progress(f"embed via TEI {server.version}", len(texts))
     for batch in _batches(texts, batch_size):
         status, body = _request(
             "POST", server.base_url + "/embed", {"inputs": batch, "truncate": True, "normalize": True}
@@ -217,6 +243,7 @@ def embed(server: TeiServer, texts: Sequence[str], batch_size: int) -> np.ndarra
         if len(vectors) != len(batch):
             raise ValueError(f"/embed returned {len(vectors)} rows for {len(batch)} inputs")
         rows.extend(vectors)
+        progress.advance(len(batch))
     return np.asarray(rows, dtype=np.float32)
 
 
@@ -224,6 +251,7 @@ def tokenize(server: TeiServer, texts: Sequence[str]) -> list[list[int]]:
     if _version_tuple(server.version) < _FIRST_TOKENIZE_VERSION:
         raise RuntimeError(f"TEI {server.version} has no /tokenize route")
     ids: list[list[int]] = []
+    progress = Progress(f"tokenize via TEI {server.version}", len(texts))
     for batch in _batches(texts, CLIENT_BATCH_LIMIT):
         status, body = _request("POST", server.base_url + "/tokenize", {"inputs": batch, "add_special_tokens": True})
         if status == 404:
@@ -234,4 +262,5 @@ def tokenize(server: TeiServer, texts: Sequence[str]) -> list[list[int]]:
         if len(sequences) != len(batch):
             raise ValueError(f"/tokenize returned {len(sequences)} rows for {len(batch)} inputs")
         ids.extend([token["id"] for token in sequence] for sequence in sequences)
+        progress.advance(len(batch))
     return ids

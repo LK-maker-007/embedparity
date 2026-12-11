@@ -1,38 +1,28 @@
 #!/usr/bin/env bash
-# Sets up a fresh box from the session tarball; --rehearsal skips the steps that change the system
+# Sets up a fresh box from the session tarball, under nohup with its output in DEST/setup.log
 set -euo pipefail
 
-rehearsal=0
-if [ "${1:-}" = "--rehearsal" ]; then
-    rehearsal=1
-    shift
-fi
-expected="${1:?usage: session/setup.sh [--rehearsal] TARBALL_SHA256 TARBALL DEST}"
-tarball="${2:?usage: session/setup.sh [--rehearsal] TARBALL_SHA256 TARBALL DEST}"
-dest="${3:?usage: session/setup.sh [--rehearsal] TARBALL_SHA256 TARBALL DEST}"
-echo "== $(date -u +%FT%TZ) setup, rehearsal=$rehearsal"
+usage="usage: session/setup.sh TARBALL_SHA256 TARBALL DEST"
+expected="${1:?$usage}"
+tarball="${2:?$usage}"
+dest="${3:?$usage}"
+echo "== $(date -u +%FT%TZ) setup"
 
-if [ "$rehearsal" = 0 ]; then
-    for unit in apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service; do
-        systemctl stop "$unit" || echo "systemctl stop $unit exited $?"
-        echo "$unit: $(systemctl is-active "$unit" || true)"
-    done
-    packages="$(dpkg-query -W -f='${Package}\n' | grep -E '^(nvidia|libnvidia|cuda)' || true)"
-    if [ -n "$packages" ]; then
-        # shellcheck disable=SC2086
-        apt-mark hold $packages
-    fi
-    echo "held: $(apt-mark showhold | tr '\n' ' ')"
+for unit in apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service; do
+    systemctl stop "$unit" || echo "systemctl stop $unit exited $?"
+    echo "$unit: $(systemctl is-active "$unit" || true)"
+done
+packages="$(dpkg-query -W -f='${Package}\n' | grep -E '^(nvidia|libnvidia|cuda)' || true)"
+if [ -n "$packages" ]; then
+    # shellcheck disable=SC2086
+    apt-mark hold $packages
 fi
+echo "held: $(apt-mark showhold | tr '\n' ' ')"
 
 mkdir -p "$dest"
-min_free=60
-if [ "$rehearsal" = 1 ]; then
-    min_free=15
-fi
 free_gb="$(df --output=avail -B1G "$dest" | awk 'NR == 2 {print $1}')"
-echo "free: $free_gb GB at $dest, need $min_free"
-if [ "$free_gb" -lt "$min_free" ]; then
+echo "free: $free_gb GB at $dest, need 60"
+if [ "$free_gb" -lt 60 ]; then
     echo "refusing: not enough free disk"
     exit 1
 fi
@@ -44,6 +34,10 @@ if [ "$actual" != "$expected" ]; then
     exit 1
 fi
 tar -xzf "$tarball" -C "$dest"
+if ! cmp "$0" "$dest/embedparity/session/setup.sh"; then
+    echo "refusing: this setup.sh differs from the one in the tarball"
+    exit 1
+fi
 cd "$dest/embedparity"
 python3 -I - <<'EOF'
 import hashlib, json
@@ -55,13 +49,11 @@ print(f"provenance: commit {record['commit']}, {len(record['files'])} files, {le
 raise SystemExit(f"mismatched: {bad}" if bad else 0)
 EOF
 
-if [ "$rehearsal" = 0 ]; then
-    if ! docker info; then
-        apt-get update
-        apt-get install -y docker.io
-    fi
-    docker version
+if ! docker info; then
+    apt-get update
+    apt-get install -y docker.io
 fi
+docker version
 
 # The images download while the environment installs; each is pulled by its pinned digest, then tagged
 image="ghcr.io/huggingface/text-embeddings-inference"

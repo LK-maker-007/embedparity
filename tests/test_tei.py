@@ -324,3 +324,13 @@ def test_docker_calls_use_the_native_engine(monkeypatch) -> None:
     tei._docker("images")
 
     assert seen == [["docker", "--context", "default", "images"]]
+
+
+def test_progress_prints_at_most_once_a_second_and_ends_its_line(capsys, monkeypatch: pytest.MonkeyPatch) -> None:
+    ticks = [0.0, 0.2, 0.5, 1.3, 1.4]
+    monkeypatch.setattr(tei.time, "monotonic", lambda: ticks.pop(0) if len(ticks) > 1 else ticks[0])
+    progress = tei.Progress("embed", 4)
+    for _ in range(4):
+        progress.advance(1)
+
+    assert capsys.readouterr().err == "\rembed: 3/4, 2.3/s\rembed: 4/4, 2.9/s\n"

@@ -13,7 +13,9 @@ if [ -n "$dirty" ]; then
 fi
 commit="$(git rev-parse HEAD)"
 commit_time="$(git log -1 --format=%ct)"
-stage="$(mktemp -d)"
+mkdir -p "$out_dir"
+stage="$out_dir/stage"
+rm -rf "$stage"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/embedparity"
 git archive "$commit" | tar -x -C "$stage/embedparity"
@@ -45,7 +47,6 @@ record = {
 print(f"provenance: commit {commit}, {len(record['files'])} added files")
 EOF
 
-mkdir -p "$out_dir"
 tarball="$out_dir/embedparity-${commit:0:12}.tar.gz"
 # Fixed order, owners, modes and times, and gzip without a timestamp, so one commit always gives one sha256
 tar --sort=name --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' --mtime="@$commit_time" \

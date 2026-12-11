@@ -19,9 +19,6 @@ import torch
 from embedparity.calibrate import CASES, STAGES, TEI_IMAGE, _image_digests, configure_cuda
 from embedparity.tei import DOCKER_CONTEXT, memory_bytes
 
-RATE = 0.39
-CAP = 5.00
-HARD_STOP = 4.75
 RESULTS = Path("results")
 LOGS = Path("logs")
 GATES = RESULTS / "gpu-gate"
@@ -33,8 +30,8 @@ def lock_pins(text: str) -> dict[str, str]:
     return {match.group(1): match.group(2) for match in map(_PIN.match, text.splitlines()) if match}
 
 
-def dollars(seconds: float) -> float:
-    return seconds / 3600 * RATE
+def dollars(seconds: float, rate: float) -> float:
+    return seconds / 3600 * rate
 
 
 def attention_for(probe: dict[str, Any]) -> str:
@@ -47,8 +44,8 @@ def plan(labse: bool, qwen3: bool, e5: bool) -> dict[str, str]:
     return {"qwen3": "cuda" if qwen3 else "cpu", "e5": "cuda" if e5 else "cpu"}
 
 
-def project(before_stage: float, stage: float, done: int, total: int) -> float:
-    return dollars(before_stage + stage / done * total)
+def project(before_stage: float, stage: float, done: int, total: int, rate: float) -> float:
+    return dollars(before_stage + stage / done * total, rate)
 
 
 def ram_fits(memory: str, physical: int) -> bool:
@@ -56,13 +53,16 @@ def ram_fits(memory: str, physical: int) -> bool:
 
 
 class Session:
-    def __init__(self, started: float) -> None:
-        self.started = started
+    def __init__(self, started: float, rate: float, cap: float) -> None:
+        self.started, self.rate, self.cap = started, rate, cap
         self.step = "s0"
         self.process: subprocess.Popen | None = None
 
     def seconds(self) -> float:
         return time.time() - self.started
+
+    def spent(self) -> float:
+        return dollars(self.seconds(), self.rate)
 
 
 def _mem_available() -> int:
@@ -76,7 +76,7 @@ def heartbeat(session: Session) -> None:
     while True:
         log = LOGS / f"{session.step}.log"
         age = time.time() - log.stat().st_mtime if log.exists() else -1
-        spent = dollars(session.seconds())
+        spent = session.spent()
         stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         line = (
             f"{stamp} step={session.step} elapsed_s={session.seconds():.0f} dollars={spent:.2f} "
@@ -84,10 +84,10 @@ def heartbeat(session: Session) -> None:
         )
         with (LOGS / "heartbeat.log").open("a", encoding="utf-8") as out:
             out.write(line + "\n")
-        if spent >= HARD_STOP and session.process is not None and session.process.poll() is None:
+        if spent >= session.cap - 0.25 and session.process is not None and session.process.poll() is None:
             print(f"{stamp}: ${spent:.2f} spent, stopping {session.step}", flush=True)
             session.process.terminate()
-        time.sleep(60)
+        time.sleep(10)
 
 
 def _docker(*args: str) -> str:
@@ -103,27 +103,42 @@ def _remove_containers() -> None:
         print(f"removed {len(names)} leftover TEI containers", flush=True)
 
 
+def copy_stream(source: int, targets: list[Any]) -> None:
+    while chunk := os.read(source, 65536):
+        for target in targets:
+            target.write(chunk)
+            target.flush()
+
+
 def run_step(session: Session, name: str, args: list[str], env: dict[str, str], cases: tuple[str, ...] = ()) -> int:
     session.step = name
     log = LOGS / f"{name}.log"
     before = session.seconds()
     started = time.time()
-    with log.open("w", encoding="utf-8") as out:
+    print(f"== {name}: {' '.join(args)}", flush=True)
+    with log.open("wb") as out:
         session.process = subprocess.Popen(
             [sys.executable, "-u", "-m", "embedparity.calibrate", *args],
-            stdout=out,
+            stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             env={**os.environ, **env},
         )
+        # Every byte goes to the step's own log and to run.log as it arrives, progress lines included
+        copier = threading.Thread(target=copy_stream, args=(session.process.stdout.fileno(), [out, sys.stdout.buffer]))
+        copier.start()
         while session.process.poll() is None:
             done = sum((RESULTS / "calibration" / case / "run.json").exists() for case in cases)
-            if done and project(before, time.time() - started, done, len(cases)) > CAP:
-                print(f"{name}: projected past ${CAP:.2f} after {done} of {len(cases)} cases, stopping", flush=True)
+            if done and project(before, time.time() - started, done, len(cases), session.rate) > session.cap:
+                print(
+                    f"{name}: projected past ${session.cap:.2f} after {done} of {len(cases)} cases, stopping",
+                    flush=True,
+                )
                 session.process.terminate()
-            time.sleep(30)
+            time.sleep(5)
+        copier.join()
     code = session.process.returncode
     (LOGS / f"{name}.exit").write_text(f"{code}\n", encoding="utf-8")
-    print(f"{name}: exit {code} after {time.time() - started:.0f} s, ${dollars(session.seconds()):.2f}", flush=True)
+    print(f"{name}: exit {code} after {time.time() - started:.0f} s, ${session.spent():.2f}", flush=True)
     if code != 0:
         _remove_containers()
     return code
@@ -138,7 +153,19 @@ def gate_passed(model: str, attention: str) -> bool:
     return passed
 
 
-def s0(rehearsal: bool, memory: str) -> None:
+def gpu_checks(out: Path) -> None:
+    free, total = torch.cuda.mem_get_info()
+    record = {
+        "torch_cuda": torch.version.cuda,
+        "read_back": configure_cuda("math"),
+        "name": torch.cuda.get_device_name(0),
+        "capability": list(torch.cuda.get_device_capability(0)),
+        "used_gib": (total - free) / 2**30,
+    }
+    out.write_text(json.dumps(record, indent=1), encoding="utf-8")
+
+
+def s0(memory: str) -> None:
     pins = lock_pins(Path("requirements-gpu.txt").read_text(encoding="utf-8"))
     mismatched = {}
     for name, pinned in pins.items():
@@ -172,52 +199,61 @@ def s0(rehearsal: bool, memory: str) -> None:
     failures = [key for key in ("torchao_absent", "memory_fits") if not report[key]]
     failures += ["mismatched"] if mismatched else []
     failures += [f"image {tag}" for tag, ok in images.items() if not ok]
-    if not rehearsal:
-        environment = {
-            "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES") == "0",
-            "CUBLAS_WORKSPACE_CONFIG": os.environ.get("CUBLAS_WORKSPACE_CONFIG") == ":4096:8",
-            "LD_LIBRARY_PATH unset": "LD_LIBRARY_PATH" not in os.environ,
-            "16 CPUs": set(range(16)) <= os.sched_getaffinity(0),
-        }
-        failures += [key for key, ok in environment.items() if not ok]
-        report["environment"] = environment
-        report["torch_cuda"] = torch.version.cuda
-        failures += [] if torch.version.cuda == "13.0" else ["torch_cuda"]
-        report["read_back"] = configure_cuda("math")
-        free, total = torch.cuda.mem_get_info()
-        report["gpu_used_gib"] = (total - free) / 2**30
-        report["gpu"] = torch.cuda.get_device_name(0)
-        failures += [] if "RTX 4090" in report["gpu"] else ["gpu name"]
-        failures += [] if torch.cuda.get_device_capability(0) == (8, 9) else ["capability"]
-        failures += [] if report["gpu_used_gib"] < 1 else ["gpu in use"]
-        (LOGS / "nvidia-smi.txt").write_text(
-            subprocess.run(["nvidia-smi", "-q"], capture_output=True, text=True, check=True).stdout, encoding="utf-8"
-        )
-    report["failures"] = failures
+    environment = {
+        "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES") == "0",
+        "CUBLAS_WORKSPACE_CONFIG": os.environ.get("CUBLAS_WORKSPACE_CONFIG") == ":4096:8",
+        "LD_LIBRARY_PATH unset": "LD_LIBRARY_PATH" not in os.environ,
+        "16 CPUs": set(range(16)) <= os.sched_getaffinity(0),
+    }
+    failures += [key for key, ok in environment.items() if not ok]
+    report["environment"] = environment
     (RESULTS / "session").mkdir(parents=True, exist_ok=True)
+    # A CUDA context opened here would hold GPU memory for the whole session, so the checks run in a child
+    checks = RESULTS / "session" / "gpu-checks.json"
+    subprocess.run([sys.executable, "-u", __file__, "--gpu-checks", str(checks)], check=True)
+    gpu = json.loads(checks.read_text(encoding="utf-8"))
+    report["gpu"] = gpu
+    failures += [] if gpu["torch_cuda"] == "13.0" else ["torch_cuda"]
+    failures += [] if "RTX 4090" in gpu["name"] else ["gpu name"]
+    failures += [] if gpu["capability"] == [8, 9] else ["capability"]
+    failures += [] if gpu["used_gib"] < 1 else ["gpu in use"]
+    (LOGS / "nvidia-smi.txt").write_text(
+        subprocess.run(["nvidia-smi", "-q"], capture_output=True, text=True, check=True).stdout, encoding="utf-8"
+    )
+    report["failures"] = failures
     (RESULTS / "session" / "s0.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(json.dumps(report, indent=1), flush=True)
     if failures:
         raise SystemExit(f"S0 failed: {failures}")
 
 
-def manifest() -> None:
-    files = sorted(path for path in RESULTS.rglob("*") if path.is_file() and path.name != "SHA256SUMS")
+def manifest(out: Path) -> None:
+    files = sorted(path for path in RESULTS.rglob("*") if path.is_file() and path != out)
     lines = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(RESULTS)}" for path in files]
-    (RESULTS / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"manifest: {len(lines)} files in {RESULTS / 'SHA256SUMS'}", flush=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"manifest: {len(lines)} files in {out}", flush=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--started", type=float, required=True)
-    parser.add_argument("--rehearsal", action="store_true")
+    command = parser.add_mutually_exclusive_group(required=True)
+    command.add_argument("--started", type=float)
+    command.add_argument("--gpu-checks", type=Path)
+    parser.add_argument("--rate", type=float)
+    parser.add_argument("--cap", type=float)
     args = parser.parse_args()
+    if args.gpu_checks:
+        gpu_checks(args.gpu_checks)
+        return
+    if args.rate is None or args.cap is None:
+        parser.error("--started needs --rate (dollars per hour) and --cap (dollars)")
     LOGS.mkdir(exist_ok=True)
-    session = Session(args.started)
+    session = Session(args.started, args.rate, args.cap)
+    print(f"session: started {args.started:.0f}, ${args.rate:.2f}/h, cap ${args.cap:.2f}", flush=True)
     threading.Thread(target=heartbeat, args=(session,), daemon=True).start()
-    env = {"EMBEDPARITY_DEVICE": "cpu"} if args.rehearsal else {**BOX_ENV, "EMBEDPARITY_DEVICE": "cuda"}
-    s0(args.rehearsal, env.get("EMBEDPARITY_MEMORY", os.environ.get("EMBEDPARITY_MEMORY", "8g")))
+    env = {**BOX_ENV, "EMBEDPARITY_DEVICE": "cuda"}
+    s0(env["EMBEDPARITY_MEMORY"])
+    manifest(RESULTS / "session" / "early-SHA256SUMS")
 
     run_step(session, "gate-labse", ["--gate-gpu", "labse"], env)
     labse = gate_passed("labse", "math")
@@ -226,7 +262,7 @@ def main() -> None:
     if labse:
         run_step(session, "gate-e5", ["--gate-gpu", "e5"], env)
         e5 = gate_passed("e5", "math")
-    if labse and not args.rehearsal:
+    if labse:
         run_step(session, "probe-qwen3", ["--memory-probe", "qwen3"], env)
         probe_path = GATES / "qwen3-memory-math.json"
         if not probe_path.exists():
@@ -237,21 +273,16 @@ def main() -> None:
     decided = {**plan(labse, qwen3, e5), "qwen3_attention": attention}
     (RESULTS / "session" / "plan.json").write_text(json.dumps(decided, indent=1), encoding="utf-8")
     print(f"plan: {decided}", flush=True)
-    if args.rehearsal:
-        if not (labse and e5):
-            raise SystemExit("Rehearsal: the CPU gates must pass against their own CPU reference")
-        manifest()
-        return
 
     for stage, model in (("b", "qwen3"), ("c", "e5")):
         stage_env = {**env, "EMBEDPARITY_DEVICE": decided[model]}
         stage_env["EMBEDPARITY_ATTENTION"] = attention if model == "qwen3" else "math"
         cases = tuple(spec.case for spec in CASES.values() if spec.model == model)
         if run_step(session, f"stage-{stage}", ["--stage", stage], stage_env, cases) != 0:
-            manifest()
+            manifest(RESULTS / "SHA256SUMS")
             raise SystemExit(f"Stage {stage} did not finish. Pull the logs and terminate.")
-    manifest()
-    print(f"done: ${dollars(session.seconds()):.2f}. Pull, verify the manifest, then terminate.", flush=True)
+    manifest(RESULTS / "SHA256SUMS")
+    print(f"done: ${session.spent():.2f}. Pull, verify the manifest, then terminate.", flush=True)
 
 
 if __name__ == "__main__":

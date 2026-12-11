@@ -231,7 +231,9 @@ def _check_rows(vectors: np.ndarray, count: int) -> np.ndarray:
 
 def encode_reference(model: SentenceTransformer, texts: Sequence[str], batch_size: int) -> np.ndarray:
     # An explicit empty prompt stops sentence-transformers from applying a default prompt a second time
-    vectors = model.encode(list(texts), prompt="", batch_size=batch_size, convert_to_numpy=True)
+    vectors = model.encode(
+        list(texts), prompt="", batch_size=batch_size, convert_to_numpy=True, show_progress_bar=True
+    )
     return _check_rows(vectors, len(texts))
 
 
