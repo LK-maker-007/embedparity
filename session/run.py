@@ -21,13 +21,20 @@ ROOT = Path(__file__).resolve().parents[1]
 # `python session/run.py` puts session/ first on sys.path, and the box venv does not install the package
 sys.path.insert(0, str(ROOT))
 
-from embedparity.calibrate import CASES, STAGES, TEI_IMAGE, _image_digests, configure_cuda, set_aside  # noqa: E402
+from embedparity.calibrate import (  # noqa: E402
+    CASES,
+    STAGES,
+    TEI_IMAGE,
+    _image_digests,
+    configure_cuda,
+    parse_cpus,
+    set_aside,
+)
 from embedparity.tei import DOCKER_CONTEXT, memory_bytes  # noqa: E402
 
 RESULTS = Path("results")
 LOGS = Path("logs")
 GATES = RESULTS / "gpu-gate"
-BOX_ENV = {"EMBEDPARITY_CPUS": "0-15", "EMBEDPARITY_MEMORY": "36g"}
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s\\;]+)")
 
 
@@ -68,8 +75,17 @@ def code_identity(root: Path = ROOT) -> str:
     return "unrecorded"
 
 
+# The box rented decides these; launch.sh passes them, and S0 checks the box against them
+def box_env() -> dict[str, str]:
+    return {"EMBEDPARITY_CPUS": os.environ.get("EMBEDPARITY_BOX_CPUS", "0-15"), "EMBEDPARITY_MEMORY": "36g"}
+
+
+def box_gpu() -> str:
+    return os.environ.get("EMBEDPARITY_BOX_GPU", "RTX 4090")
+
+
 def child_env(extra: dict[str, str]) -> dict[str, str]:
-    return {**os.environ, **BOX_ENV, "EMBEDPARITY_DEVICE": "cuda", "EMBEDPARITY_CODE": code_identity(), **extra}
+    return {**os.environ, **box_env(), "EMBEDPARITY_DEVICE": "cuda", "EMBEDPARITY_CODE": code_identity(), **extra}
 
 
 class Session:
@@ -233,7 +249,8 @@ def s0(memory: str) -> None:
         "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES") == "0",
         "CUBLAS_WORKSPACE_CONFIG": os.environ.get("CUBLAS_WORKSPACE_CONFIG") == ":4096:8",
         "LD_LIBRARY_PATH unset": "LD_LIBRARY_PATH" not in os.environ,
-        "16 CPUs": set(range(16)) <= os.sched_getaffinity(0),
+        f"CPUs {box_env()['EMBEDPARITY_CPUS']}": set(parse_cpus(box_env()["EMBEDPARITY_CPUS"]))
+        <= os.sched_getaffinity(0),
     }
     failures += [key for key, ok in environment.items() if not ok]
     report["environment"] = environment
@@ -244,7 +261,8 @@ def s0(memory: str) -> None:
     gpu = json.loads(checks.read_text(encoding="utf-8"))
     report["gpu"] = gpu
     failures += [] if gpu["torch_cuda"] == "13.0" else ["torch_cuda"]
-    failures += [] if "RTX 4090" in gpu["name"] else ["gpu name"]
+    report["expected_gpu"] = box_gpu()
+    failures += [] if box_gpu() in gpu["name"] else ["gpu name"]
     failures += [] if gpu["capability"] == [8, 9] else ["capability"]
     failures += [] if gpu["used_gib"] < 1 else ["gpu in use"]
     (LOGS / "nvidia-smi.txt").write_text(
@@ -334,7 +352,7 @@ def main() -> None:
     print(f"session: started {args.started:.0f}, ${args.rate:.2f}/h, cap ${args.cap:.2f}", flush=True)
     threading.Thread(target=heartbeat, args=(session,), daemon=True).start()
     try:
-        s0(BOX_ENV["EMBEDPARITY_MEMORY"])
+        s0(box_env()["EMBEDPARITY_MEMORY"])
         manifest(RESULTS / "session" / "early-SHA256SUMS")
         models = {CASES[case].model for case in cases}
         labse = gate_step(session, "labse", "math", {})

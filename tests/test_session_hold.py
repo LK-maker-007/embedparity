@@ -510,3 +510,38 @@ def test_a_setup_rerun_keeps_the_unpacked_session_and_any_fix_synced_onto_it(tmp
     assert again.returncode == 0, again.stdout + again.stderr
     assert "already unpacked" in again.stdout
     assert (dest / "embedparity" / "session" / "run.py").read_text(encoding="utf-8") == "synced fix\n"
+
+
+def test_the_box_cpus_and_gpu_come_from_the_launch(monkeypatch) -> None:
+    monkeypatch.delenv("EMBEDPARITY_BOX_CPUS", raising=False)
+    monkeypatch.delenv("EMBEDPARITY_BOX_GPU", raising=False)
+    assert (run.box_env()["EMBEDPARITY_CPUS"], run.box_gpu()) == ("0-15", "RTX 4090")
+    monkeypatch.setenv("EMBEDPARITY_BOX_CPUS", "0-23")
+    monkeypatch.setenv("EMBEDPARITY_BOX_GPU", "L40S")
+    assert (run.child_env({})["EMBEDPARITY_CPUS"], run.box_gpu()) == ("0-23", "L40S")
+
+
+@pytest.mark.parametrize(("expected", "named"), [("L40S", False), ("RTX 4090", True)])
+def test_s0_checks_the_gpu_the_box_was_rented_as(expected, named, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("EMBEDPARITY_BOX_GPU", expected)
+    monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(run, "LOGS", tmp_path / "logs")
+    (tmp_path / "logs").mkdir()
+    digests = run._image_digests()
+    monkeypatch.setattr(run, "_docker", lambda *args: json.dumps([f"image@{digest}" for digest in digests.values()]))
+
+    def fake_run(args, **kwargs):
+        if "--gpu-checks" in args:
+            checks = {"torch_cuda": "13.0", "name": "NVIDIA L40S", "capability": [8, 9], "used_gib": 0.4}
+            Path(args[args.index("--gpu-checks") + 1]).write_text(json.dumps(checks), encoding="utf-8")
+        return subprocess.CompletedProcess(args, 0, stdout="nvidia-smi -q\n", stderr="")
+
+    monkeypatch.setattr(run.subprocess, "run", fake_run)
+    with pytest.raises(SystemExit) as stopped:
+        run.s0("36g")
+
+    assert ("'gpu name'" in str(stopped.value)) is named
+    assert (
+        json.loads((tmp_path / "results" / "session" / "s0.json").read_text(encoding="utf-8"))["expected_gpu"]
+        == expected
+    )
