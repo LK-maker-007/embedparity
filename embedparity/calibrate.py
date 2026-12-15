@@ -242,6 +242,15 @@ def truncate_ids(ids: Sequence[int], limit: int) -> list[int]:
     return list(ids) if len(ids) <= limit else [*ids[: limit - 1], ids[-1]]
 
 
+def tok_probe_ids(
+    tag: str, served_ids: Sequence[Sequence[int]], ref_ids: Sequence[Sequence[int]], limit: int
+) -> tuple[Sequence[Sequence[int]], Sequence[Sequence[int]]]:
+    if tag != "0.3.0":
+        return served_ids, ref_ids
+    # 0.3.0 cuts after adding special tokens and loses `</s>` (core/src/tokenization.rs:132 at v0.3.0)
+    return [list(ids[:limit]) for ids in served_ids], [truncate_ids(ids, limit) for ids in ref_ids]
+
+
 def combine_labels(parts: Sequence[dict[str, Any]]) -> dict[str, Any]:
     reasons = [p["reason"] for p in parts if p["label"] == "excluded"]
     if reasons:
@@ -550,12 +559,13 @@ def run_case(case_id: str) -> None:
             details["emulation_cosines"] = cosines(served_checks, expected).tolist()
             if min(details["emulation_cosines"]) < TAU:
                 parts.append({"label": "excluded", "reason": "the tokenizer emulation does not reproduce TEI"})
-            part, details["tok"] = _tok_part(
-                model,
+            emulated_ids, plain_ids = tok_probe_ids(
+                case.tag,
                 [emulated.encode(text).ids for text in unique],
                 [plain.encode(text).ids for text in unique],
                 spec.token_limit,
             )
+            part, details["tok"] = _tok_part(model, emulated_ids, plain_ids, spec.token_limit)
             parts.append(part)
         elif _version_at_least(case.tag, (1, 0, 0)):
             served_ids = tokenize(server, unique)

@@ -10,6 +10,7 @@ import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +29,7 @@ _CANDLE_START = re.compile(r"Starting \w+ model on")
 _ORT_FAILED = "Could not start ORT backend"
 _FIRST_ORT_VERSION = (1, 7, 2)
 _FIRST_TOKENIZE_VERSION = (1, 0, 0)
+_FIRST_BATCH_TRUNCATE_VERSION = (0, 4, 0)
 
 
 class ContainerOutOfMemory(RuntimeError):
@@ -233,13 +235,19 @@ def _batches(texts: Sequence[str], batch_size: int) -> Iterator[list[str]]:
 def embed(server: TeiServer, texts: Sequence[str], batch_size: int) -> np.ndarray:
     rows: list[list[float]] = []
     progress = Progress(f"embed via TEI {server.version}", len(texts))
+    url, fields = server.base_url + "/embed", {"truncate": True, "normalize": True}
     for batch in _batches(texts, batch_size):
-        status, body = _request(
-            "POST", server.base_url + "/embed", {"inputs": batch, "truncate": True, "normalize": True}
-        )
-        if status != 200:
-            raise RuntimeError(f"/embed returned {status}: {body}")
-        vectors = json.loads(body)
+        if _version_tuple(server.version) < _FIRST_BATCH_TRUNCATE_VERSION:
+            # 0.3.0's batch branch drops `truncate`; it runs one embed per input concurrently, as this does
+            with ThreadPoolExecutor(len(batch)) as pool:
+                replies = list(pool.map(lambda text: _request("POST", url, {"inputs": text, **fields}), batch))
+        else:
+            replies = [_request("POST", url, {"inputs": batch, **fields})]
+        vectors = []
+        for status, body in replies:
+            if status != 200:
+                raise RuntimeError(f"/embed returned {status}: {body}")
+            vectors.extend(json.loads(body))
         if len(vectors) != len(batch):
             raise ValueError(f"/embed returned {len(vectors)} rows for {len(batch)} inputs")
         rows.extend(vectors)

@@ -28,6 +28,12 @@ class StubTei:
         self.embed_status = 200
         self.short_response = False
         self.tokenize_status = 200
+        # With a limit the stub answers as TEI 0.3.0: a batch over it is refused whatever `truncate` says
+        self.v030_limit: int | None = None
+        self.delays: dict[str, float] = {}
+        self.embed_requests: list[dict] = []
+        self.in_flight = self.most_in_flight = 0
+        self.lock = threading.Lock()
         stub = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -51,10 +57,26 @@ class StubTei:
                     self.reply(200, {"openapi": "3.0.3"})
 
             def do_POST(self) -> None:
-                inputs = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["inputs"]
+                payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                inputs = payload["inputs"]
                 if self.path == "/embed":
-                    rows = [[float(len(text)), 1.0] for text in inputs]
-                    self.reply(stub.embed_status, rows[:-1] if stub.short_response else rows)
+                    with stub.lock:
+                        stub.embed_requests.append(payload)
+                        stub.in_flight += 1
+                        stub.most_in_flight = max(stub.most_in_flight, stub.in_flight)
+                    limit = stub.v030_limit
+                    if isinstance(inputs, str):
+                        threading.Event().wait(stub.delays.get(inputs, 0.0))
+                        cut = len(inputs) if limit is None or not payload["truncate"] else min(len(inputs), limit)
+                        rows = [[float(cut), 1.0]]
+                    else:
+                        rows = [[float(len(text)), 1.0] for text in inputs]
+                    with stub.lock:
+                        stub.in_flight -= 1
+                    if limit is not None and isinstance(inputs, list) and any(len(t) > limit for t in inputs):
+                        self.reply(413, {"error": "too long"})
+                    else:
+                        self.reply(stub.embed_status, rows[:-1] if stub.short_response else rows)
                 else:
                     tokens = [[{"id": len(text), "text": text, "special": False}] for text in inputs]
                     self.reply(stub.tokenize_status, tokens if stub.tokenize_status == 200 else {"error": "no route"})
@@ -303,6 +325,23 @@ def test_embed_raises_on_errors_and_short_responses(stub: StubTei) -> None:
         embed(server_for(stub), ["a", "b"], batch_size=2)
     with pytest.raises(ValueError, match="between 1 and 32"):
         embed(server_for(stub), ["a"], batch_size=33)
+
+
+def test_tei_0_3_0_gets_each_input_alone_and_at_once_in_input_order(stub: StubTei) -> None:
+    stub.v030_limit = 3
+    stub.delays = {"a": 0.3, "bbbbb": 0.1}
+    vectors = embed(server_for(stub, version="0.3.0"), ["a", "bbbbb", "cc"], batch_size=2)
+
+    np.testing.assert_array_equal(vectors[:, 0], [1.0, 3.0, 2.0])
+    assert sorted(r["inputs"] for r in stub.embed_requests) == ["a", "bbbbb", "cc"]
+    assert all(r["truncate"] for r in stub.embed_requests)
+    assert stub.most_in_flight == 2
+
+
+def test_tei_0_4_0_gets_whole_batches(stub: StubTei) -> None:
+    embed(server_for(stub, version="0.4.0"), ["a", "bbb", "cc"], batch_size=2)
+
+    assert [r["inputs"] for r in stub.embed_requests] == [["a", "bbb"], ["cc"]]
 
 
 def test_tokenize_reads_ids_and_refuses_missing_routes(stub: StubTei) -> None:

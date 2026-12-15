@@ -29,8 +29,10 @@ from embedparity.calibrate import (
     mechanism_part,
     parse_cpus,
     run_stage,
+    tok_probe_ids,
     truncate_ids,
 )
+from embedparity.probes import p_tok
 from embedparity.tei import ContainerOutOfMemory
 
 
@@ -109,6 +111,16 @@ def test_long_inputs_restart_after_an_overshoot() -> None:
 def test_truncation_keeps_the_trailing_special_token() -> None:
     assert truncate_ids([0, 5, 6, 7, 2], 4) == [0, 5, 6, 2]
     assert truncate_ids([0, 5, 2], 4) == [0, 5, 2]
+
+
+def test_tei_0_3_0_is_probed_on_the_ids_its_model_receives() -> None:
+    long, short = [0, 5, 6, 7, 2], [0, 5, 2]
+
+    served, ref = tok_probe_ids("0.3.0", [long, short], [long, short], 4)
+
+    assert (served, ref) == ([[0, 5, 6, 7], short], [[0, 5, 6, 2], short])
+    assert p_tok(served, ref, 4).detail["inside_limit"] == [0]
+    assert tok_probe_ids("0.4.0", [long], [long], 4) == ([long], [long])
 
 
 def test_labels_combine_by_precedence() -> None:
