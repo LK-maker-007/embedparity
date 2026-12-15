@@ -19,6 +19,7 @@ import torch
 from huggingface_hub import hf_hub_download
 from tokenizers import Tokenizer
 
+from embedparity.diagnose import ManualHypothesis, diagnose
 from embedparity.encoders import CachedEncoder, Key, ReplayEncoder
 from embedparity.gate import FAMILY_SIZE, TAU, CaseOutcome, floor_exceeded, gate_g1, rule_l1, rule_l2, rule_s
 from embedparity.probes import (
@@ -48,6 +49,8 @@ RESULTS = Path("results")
 GATE_DIR = RESULTS / "gpu-gate"
 TEI_IMAGE = "ghcr.io/huggingface/text-embeddings-inference:cpu-{tag}"
 TASKS = ("SciFact", "STS12")
+# A model must reproduce this task's published score; gaps on the other tasks are diagnosed and reported (DESIGN 15)
+CONFIRMATORY = "SciFact"
 SCIFACT_REPO = "mteb/scifact"
 SCIFACT_REVISION = "d56462d0e63a25450459c4f213e49ffdb866f7f9"
 REPRODUCTION_TOLERANCE = 0.002
@@ -70,6 +73,7 @@ class ModelSpec:
     bert_family: bool
     token_limit: int
     published: dict[str, float]
+    manual: tuple[ManualHypothesis, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,6 +110,11 @@ MODELS = {
         False,
         32768,
         {"SciFact": 0.69718, "STS12": 0.829953},
+        (
+            ManualHypothesis(
+                "STS12", "Retrieve semantically similar text.", "Retrieve semantically similar text", "M42"
+            ),
+        ),
     ),
     "e5": ModelSpec(
         "intfloat/multilingual-e5-large", "ab10c1a7f42e74530fe7ae5be82e6d4f11a719eb", True, 512, {"SciFact": 0.70196}
@@ -315,6 +324,30 @@ def _query_prompt(calls) -> str:
     return prompts.pop() or ""
 
 
+def check_published(spec: ModelSpec, scores: dict[str, float], out: Path, report: dict[str, Any]) -> None:
+    for task, published in spec.published.items():
+        gap = abs(scores[task] - published)
+        report.setdefault("published", {})[task] = {"published": published, "gap": gap}
+        if gap > REPRODUCTION_TOLERANCE:
+            report.setdefault("diagnosis", {})[task] = diagnose(
+                spec.name,
+                spec.revision,
+                task,
+                published,
+                out / "diagnosis" / task,
+                MACHINE.device,
+                REPRODUCTION_TOLERANCE,
+                spec.manual,
+            )
+    confirmatory = report.get("diagnosis", {}).get(CONFIRMATORY)
+    if confirmatory is not None and confirmatory["verdict"] == "unexplained":
+        _write_json(out / "reproduce.json", report)
+        raise SystemExit(
+            f"{spec.name} {CONFIRMATORY}: MTEB here scores {scores[CONFIRMATORY]}, published "
+            f"{spec.published[CONFIRMATORY]}, and no generic factor closes the gap"
+        )
+
+
 def reproduce(model: str) -> None:
     spec = MODELS[model]
     out = _reference_dir(model)
@@ -327,12 +360,7 @@ def reproduce(model: str) -> None:
         "machine": machine_record(),
     }
 
-    for task, published in spec.published.items():
-        gap = abs(run.scores[task] - published)
-        report.setdefault("published", {})[task] = {"published": published, "gap": gap}
-        if gap > REPRODUCTION_TOLERANCE:
-            _write_json(out / "reproduce.json", report)
-            raise SystemExit(f"{spec.name} {task}: MTEB here scores {run.scores[task]}, published {published}")
+    check_published(spec, run.scores, out, report)
 
     scifact = score(
         CachedEncoder(distinct_vectors(run.calls, "SciFact"), "embedparity/r2"), "SciFact", out / "R2-cache"

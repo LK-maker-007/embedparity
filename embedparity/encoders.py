@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
@@ -35,7 +35,9 @@ def _batch_texts(inputs: Any) -> list[str]:
 
 
 @contextmanager
-def record_encode(wrapper: EncoderProtocol) -> Iterator[list[RecordedCall]]:
+def record_encode(
+    wrapper: EncoderProtocol, prompt_override: Callable[[str | None, str | None], str | None] | None = None
+) -> Iterator[list[RecordedCall]]:
     if sentence_transformers.__version__ != SENTENCE_TRANSFORMERS_VERSION:
         raise RuntimeError(
             f"record_encode reads the private SentenceTransformer._inference of sentence-transformers "
@@ -67,6 +69,9 @@ def record_encode(wrapper: EncoderProtocol) -> Iterator[list[RecordedCall]]:
             raise RuntimeError("SentenceTransformer._inference was reached outside an MTEB encode call")
         if not all(isinstance(text, str) for text in inputs):
             raise TypeError("Only text inputs can be recorded")
+        # Both MTEB wrappers hand their prompt to _inference, so a replacement here reaches every model alike
+        if prompt_override is not None:
+            prompt = prompt_override(current["prompt_type"], prompt)
         vectors = original_inference(inputs, prompt=prompt, **kwargs)
         if not isinstance(vectors, torch.Tensor):
             raise TypeError(f"Expected stacked sentence embeddings, got {type(vectors).__name__}")
