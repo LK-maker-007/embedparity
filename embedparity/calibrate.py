@@ -840,6 +840,7 @@ def price(model: str) -> None:
 
 def machine_record() -> dict[str, Any]:
     record: dict[str, Any] = {
+        "code": os.environ.get("EMBEDPARITY_CODE", "unrecorded"),
         "device": MACHINE.device,
         "cpus": list(MACHINE.cpus),
         "memory": MACHINE.memory,
@@ -1008,7 +1009,15 @@ def memory_probe(model: str) -> None:
     print(json.dumps(record, indent=1, default=float), flush=True)
 
 
-def run_stage(stage: str) -> None:
+def set_aside(path: Path) -> None:
+    if path.exists():
+        target = RESULTS / "incomplete" / f"{path.name}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        path.rename(target)
+        print(f"{path} was left by an earlier attempt without its completion file; moved to {target}", flush=True)
+
+
+def run_stage(stage: str, only: Sequence[str] = ()) -> None:
     if MACHINE.device == "cuda":
         for path in (
             GATE_DIR / "labse-math.json",
@@ -1019,16 +1028,21 @@ def run_stage(stage: str) -> None:
             if not json.loads(path.read_text(encoding="utf-8"))["passed"]:
                 raise SystemExit(f"Gate G did not pass ({path}); that reference stays on CPU")
     for model in STAGES[stage]:
+        cases = [c.case for c in CASES.values() if c.model == model and (not only or c.case in only)]
+        if not cases:
+            continue
         if any(c.budgets for c in CASES.values() if c.model == model) and not _budget_path(model).exists():
             budget_check(model)
         if (_reference_dir(model) / "arrays.npz").exists():
             print(f"{model}: reference already complete, skipped", flush=True)
         else:
+            set_aside(_reference_dir(model))
             reproduce(model)
-        for case in (c.case for c in CASES.values() if c.model == model):
+        for case in cases:
             if (RESULTS / "calibration" / case / "run.json").exists():
                 print(f"{case}: already run, skipped", flush=True)
             else:
+                set_aside(RESULTS / "calibration" / case)
                 run_case(case)
 
 
@@ -1050,7 +1064,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     command.add_argument("--gate-gpu", choices=("e5", "labse", "qwen3"))
     command.add_argument("--memory-probe", choices=("qwen3",))
     command.add_argument("--budget-check", choices=("qwen3",))
+    parser.add_argument("--only", default="")
     args = parser.parse_args(argv)
+    only = tuple(case for case in args.only.split(",") if case)
+    unknown = [case for case in only if case not in CASES]
+    if unknown or (only and not args.stage):
+        parser.error(f"--only takes cases of --stage, got {args.only!r}")
     limit_cpus(MACHINE.cpus)
     if MACHINE.device == "cuda":
         configure_cuda(MACHINE.attention)
@@ -1061,7 +1080,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     elif args.reproduce:
         reproduce(args.reproduce)
     elif args.stage:
-        run_stage(args.stage)
+        run_stage(args.stage, only)
     elif args.case:
         run_case(args.case)
     elif args.sample_cpu:

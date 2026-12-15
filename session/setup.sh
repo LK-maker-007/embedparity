@@ -33,7 +33,12 @@ if [ "$actual" != "$expected" ]; then
     echo "refusing: expected $expected"
     exit 1
 fi
-tar -xzf "$tarball" -C "$dest"
+# A rerun after a failure keeps the unpacked session, so fixes synced onto it since are not reverted
+if [ -f "$dest/embedparity/provenance.json" ]; then
+    echo "already unpacked in $dest/embedparity, kept as it is"
+else
+    tar -xzf "$tarball" -C "$dest"
+fi
 if ! cmp "$0" "$dest/embedparity/session/setup.sh"; then
     echo "refusing: this setup.sh differs from the one in the tarball"
     exit 1

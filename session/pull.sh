@@ -13,7 +13,7 @@ if ! [[ "$instance" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
     echo "refusing: $instance is not a full instance UUID"
     exit 2
 fi
-dest="results/box-$(date +%F)"
+dest="results/box-$(date +%F)-$expected_name"
 mkdir -p "$dest/results" "$dest/logs"
 
 touch "$dest/stream.log"
@@ -99,6 +99,15 @@ while true; do
         else
             echo "WARNING: the early manifest did not verify"
         fi
+    fi
+    interim="$dest/results/session/interim-SHA256SUMS"
+    if [ -f "$interim" ] && [ "$(sha256sum < "$interim")" != "${interim_seen:-}" ]; then
+        if (cd "$dest/results" && sha256sum -c session/interim-SHA256SUMS); then
+            echo "interim manifest verified after a failure: the box holds for a fix, not terminating"
+        else
+            echo "WARNING: the interim manifest did not verify"
+        fi
+        interim_seen="$(sha256sum < "$interim")"
     fi
     if [ -f "$dest/results/SHA256SUMS" ] && (cd "$dest/results" && sha256sum -c SHA256SUMS); then
         echo "manifest verified in $dest"

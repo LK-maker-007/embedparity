@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # `python session/run.py` puts session/ first on sys.path, and the box venv does not install the package
 sys.path.insert(0, str(ROOT))
 
-from embedparity.calibrate import CASES, STAGES, TEI_IMAGE, _image_digests, configure_cuda  # noqa: E402
+from embedparity.calibrate import CASES, STAGES, TEI_IMAGE, _image_digests, configure_cuda, set_aside  # noqa: E402
 from embedparity.tei import DOCKER_CONTEXT, memory_bytes  # noqa: E402
 
 RESULTS = Path("results")
@@ -56,8 +57,19 @@ def ram_fits(memory: str, physical: int) -> bool:
     return memory_bytes(memory) <= 0.75 * physical
 
 
+def code_identity(root: Path = ROOT) -> str:
+    updates = root / "results" / "session" / "code-updates.jsonl"
+    lines = updates.read_text(encoding="utf-8").splitlines() if updates.exists() else []
+    if lines:
+        return json.loads(lines[-1])["commit"]
+    provenance = root / "provenance.json"
+    if provenance.exists():
+        return json.loads(provenance.read_text(encoding="utf-8"))["commit"]
+    return "unrecorded"
+
+
 def child_env(extra: dict[str, str]) -> dict[str, str]:
-    return {**os.environ, **BOX_ENV, "EMBEDPARITY_DEVICE": "cuda", **extra}
+    return {**os.environ, **BOX_ENV, "EMBEDPARITY_DEVICE": "cuda", "EMBEDPARITY_CODE": code_identity(), **extra}
 
 
 class Session:
@@ -155,10 +167,20 @@ def run_step(session: Session, name: str, args: list[str], env: dict[str, str], 
 def gate_passed(model: str, attention: str) -> bool:
     path = GATES / f"{model}-{attention}.json"
     if not path.exists():
-        raise SystemExit(f"{path} is missing: the gate crashed. Pull the logs and terminate.")
+        raise SystemExit(f"{path} is missing: the gate crashed")
     passed = json.loads(path.read_text(encoding="utf-8"))["passed"]
     print(f"gate {model} under {attention}: {'passed' if passed else 'missed'}", flush=True)
     return passed
+
+
+def gate_step(session: Session, model: str, attention: str, env: dict[str, str]) -> bool:
+    path = GATES / f"{model}-{attention}.json"
+    if path.exists():
+        print(f"gate {model} under {attention}: already run, verdict read from {path}", flush=True)
+    else:
+        set_aside(GATES / f"{model}-{attention}")
+        run_step(session, f"gate-{model}", ["--gate-gpu", model], env)
+    return gate_passed(model, attention)
 
 
 def gpu_checks(out: Path) -> None:
@@ -235,10 +257,15 @@ def s0(memory: str) -> None:
         raise SystemExit(f"S0 failed: {failures}")
 
 
-def run_stages(session: Session, decided: dict[str, str], attention: str) -> dict[str, int | None]:
+def run_stages(
+    session: Session, decided: dict[str, str], attention: str, cases: Sequence[str] = tuple(CASES)
+) -> dict[str, int | None]:
     exits: dict[str, int | None] = {}
     # The stages do not depend on each other, so one failing does not stop the other; only the cap does
     for stage, model in (("b", "qwen3"), ("c", "e5")):
+        selected = [case for case in cases if CASES[case].model == model]
+        if not selected:
+            continue
         if session.spent() >= session.cap - 0.25:
             print(f"stage {stage}: skipped, ${session.spent():.2f} spent of the ${session.cap:.2f} cap", flush=True)
             exits[stage] = None
@@ -247,9 +274,32 @@ def run_stages(session: Session, decided: dict[str, str], attention: str) -> dic
             "EMBEDPARITY_DEVICE": decided[model],
             "EMBEDPARITY_ATTENTION": attention if model == "qwen3" else "math",
         }
-        cases = tuple(spec.case for spec in CASES.values() if spec.model == model)
-        exits[stage] = run_step(session, f"stage-{stage}", ["--stage", stage], env, cases)
+        args = ["--stage", stage, "--only", ",".join(selected)]
+        exits[stage] = run_step(session, f"stage-{stage}", args, env, tuple(selected))
     return exits
+
+
+def record_failure(message: str) -> None:
+    folder = RESULTS / "session"
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    (folder / "FAILED").write_text(json.dumps({"utc": stamp, "message": message}) + "\n", encoding="utf-8")
+    manifest(folder / "interim-SHA256SUMS")
+    print(f"{stamp} FAILED: {message}; the box holds for a fix and a relaunch", flush=True)
+
+
+def finish(session: Session, exits: dict[str, int | None]) -> None:
+    unfinished = {stage: code for stage, code in exits.items() if code != 0}
+    if unfinished:
+        message = f"stages not finished (exit code, None if skipped at the cap): {unfinished}"
+        record_failure(message)
+        raise SystemExit(message)
+    failed = RESULTS / "session" / "FAILED"
+    if failed.exists():
+        failed.rename(failed.with_name(f"FAILED-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"))
+    # Only a run in which every stage finished gets the manifest that lets pull.sh terminate the box
+    manifest(RESULTS / "SHA256SUMS")
+    print(f"done: ${session.spent():.2f}. pull.sh verifies the manifest, then terminates.", flush=True)
 
 
 def manifest(out: Path) -> None:
@@ -266,7 +316,14 @@ def main() -> None:
     command.add_argument("--gpu-checks", type=Path)
     parser.add_argument("--rate", type=float)
     parser.add_argument("--cap", type=float)
+    parser.add_argument("--cases", default="")
     args = parser.parse_args()
+    cases = tuple(case for case in args.cases.split(",") if case) or tuple(
+        case for case, spec in CASES.items() if spec.model in STAGES["b"] + STAGES["c"]
+    )
+    unknown = [case for case in cases if CASES.get(case) is None or CASES[case].model not in STAGES["b"] + STAGES["c"]]
+    if unknown:
+        parser.error(f"--cases takes cases of stages b and c, got {unknown}")
     if args.gpu_checks:
         gpu_checks(args.gpu_checks)
         return
@@ -276,34 +333,33 @@ def main() -> None:
     session = Session(args.started, args.rate, args.cap)
     print(f"session: started {args.started:.0f}, ${args.rate:.2f}/h, cap ${args.cap:.2f}", flush=True)
     threading.Thread(target=heartbeat, args=(session,), daemon=True).start()
-    s0(BOX_ENV["EMBEDPARITY_MEMORY"])
-    manifest(RESULTS / "session" / "early-SHA256SUMS")
-
-    run_step(session, "gate-labse", ["--gate-gpu", "labse"], {})
-    labse = gate_passed("labse", "math")
-    e5 = qwen3 = False
-    attention = "math"
-    if labse:
-        run_step(session, "gate-e5", ["--gate-gpu", "e5"], {})
-        e5 = gate_passed("e5", "math")
-    if labse:
-        run_step(session, "probe-qwen3", ["--memory-probe", "qwen3"], {})
-        probe_path = GATES / "qwen3-memory-math.json"
-        if not probe_path.exists():
-            raise SystemExit(f"{probe_path} is missing: the probe crashed. Pull the logs and terminate.")
-        attention = attention_for(json.loads(probe_path.read_text(encoding="utf-8")))
-        run_step(session, "gate-qwen3", ["--gate-gpu", "qwen3"], {"EMBEDPARITY_ATTENTION": attention})
-        qwen3 = gate_passed("qwen3", attention)
-    decided = {**plan(labse, qwen3, e5), "qwen3_attention": attention}
-    (RESULTS / "session" / "plan.json").write_text(json.dumps(decided, indent=1), encoding="utf-8")
-    print(f"plan: {decided}", flush=True)
-
-    exits = run_stages(session, decided, attention)
-    manifest(RESULTS / "SHA256SUMS")
-    unfinished = {stage: code for stage, code in exits.items() if code != 0}
-    if unfinished:
-        raise SystemExit(f"Stages not finished (exit code, None if skipped): {unfinished}. Pull logs, terminate.")
-    print(f"done: ${session.spent():.2f}. Pull, verify the manifest, then terminate.", flush=True)
+    try:
+        s0(BOX_ENV["EMBEDPARITY_MEMORY"])
+        manifest(RESULTS / "session" / "early-SHA256SUMS")
+        models = {CASES[case].model for case in cases}
+        labse = gate_step(session, "labse", "math", {})
+        e5 = qwen3 = False
+        attention = "math"
+        if labse and "e5" in models:
+            e5 = gate_step(session, "e5", "math", {})
+        if labse and "qwen3" in models:
+            probe_path = GATES / "qwen3-memory-math.json"
+            if probe_path.exists():
+                print(f"probe-qwen3: already run, read from {probe_path}", flush=True)
+            else:
+                run_step(session, "probe-qwen3", ["--memory-probe", "qwen3"], {})
+            if not probe_path.exists():
+                raise SystemExit(f"{probe_path} is missing: the probe crashed")
+            attention = attention_for(json.loads(probe_path.read_text(encoding="utf-8")))
+            qwen3 = gate_step(session, "qwen3", attention, {"EMBEDPARITY_ATTENTION": attention})
+        decided = {**plan(labse, qwen3, e5), "qwen3_attention": attention}
+        (RESULTS / "session" / "plan.json").write_text(json.dumps(decided, indent=1), encoding="utf-8")
+        print(f"plan: {decided}", flush=True)
+        exits = run_stages(session, decided, attention, cases)
+    except BaseException as error:
+        record_failure(f"{type(error).__name__}: {error}")
+        raise
+    finish(session, exits)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,10 @@ mkdir -p "$stage/embedparity/results/pins" "$stage/embedparity/results/reference
 cp results/pins/images.json "$stage/embedparity/results/pins/"
 cp results/reference/labse/strings.json results/reference/labse/reproduce.json "$stage/embedparity/results/reference/labse/"
 cp results/gpu-gate/e5-cpu.npz results/gpu-gate/qwen3-cpu.npz "$stage/embedparity/results/gpu-gate/"
+# One Qwen3 TEI budget for every box: the one an RTX 4090 box chose at --memory 36g in session 2 (DESIGN 16.4), not
+# the laptop's, which an 8g limit pushed down to 4,096
+mkdir -p "$stage/embedparity/results/calibration"
+cp results/box-2026-12-11/results/calibration/qwen3-budget.json "$stage/embedparity/results/calibration/"
 cp "$(command -v uv)" "$stage/embedparity/bin/uv"
 
 .venv/bin/python - "$stage/embedparity" "$commit" "$commit_time" <<'EOF'
