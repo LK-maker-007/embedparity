@@ -545,3 +545,14 @@ def test_s0_checks_the_gpu_the_box_was_rented_as(expected, named, tmp_path: Path
         json.loads((tmp_path / "results" / "session" / "s0.json").read_text(encoding="utf-8"))["expected_gpu"]
         == expected
     )
+
+
+def test_stages_run_in_the_order_their_cases_are_named(monkeypatch) -> None:
+    ran = []
+    monkeypatch.setattr(run, "run_step", lambda session, name, args, env, cases=(): ran.append(name) or 0)
+
+    run.run_stages(session_(), {"qwen3": "cuda", "e5": "cuda"}, "math", ("e5-030", "q3-194", "e5-040"))
+    assert ran == ["stage-c", "stage-b"]
+    ran.clear()
+    run.run_stages(session_(), {"qwen3": "cuda", "e5": "cuda"}, "math", ("q3-194", "e5-030"))
+    assert ran == ["stage-b", "stage-c"]

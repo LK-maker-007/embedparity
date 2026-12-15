@@ -279,8 +279,14 @@ def run_stages(
     session: Session, decided: dict[str, str], attention: str, cases: Sequence[str] = tuple(CASES)
 ) -> dict[str, int | None]:
     exits: dict[str, int | None] = {}
-    # The stages do not depend on each other, so one failing does not stop the other; only the cap does
-    for stage, model in (("b", "qwen3"), ("c", "e5")):
+    pairs = (("b", "qwen3"), ("c", "e5"))
+    first = {
+        model: min((i for i, c in enumerate(cases) if CASES[c].model == model), default=len(cases))
+        for _, model in pairs
+    }
+    # The stages do not depend on each other, so one failing does not stop the other; only the cap does. They run in
+    # the order their first case is named, so a short stage named first finishes before a long one meets the cap
+    for stage, model in sorted(pairs, key=lambda pair: first[pair[1]]):
         selected = [case for case in cases if CASES[case].model == model]
         if not selected:
             continue

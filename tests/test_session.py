@@ -131,6 +131,9 @@ def test_s0_starts_the_gpu_check_child_with_cuda(tmp_path: Path, monkeypatch) ->
     assert child["env"]["EMBEDPARITY_DEVICE"] == "cuda"
 
 
+B_THEN_C = ("q3-194", "q3-1101", "q3-ort-174", "e5-030", "e5-040", "e5-060", "e5-100", "e5-1101")
+
+
 def _fake_step(exits: dict[str, int], ran: list, spend_hours: float = 0.0):
     def step(session, name, args, env, cases=()):
         ran.append((name, env))
@@ -144,7 +147,7 @@ def test_a_failed_stage_does_not_stop_the_next(monkeypatch) -> None:
     ran = []
     monkeypatch.setattr(run, "run_step", _fake_step({"stage-b": 1, "stage-c": 0}, ran))
 
-    exits = run.run_stages(run.Session(time.time(), 0.39, 8.0), {"qwen3": "cuda", "e5": "cpu"}, "efficient")
+    exits = run.run_stages(run.Session(time.time(), 0.39, 8.0), {"qwen3": "cuda", "e5": "cpu"}, "efficient", B_THEN_C)
 
     assert exits == {"b": 1, "c": 0}
     assert ran == [
@@ -156,7 +159,7 @@ def test_a_failed_stage_does_not_stop_the_next(monkeypatch) -> None:
 def test_the_cap_skips_the_stages_left_and_both_run_when_both_pass(monkeypatch) -> None:
     ran = []
     monkeypatch.setattr(run, "run_step", _fake_step({"stage-b": 0, "stage-c": 0}, ran, spend_hours=20))
-    assert run.run_stages(run.Session(time.time(), 0.39, 8.0), {"qwen3": "cuda", "e5": "cuda"}, "math") == {
+    assert run.run_stages(run.Session(time.time(), 0.39, 8.0), {"qwen3": "cuda", "e5": "cuda"}, "math", B_THEN_C) == {
         "b": 0,
         "c": None,
     }
