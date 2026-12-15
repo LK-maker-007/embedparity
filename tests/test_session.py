@@ -3,12 +3,19 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import io
+import json
 import os
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
 
-SPEC = importlib.util.spec_from_file_location("session_run", Path(__file__).parents[1] / "session" / "run.py")
+from embedparity.calibrate import machine_from_env
+
+ROOT = Path(__file__).parents[1]
+SPEC = importlib.util.spec_from_file_location("session_run", ROOT / "session" / "run.py")
 run = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(run)
 
@@ -72,3 +79,195 @@ def test_the_manifest_lists_results_relative_to_their_folder_and_skips_itself(tm
     lines = (tmp_path / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     assert [line.split("  ")[1] for line in lines] == ["a.txt", "session/s0.json"]
     assert lines[0].split("  ")[0] == hashlib.sha256(b"a").hexdigest()
+
+
+def test_run_py_imports_its_package_when_the_venv_does_not_install_it(tmp_path: Path) -> None:
+    script = ROOT / "session" / "run.py"
+    # As on the box: the package is not installed, and `python session/run.py` puts session/ first on sys.path
+    code = (
+        "import runpy, sys\n"
+        "sys.meta_path = [f for f in sys.meta_path if not getattr(f, '__module__', '').startswith('__editable__')]\n"
+        f"sys.path = [{str(script.parent)!r}] + [p for p in sys.path[1:] if p and p != {str(ROOT)!r}]\n"
+        f"sys.argv = [{str(script)!r}, '--help']\n"
+        f"runpy.run_path({str(script)!r}, run_name='__main__')\n"
+    )
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+
+    result = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("usage: run.py")
+
+
+def test_children_get_the_box_settings_and_cuda_unless_a_step_overrides_them() -> None:
+    env = run.child_env({})
+
+    assert (env["EMBEDPARITY_DEVICE"], env["EMBEDPARITY_CPUS"], env["EMBEDPARITY_MEMORY"]) == ("cuda", "0-15", "36g")
+    assert machine_from_env(env).device == "cuda"
+    assert run.child_env({"EMBEDPARITY_DEVICE": "cpu"})["EMBEDPARITY_DEVICE"] == "cpu"
+
+
+def test_s0_starts_the_gpu_check_child_with_cuda(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(run, "LOGS", tmp_path / "logs")
+    (tmp_path / "logs").mkdir()
+    digests = run._image_digests()
+    monkeypatch.setattr(run, "_docker", lambda *args: json.dumps([f"image@{digest}" for digest in digests.values()]))
+    calls = []
+
+    def fake_run(args, **kwargs):
+        calls.append((args, kwargs))
+        if "--gpu-checks" in args:
+            checks = {"torch_cuda": "13.0", "name": "NVIDIA GeForce RTX 4090", "capability": [8, 9], "used_gib": 0.4}
+            Path(args[args.index("--gpu-checks") + 1]).write_text(json.dumps(checks), encoding="utf-8")
+        return subprocess.CompletedProcess(args, 0, stdout="nvidia-smi -q\n", stderr="")
+
+    monkeypatch.setattr(run.subprocess, "run", fake_run)
+    # The laptop is not the box, so S0 fails on its other checks after the child has run
+    with pytest.raises(SystemExit):
+        run.s0("36g")
+
+    [child] = [kwargs for args, kwargs in calls if "--gpu-checks" in args]
+    assert child["env"]["EMBEDPARITY_DEVICE"] == "cuda"
+
+
+def _fake_step(exits: dict[str, int], ran: list, spend_hours: float = 0.0):
+    def step(session, name, args, env, cases=()):
+        ran.append((name, env))
+        session.started -= spend_hours * 3600
+        return exits[name]
+
+    return step
+
+
+def test_a_failed_stage_does_not_stop_the_next(monkeypatch) -> None:
+    ran = []
+    monkeypatch.setattr(run, "run_step", _fake_step({"stage-b": 1, "stage-c": 0}, ran))
+
+    exits = run.run_stages(run.Session(time.time(), 0.39, 8.0), {"qwen3": "cuda", "e5": "cpu"}, "efficient")
+
+    assert exits == {"b": 1, "c": 0}
+    assert ran == [
+        ("stage-b", {"EMBEDPARITY_DEVICE": "cuda", "EMBEDPARITY_ATTENTION": "efficient"}),
+        ("stage-c", {"EMBEDPARITY_DEVICE": "cpu", "EMBEDPARITY_ATTENTION": "math"}),
+    ]
+
+
+def test_the_cap_skips_the_stages_left_and_both_run_when_both_pass(monkeypatch) -> None:
+    ran = []
+    monkeypatch.setattr(run, "run_step", _fake_step({"stage-b": 0, "stage-c": 0}, ran, spend_hours=20))
+    assert run.run_stages(run.Session(time.time(), 0.39, 8.0), {"qwen3": "cuda", "e5": "cuda"}, "math") == {
+        "b": 0,
+        "c": None,
+    }
+    assert [name for name, _ in ran] == ["stage-b"]
+
+    ran.clear()
+    monkeypatch.setattr(run, "run_step", _fake_step({"stage-b": 0, "stage-c": 0}, ran))
+    assert run.run_stages(run.Session(time.time(), 0.39, 8.0), {"qwen3": "cuda", "e5": "cuda"}, "math") == {
+        "b": 0,
+        "c": 0,
+    }
+
+
+STUB_DOCKER = r"""#!/usr/bin/env bash
+state="$STUB_STATE"
+case "$1" in
+    pull)
+        digest="${2#*@}"
+        n=$(( $(cat "$state/$digest.count" 2>/dev/null || echo 0) + 1 ))
+        echo "$n" > "$state/$digest.count"
+        sleep "${STUB_PULL_SECONDS:-0}"
+        fails="$(cat "$state/$digest.fails" 2>/dev/null || echo 0)"
+        if [ "$fails" = always ] || [ "$n" -le "$fails" ]; then
+            echo "failed to copy: read: connection reset by peer" >&2
+            exit 1
+        fi
+        echo "Status: Downloaded newer image for $2" ;;
+    image)
+        if [ "$4" = '{{.Id}}' ]; then
+            echo "id-${5#*@}"
+        else
+            digest="$(cat "$state/tag-${5##*:cpu-}")"
+            if [ -e "$state/$digest.missing" ]; then echo '["other@sha256:0"]'; else echo "[\"x@$digest\"]"; fi
+        fi ;;
+    tag)
+        echo "${2#id-}" > "$state/tag-${3##*:cpu-}" ;;
+esac
+"""
+TAGS = [f"t{i}" for i in range(1, 8)]
+
+
+def _images(tmp_path: Path, fails: dict[str, str] = {}, missing: tuple[str, ...] = (), seconds: str = "0", extra=()):  # noqa: B006
+    bin_dir, state, logs = tmp_path / "bin", tmp_path / "state", tmp_path / "logs"
+    bin_dir.mkdir()
+    state.mkdir()
+    (bin_dir / "docker").write_text(STUB_DOCKER, encoding="utf-8")
+    (bin_dir / "docker").chmod(0o755)
+    pins = {tag: f"sha256:{tag}{'0' * 8}" for tag in TAGS}
+    (tmp_path / "images.json").write_text(json.dumps(pins), encoding="utf-8")
+    for tag, count in fails.items():
+        (state / f"{pins[tag]}.fails").write_text(count, encoding="utf-8")
+    for tag in missing:
+        (state / f"{pins[tag]}.missing").touch()
+    env = {
+        **os.environ,
+        "PATH": f"{bin_dir}:{os.environ['PATH']}",
+        "STUB_STATE": str(state),
+        "STUB_PULL_SECONDS": seconds,
+        "IMAGES_RETRY_DELAY": "0",
+    }
+    started = time.monotonic()
+    result = subprocess.run(
+        ["bash", str(ROOT / "session" / "images.sh"), str(tmp_path / "images.json"), str(logs), *TAGS, *extra],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    return result, time.monotonic() - started, pins, state, logs
+
+
+def test_images_pulls_every_tag_and_reports_each_at_its_pin(tmp_path: Path) -> None:
+    result, _, pins, _, _ = _images(tmp_path)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    verified = [line for line in result.stdout.splitlines() if line.startswith("image cpu-")]
+    assert verified == [f"image cpu-{tag} at {pins[tag]}" for tag in TAGS]
+
+
+def test_images_retries_a_pull_that_failed(tmp_path: Path) -> None:
+    result, _, pins, state, logs = _images(tmp_path, fails={"t3": "2"})
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (state / f"{pins['t3']}.count").read_text(encoding="utf-8").strip() == "3"
+    assert (logs / "pull-images-t3.log").read_text(encoding="utf-8").count("failed") >= 2
+
+
+def test_images_refuses_after_five_failed_attempts_and_still_verifies_the_rest(tmp_path: Path) -> None:
+    result, _, pins, state, _ = _images(tmp_path, fails={"t5": "always"})
+
+    assert result.returncode == 1
+    assert "refusing: an image did not pull at its pin: t5" in result.stdout
+    assert (state / f"{pins['t5']}.count").read_text(encoding="utf-8").strip() == "5"
+    assert sum(line.startswith("image cpu-") for line in result.stdout.splitlines()) == 6
+
+
+def test_images_refuses_an_image_that_is_not_at_its_pin(tmp_path: Path) -> None:
+    result, _, _, _, _ = _images(tmp_path, missing=("t2",))
+
+    assert result.returncode == 1
+    assert "refusing: an image did not pull at its pin: t2" in result.stdout
+
+
+def test_images_pulls_in_parallel(tmp_path: Path) -> None:
+    result, elapsed, _, _, _ = _images(tmp_path, seconds="1")
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert elapsed < 3, elapsed
+
+
+def test_images_refuses_a_tag_that_has_no_pin(tmp_path: Path) -> None:
+    result, _, _, _, _ = _images(tmp_path, extra=("9.9.9",))
+
+    assert result.returncode == 1
+    assert "refusing: an image did not pull at its pin: 9.9.9" in result.stdout

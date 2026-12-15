@@ -55,17 +55,8 @@ if ! docker info; then
 fi
 docker version
 
-# The images download while the environment installs; each is pulled by its pinned digest, then tagged
-image="ghcr.io/huggingface/text-embeddings-inference"
-(
-    for tag in 0.3.0 0.4.0 0.6.0 1.0.0 1.7.4 1.9.4 1.10.1; do
-        digest="$(python3 -I -c 'import json, sys; print(json.load(open("results/pins/images.json"))[sys.argv[1]])' "$tag")"
-        docker pull "$image@$digest"
-        docker tag "$(docker image inspect --format '{{.Id}}' "$image@$digest")" "$image:cpu-$tag"
-        docker image inspect --format '{{json .RepoDigests}}' "$image:cpu-$tag" | grep -F "$digest"
-        echo "image cpu-$tag at $digest"
-    done
-) > pull-images.log 2>&1 &
+# The images download while the environment installs, all seven at once, each by its pinned digest (DESIGN 14.10)
+bash session/images.sh results/pins/images.json . 0.3.0 0.4.0 0.6.0 1.0.0 1.7.4 1.9.4 1.10.1 > pull-images.log 2>&1 &
 pulls=$!
 
 uv=./bin/uv

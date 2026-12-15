@@ -16,8 +16,12 @@ from typing import Any
 
 import torch
 
-from embedparity.calibrate import CASES, STAGES, TEI_IMAGE, _image_digests, configure_cuda
-from embedparity.tei import DOCKER_CONTEXT, memory_bytes
+ROOT = Path(__file__).resolve().parents[1]
+# `python session/run.py` puts session/ first on sys.path, and the box venv does not install the package
+sys.path.insert(0, str(ROOT))
+
+from embedparity.calibrate import CASES, STAGES, TEI_IMAGE, _image_digests, configure_cuda  # noqa: E402
+from embedparity.tei import DOCKER_CONTEXT, memory_bytes  # noqa: E402
 
 RESULTS = Path("results")
 LOGS = Path("logs")
@@ -50,6 +54,10 @@ def project(before_stage: float, stage: float, done: int, total: int, rate: floa
 
 def ram_fits(memory: str, physical: int) -> bool:
     return memory_bytes(memory) <= 0.75 * physical
+
+
+def child_env(extra: dict[str, str]) -> dict[str, str]:
+    return {**os.environ, **BOX_ENV, "EMBEDPARITY_DEVICE": "cuda", **extra}
 
 
 class Session:
@@ -121,7 +129,7 @@ def run_step(session: Session, name: str, args: list[str], env: dict[str, str], 
             [sys.executable, "-u", "-m", "embedparity.calibrate", *args],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            env={**os.environ, **env},
+            env=child_env(env),
         )
         # Every byte goes to the step's own log and to run.log as it arrives, progress lines included
         copier = threading.Thread(target=copy_stream, args=(session.process.stdout.fileno(), [out, sys.stdout.buffer]))
@@ -210,7 +218,7 @@ def s0(memory: str) -> None:
     (RESULTS / "session").mkdir(parents=True, exist_ok=True)
     # A CUDA context opened here would hold GPU memory for the whole session, so the checks run in a child
     checks = RESULTS / "session" / "gpu-checks.json"
-    subprocess.run([sys.executable, "-u", __file__, "--gpu-checks", str(checks)], check=True)
+    subprocess.run([sys.executable, "-u", __file__, "--gpu-checks", str(checks)], check=True, env=child_env({}))
     gpu = json.loads(checks.read_text(encoding="utf-8"))
     report["gpu"] = gpu
     failures += [] if gpu["torch_cuda"] == "13.0" else ["torch_cuda"]
@@ -225,6 +233,23 @@ def s0(memory: str) -> None:
     print(json.dumps(report, indent=1), flush=True)
     if failures:
         raise SystemExit(f"S0 failed: {failures}")
+
+
+def run_stages(session: Session, decided: dict[str, str], attention: str) -> dict[str, int | None]:
+    exits: dict[str, int | None] = {}
+    # The stages do not depend on each other, so one failing does not stop the other; only the cap does
+    for stage, model in (("b", "qwen3"), ("c", "e5")):
+        if session.spent() >= session.cap - 0.25:
+            print(f"stage {stage}: skipped, ${session.spent():.2f} spent of the ${session.cap:.2f} cap", flush=True)
+            exits[stage] = None
+            continue
+        env = {
+            "EMBEDPARITY_DEVICE": decided[model],
+            "EMBEDPARITY_ATTENTION": attention if model == "qwen3" else "math",
+        }
+        cases = tuple(spec.case for spec in CASES.values() if spec.model == model)
+        exits[stage] = run_step(session, f"stage-{stage}", ["--stage", stage], env, cases)
+    return exits
 
 
 def manifest(out: Path) -> None:
@@ -251,37 +276,33 @@ def main() -> None:
     session = Session(args.started, args.rate, args.cap)
     print(f"session: started {args.started:.0f}, ${args.rate:.2f}/h, cap ${args.cap:.2f}", flush=True)
     threading.Thread(target=heartbeat, args=(session,), daemon=True).start()
-    env = {**BOX_ENV, "EMBEDPARITY_DEVICE": "cuda"}
-    s0(env["EMBEDPARITY_MEMORY"])
+    s0(BOX_ENV["EMBEDPARITY_MEMORY"])
     manifest(RESULTS / "session" / "early-SHA256SUMS")
 
-    run_step(session, "gate-labse", ["--gate-gpu", "labse"], env)
+    run_step(session, "gate-labse", ["--gate-gpu", "labse"], {})
     labse = gate_passed("labse", "math")
     e5 = qwen3 = False
     attention = "math"
     if labse:
-        run_step(session, "gate-e5", ["--gate-gpu", "e5"], env)
+        run_step(session, "gate-e5", ["--gate-gpu", "e5"], {})
         e5 = gate_passed("e5", "math")
     if labse:
-        run_step(session, "probe-qwen3", ["--memory-probe", "qwen3"], env)
+        run_step(session, "probe-qwen3", ["--memory-probe", "qwen3"], {})
         probe_path = GATES / "qwen3-memory-math.json"
         if not probe_path.exists():
             raise SystemExit(f"{probe_path} is missing: the probe crashed. Pull the logs and terminate.")
         attention = attention_for(json.loads(probe_path.read_text(encoding="utf-8")))
-        run_step(session, "gate-qwen3", ["--gate-gpu", "qwen3"], {**env, "EMBEDPARITY_ATTENTION": attention})
+        run_step(session, "gate-qwen3", ["--gate-gpu", "qwen3"], {"EMBEDPARITY_ATTENTION": attention})
         qwen3 = gate_passed("qwen3", attention)
     decided = {**plan(labse, qwen3, e5), "qwen3_attention": attention}
     (RESULTS / "session" / "plan.json").write_text(json.dumps(decided, indent=1), encoding="utf-8")
     print(f"plan: {decided}", flush=True)
 
-    for stage, model in (("b", "qwen3"), ("c", "e5")):
-        stage_env = {**env, "EMBEDPARITY_DEVICE": decided[model]}
-        stage_env["EMBEDPARITY_ATTENTION"] = attention if model == "qwen3" else "math"
-        cases = tuple(spec.case for spec in CASES.values() if spec.model == model)
-        if run_step(session, f"stage-{stage}", ["--stage", stage], stage_env, cases) != 0:
-            manifest(RESULTS / "SHA256SUMS")
-            raise SystemExit(f"Stage {stage} did not finish. Pull the logs and terminate.")
+    exits = run_stages(session, decided, attention)
     manifest(RESULTS / "SHA256SUMS")
+    unfinished = {stage: code for stage, code in exits.items() if code != 0}
+    if unfinished:
+        raise SystemExit(f"Stages not finished (exit code, None if skipped): {unfinished}. Pull logs, terminate.")
     print(f"done: ${session.spent():.2f}. Pull, verify the manifest, then terminate.", flush=True)
 
 
