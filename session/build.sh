@@ -22,7 +22,7 @@ git archive "$commit" | tar -x -C "$stage/embedparity"
 
 mkdir -p "$stage/embedparity/results/pins" "$stage/embedparity/results/reference/labse" \
     "$stage/embedparity/results/gpu-gate" "$stage/embedparity/bin"
-cp results/pins/images.json "$stage/embedparity/results/pins/"
+cp results/pins/images.json results/pins/phase3.json "$stage/embedparity/results/pins/"
 cp results/reference/labse/strings.json results/reference/labse/reproduce.json "$stage/embedparity/results/reference/labse/"
 cp results/gpu-gate/e5-cpu.npz results/gpu-gate/qwen3-cpu.npz "$stage/embedparity/results/gpu-gate/"
 # One Qwen3 TEI budget for every box: the one an RTX 4090 box chose at --memory 36g in session 2 (DESIGN 16.4), not

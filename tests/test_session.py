@@ -325,3 +325,41 @@ def test_images_refuses_a_tag_that_has_no_pin(tmp_path: Path) -> None:
 
     assert result.returncode == 1
     assert "refusing: an image did not pull at its pin: 9.9.9" in result.stdout
+
+
+FAKE_CELLS = """
+import pathlib, time
+for cell, wait in (("a/tei", 1.0), ("b/tei", 1.5)):
+    time.sleep(wait)
+    out = pathlib.Path("results/phase3") / cell
+    out.mkdir(parents=True)
+    (out / "run.json").write_text("{}")
+"""
+
+
+def test_run_step_runs_the_named_module_and_watches_its_folder(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
+    Path("logs").mkdir()
+    real_popen, real_sleep = subprocess.Popen, time.sleep
+    commands: list[list[str]] = []
+
+    def fake(command, **kwargs):
+        commands.append(command)
+        return real_popen([sys.executable, "-c", FAKE_CELLS], **kwargs)
+
+    monkeypatch.setattr(run, "subprocess", SimpleNamespace(Popen=fake, PIPE=subprocess.PIPE, STDOUT=subprocess.STDOUT))
+    monkeypatch.setattr(run, "time", SimpleNamespace(time=time.time, sleep=lambda seconds: real_sleep(0.05)))
+    monkeypatch.setattr(run, "_remove_containers", lambda: None)
+    session = run.Session(time.time(), 1800.0, 1.0)
+    # One cell in about a second projects about $1 for two, past the $0.75 left under a $1 cap
+    code = run.run_step(
+        session,
+        "cell",
+        ["cell", "a", "tei"],
+        {},
+        ("a/tei", "b/tei"),
+        module="embedparity.study",
+        done_root=Path("results/phase3"),
+    )
+    assert commands[0][1:4] == ["-u", "-m", "embedparity.study"] and commands[0][4:] == ["cell", "a", "tei"]
+    assert code != 0 and not Path("results/phase3/b/tei/run.json").exists()

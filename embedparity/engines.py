@@ -1,0 +1,404 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import uuid
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from embedparity.tei import CLIENT_BATCH_LIMIT, DOCKER_CONTEXT, Progress
+
+ENGINES = ("tei", "vllm", "sglang", "ollama", "llamacpp")
+APIS = ("tei", "openai", "ollama")
+API = {"tei": "tei", "vllm": "openai", "sglang": "openai", "ollama": "ollama", "llamacpp": "openai"}
+INNER_PORT = {"tei": 80, "vllm": 8000, "sglang": 30000, "ollama": 11434, "llamacpp": 8080}
+HEALTH = {"tei": "/health", "vllm": "/health", "sglang": "/health", "ollama": "/api/version", "llamacpp": "/health"}
+# The one change each engine needs to return a vector for every SciFact input (DESIGN-PHASE3 section 4)
+EXTRA_BODY: dict[str, dict[str, Any]] = {"vllm": {"truncate_prompt_tokens": -1}}
+# The box runs every container on its GPU without limits; the laptop's CPU run (step S5) sets these instead
+RUN_ARGS: tuple[str, ...] = ("--gpus", "all")
+LIMIT_ARGS: tuple[str, ...] = ()
+HEALTH_TIMEOUT_S = 1800.0
+REQUEST_TIMEOUT_S = 600.0
+DATA = Path.home() / ".cache" / "embedparity" / "engines"
+
+
+class EngineStartError(RuntimeError):
+    pass
+
+
+class InputsRejected(RuntimeError):
+    def __init__(self, rejected: list[dict[str, Any]]) -> None:
+        super().__init__(f"{len(rejected)} inputs rejected; first: {rejected[0]}")
+        self.rejected = rejected
+
+
+class _BatchRejected(Exception):
+    def __init__(self, status: int, body: str) -> None:
+        super().__init__(status, body)
+        self.status, self.body = status, body
+
+
+@dataclass(frozen=True)
+class Served:
+    engine: str
+    base_url: str
+    served_model: str
+    settings: dict[str, Any]
+    limit: int | None
+    log_path: Path
+
+
+def _docker(*args: str) -> str:
+    process = subprocess.run(["docker", "--context", DOCKER_CONTEXT, *args], capture_output=True, text=True)
+    if process.returncode != 0:
+        raise RuntimeError(
+            f"docker {' '.join(args)} failed with {process.returncode}:\n{process.stdout}{process.stderr}"
+        )
+    return process.stdout + process.stderr
+
+
+def _http(method: str, url: str, body: Any = None, headers: Mapping[str, str] | None = None) -> tuple[int, str]:
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(
+        url, data=data, method=method, headers={"Content-Type": "application/json", **(headers or {})}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as response:
+            return response.status, response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode("utf-8")
+
+
+def _get_json(url: str, method: str = "GET", body: Any = None) -> Any:
+    status, text = _http(method, url, body)
+    if status != 200:
+        raise RuntimeError(f"{method} {url} returned {status}: {text}")
+    return json.loads(text)
+
+
+def request_body(api: str, served_model: str, batch: Sequence[str], extra_body: Mapping[str, Any]) -> tuple[str, dict]:
+    if api == "tei":
+        return "/embed", {"inputs": list(batch), "truncate": True, **extra_body}
+    if api == "openai":
+        return "/v1/embeddings", {
+            "model": served_model,
+            "input": list(batch),
+            "encoding_format": "float",
+            **extra_body,
+        }
+    if api == "ollama":
+        return "/api/embed", {"model": served_model, "input": list(batch), **extra_body}
+    raise ValueError(f"Unknown API {api!r}, expected one of {APIS}")
+
+
+def parse_rows(api: str, text: str, count: int) -> list[list[float]]:
+    payload = json.loads(text)
+    if api == "tei":
+        rows = payload
+    elif api == "ollama":
+        rows = payload["embeddings"]
+    else:
+        # Rows are placed by their index field; the OpenAI schema does not promise list order
+        indices = [item["index"] for item in payload["data"]]
+        if sorted(indices) != list(range(count)):
+            raise ValueError(f"/v1/embeddings returned indices {indices} for {count} inputs")
+        rows = [None] * count
+        for item in payload["data"]:
+            rows[item["index"]] = item["embedding"]
+    if len(rows) != count:
+        raise ValueError(f"{api} returned {len(rows)} rows for {count} inputs")
+    return rows
+
+
+def _send(
+    base_url: str, api: str, served_model: str, batch: Sequence[str], extra_body: Mapping[str, Any], headers: dict
+) -> list[list[float]]:
+    path, body = request_body(api, served_model, batch, extra_body)
+    status, text = _http("POST", base_url + path, body, headers)
+    if status != 200:
+        raise _BatchRejected(status, text)
+    return parse_rows(api, text, len(batch))
+
+
+def embed(
+    base_url: str,
+    api: str,
+    served_model: str,
+    texts: Sequence[str],
+    batch_size: int = CLIENT_BATCH_LIMIT,
+    extra_body: Mapping[str, Any] | None = None,
+    api_key: str | None = None,
+    label: str = "embed",
+) -> np.ndarray:
+    if not 1 <= batch_size <= CLIENT_BATCH_LIMIT:
+        raise ValueError(f"batch_size must be between 1 and {CLIENT_BATCH_LIMIT}, got {batch_size}")
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    extra = dict(extra_body or {})
+    rows: list[list[float]] = []
+    progress = Progress(label, len(texts))
+    for start in range(0, len(texts), batch_size):
+        batch = list(texts[start : start + batch_size])
+        try:
+            rows.extend(_send(base_url, api, served_model, batch, extra, headers))
+        except _BatchRejected as failed:
+            # Each input of the failed batch is sent once on its own, so every rejected input is named
+            rejected = []
+            for offset, text in enumerate(batch):
+                try:
+                    _send(base_url, api, served_model, [text], extra, headers)
+                except _BatchRejected as one:
+                    rejected.append({"index": start + offset, "status": one.status, "body": one.body})
+            if not rejected:
+                rejected = [
+                    {
+                        "index": None,
+                        "status": failed.status,
+                        "body": failed.body,
+                        "batch_start": start,
+                        "note": "the batch was rejected, and each of its inputs was accepted alone",
+                    }
+                ]
+            raise InputsRejected(rejected) from None
+        progress.advance(len(batch))
+    vectors = np.asarray(rows, dtype=np.float32)
+    if vectors.ndim != 2 or vectors.shape[0] != len(texts):
+        raise ValueError(f"Expected {len(texts)} rows of one width, got shape {vectors.shape}")
+    bad = np.flatnonzero(~np.isfinite(vectors).all(axis=1))
+    if bad.size:
+        raise ValueError(f"Non-finite vectors at rows {bad.tolist()}")
+    return vectors
+
+
+def client_cut(texts: Sequence[str], tokenizer: Any, count: Callable[[str], int], limit: int) -> list[str]:
+    cut = []
+    for text in texts:
+        if count(text) <= limit:
+            cut.append(text)
+            continue
+        ends = [
+            end for _, end in tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)["offset_mapping"]
+        ]
+        ends = sorted({end for end in ends if end > 0})
+        keep = len(ends) - 1
+        # The cut is at a token boundary of the model's tokenizer, and the engine's own count must accept it
+        while keep >= 0 and count(text[: ends[keep]]) > limit:
+            keep -= 1
+        if keep < 0:
+            raise ValueError(f"No prefix of a {len(text)}-character input fits {limit} tokens")
+        cut.append(text[: ends[keep]])
+    return cut
+
+
+def _wait_healthy(url: str, name: str) -> None:
+    started = time.monotonic()
+    while time.monotonic() - started < HEALTH_TIMEOUT_S:
+        print(f"\rwaiting for {name}: {time.monotonic() - started:.0f} s", end="", file=sys.stderr, flush=True)
+        if _docker("inspect", "--format", "{{.State.Running}}", name).strip() != "true":
+            oom = _docker("inspect", "--format", "{{.State.OOMKilled}}", name).strip()
+            raise EngineStartError(f"{name} stopped before it was healthy (OOMKilled={oom}):\n{_docker('logs', name)}")
+        try:
+            status, _ = _http("GET", url)
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            status = 0
+        if status == 200:
+            print(file=sys.stderr, flush=True)
+            return
+        time.sleep(2.0)
+    raise EngineStartError(f"{name} was not healthy after {HEALTH_TIMEOUT_S:.0f} s:\n{_docker('logs', name)}")
+
+
+@contextmanager
+def container(
+    engine: str, image: str, args: Sequence[str], port: int, log_path: Path, *, docker_args: Sequence[str] = ()
+) -> Iterator[tuple[str, str]]:
+    name = f"embedparity-{engine}-{uuid.uuid4().hex[:12]}"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    _docker(
+        "run",
+        "-d",
+        "--name",
+        name,
+        *RUN_ARGS,
+        *LIMIT_ARGS,
+        "-p",
+        f"127.0.0.1:{port}:{INNER_PORT[engine]}",
+        *docker_args,
+        image,
+        *args,
+    )
+    try:
+        base_url = f"http://127.0.0.1:{port}"
+        _wait_healthy(base_url + HEALTH[engine], name)
+        yield base_url, name
+    finally:
+        log_path.write_text(_docker("logs", name), encoding="utf-8")
+        _docker("rm", "-f", name)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1 << 24):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _pull_ollama(base_url: str, name: str) -> dict[str, Any]:
+    request = urllib.request.Request(
+        base_url + "/api/pull",
+        data=json.dumps({"model": name}).encode("utf-8"),
+        method="POST",
+        headers={"Content-Type": "application/json"},
+    )
+    last: dict[str, Any] = {}
+    shown = 0.0
+    try:
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as response:
+            # One JSON event per line, shown every 5 s; an error event ends the stream and fails the check below
+            for line in response:
+                last = json.loads(line)
+                if time.monotonic() - shown >= 5.0 or last.get("status") == "success":
+                    shown = time.monotonic()
+                    done, total = last.get("completed", "-"), last.get("total", "-")
+                    print(f"ollama pull {name}: {last.get('status')} {done}/{total}", file=sys.stderr, flush=True)
+    except urllib.error.HTTPError as error:
+        raise EngineStartError(f"ollama pull {name}: HTTP {error.code} {error.read().decode('utf-8')}") from None
+    if last.get("status") != "success":
+        raise EngineStartError(f"ollama pull {name} ended without success: {last}")
+    return last
+
+
+def log_lines(log: str, marker: str) -> list[str]:
+    return [line for line in log.splitlines() if marker in line]
+
+
+@contextmanager
+def serve(
+    engine: str, pins: Mapping[str, Any], key: str, model: str, revision: str, snapshot: Path, out: Path, port: int
+) -> Iterator[Served]:
+    images = pins["engines"][engine]["images"]
+    log = out / f"{engine}.log"
+    hf = (DATA / "hf").as_posix()
+    # Created here, so docker does not create a mount source as root, which then blocks its siblings
+    for folder in ("tei", "hf", "ollama", "llamacpp"):
+        (DATA / folder).mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    if engine == "tei":
+        with container(
+            engine,
+            images["serve"],
+            ["--model-id", model, "--revision", revision],
+            port,
+            log,
+            docker_args=["-v", f"{DATA / 'tei'}:/data"],
+        ) as (url, _):
+            yield Served(engine, url, model, {"info": _get_json(url + "/info")}, None, log)
+    elif engine == "vllm":
+        with container(
+            engine,
+            images["serve"],
+            [model, "--revision", revision],
+            port,
+            log,
+            docker_args=["--ipc=host", "-v", f"{hf}:/root/.cache/huggingface"],
+        ) as (url, name):
+            lines = log_lines(_docker("logs", name), "Initializing a V1 LLM engine")
+            settings = {"startup": lines, "models": _get_json(url + "/v1/models")}
+            yield Served(engine, url, model, settings, None, log)
+    elif engine == "sglang":
+        command = [
+            "python3",
+            "-m",
+            "sglang.launch_server",
+            "--model-path",
+            model,
+            "--revision",
+            revision,
+            "--is-embedding",
+            "--allow-auto-truncate",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "30000",
+        ]
+        with container(
+            engine,
+            images["serve"],
+            command,
+            port,
+            log,
+            docker_args=["--ipc=host", "--shm-size", "32g", "-v", f"{hf}:/root/.cache/huggingface"],
+        ) as (url, _):
+            yield Served(engine, url, model, {"model_info": _get_json(url + "/model_info")}, None, log)
+    elif engine == "ollama":
+        library = pins["engines"]["ollama"]["library"][key]
+        store = DATA / "ollama"
+        with container(engine, images["serve"], [], port, log, docker_args=["-v", f"{store}:/root/.ollama"]) as (
+            url,
+            _,
+        ):
+            pulled = _pull_ollama(url, library["name"])
+            # Ollama keeps each layer as models/blobs/sha256-<hex>; the GGUF itself is hashed, not the manifest
+            blob = store / "models" / "blobs" / library["model_layer"].replace(":", "-")
+            found = _sha256(blob) if blob.exists() else None
+            if found != library["model_layer"].split(":", 1)[1]:
+                raise EngineStartError(f"{library['name']}: model layer {found}, pinned {library['model_layer']}")
+            show = _get_json(url + "/api/show", "POST", {"model": library["name"]})
+            yield Served(engine, url, library["name"], {"pull": pulled, "show": show}, None, log)
+    elif engine == "llamacpp":
+        gguf_dir = DATA / "llamacpp"
+        # Snapshot files link into the repository's blobs/, which link on into the cache-wide blobs/ (tei.py)
+        hub, repo = snapshot.parent.parent.parent, snapshot.parent.parent.name
+        convert_log = _docker(
+            "run",
+            "--rm",
+            *LIMIT_ARGS,
+            "-v",
+            f"{hub}:/hub:ro",
+            "-v",
+            f"{gguf_dir}:/out",
+            images["convert"],
+            "--convert",
+            f"/hub/{repo}/snapshots/{snapshot.name}",
+            "--outfile",
+            f"/out/{key}.gguf",
+        )
+        (out / "convert.log").write_text(convert_log, encoding="utf-8")
+        mounts = ["-v", f"{gguf_dir}:/models:ro"]
+        base = ["-m", f"/models/{key}.gguf", "--embedding", "--host", "0.0.0.0", "--port", "8080"]
+        with container(engine, images["serve"], base, port, out / "llamacpp-first.log", docker_args=mounts) as (
+            url,
+            _,
+        ):
+            n_ctx_train = _get_json(url + "/v1/models")["data"][0]["meta"]["n_ctx_train"]
+        # The README's remedy for inputs over the physical batch: raise -ub, here to the model's trained context
+        sized = [*base, "-ub", str(n_ctx_train), "-b", str(n_ctx_train)]
+        with container(engine, images["serve"], sized, port, log, docker_args=mounts) as (url, _):
+            props, models = _get_json(url + "/props"), _get_json(url + "/v1/models")
+            settings = {
+                "props": props,
+                "models": models,
+                "n_ctx_train": n_ctx_train,
+                "gguf_sha256": _sha256(gguf_dir / f"{key}.gguf"),
+            }
+            yield Served(engine, url, key, settings, int(props["default_generation_settings"]["n_ctx"]), log)
+    else:
+        raise ValueError(f"Unknown engine {engine!r}, expected one of {ENGINES}")
+
+
+def llamacpp_count(base_url: str) -> Callable[[str], int]:
+    def count(text: str) -> int:
+        return len(_get_json(base_url + "/tokenize", "POST", {"content": text, "add_special": True})["tokens"])
+
+    return count

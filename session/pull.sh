@@ -20,7 +20,8 @@ touch "$dest/stream.log"
 if [[ "$source_dir" == *:* ]]; then
     host="${source_dir%%:*}"
     remote="${source_dir#*:}"
-    rsync_shell=(-e "ssh -p $port")
+    # Keepalives end a dead connection instead of hanging on it: one pull hung 2 h 13 min in session 3
+    rsync_shell=(-e "ssh -p $port -o ServerAliveInterval=30 -o ServerAliveCountMax=4")
 else
     rsync_shell=()
 fi
@@ -44,8 +45,9 @@ trap 'pkill -P "$streamer"; kill "$streamer"' EXIT
 echo "streaming $source_dir/logs/run.log into $dest/stream.log"
 
 pull() {
-    rsync -a "${rsync_shell[@]}" "$source_dir/results/" "$dest/results/"
-    rsync -a "${rsync_shell[@]}" "$source_dir/logs/" "$dest/logs/"
+    # --delete keeps this per-box copy equal to the box: files the box moved aside no longer linger here
+    rsync -a --delete --timeout=600 "${rsync_shell[@]}" "$source_dir/results/" "$dest/results/"
+    rsync -a --delete --timeout=600 "${rsync_shell[@]}" "$source_dir/logs/" "$dest/logs/"
 }
 
 terminate() {

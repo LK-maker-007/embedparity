@@ -148,18 +148,27 @@ def copy_stream(source: int, targets: list[Any]) -> None:
             target.flush()
 
 
-def run_step(session: Session, name: str, args: list[str], env: dict[str, str], cases: tuple[str, ...] = ()) -> int:
+def run_step(
+    session: Session,
+    name: str,
+    args: list[str],
+    env: dict[str, str],
+    cases: tuple[str, ...] = (),
+    *,
+    module: str = "embedparity.calibrate",
+    done_root: Path = RESULTS / "calibration",
+) -> int:
     session.step = name
     log = LOGS / f"{name}.log"
     before = session.seconds()
     started = time.time()
     # Only cases this step finishes count, and their time is read at each finish, not while the next one runs
-    earlier = sum((RESULTS / "calibration" / case / "run.json").exists() for case in cases)
+    earlier = sum((done_root / case / "run.json").exists() for case in cases)
     seen, finished = 0, 0.0
     print(f"== {name}: {' '.join(args)}", flush=True)
     with log.open("wb") as out:
         session.process = subprocess.Popen(
-            [sys.executable, "-u", "-m", "embedparity.calibrate", *args],
+            [sys.executable, "-u", "-m", module, *args],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             env=child_env(env),
@@ -168,7 +177,7 @@ def run_step(session: Session, name: str, args: list[str], env: dict[str, str], 
         copier = threading.Thread(target=copy_stream, args=(session.process.stdout.fileno(), [out, sys.stdout.buffer]))
         copier.start()
         while session.process.poll() is None:
-            done = sum((RESULTS / "calibration" / case / "run.json").exists() for case in cases) - earlier
+            done = sum((done_root / case / "run.json").exists() for case in cases) - earlier
             if done > seen:
                 seen, finished = done, time.time() - started
             limit = session.cap - CAP_MARGIN

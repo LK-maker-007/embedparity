@@ -367,8 +367,8 @@ def check_published(spec: ModelSpec, scores: dict[str, float], out: Path, report
         )
 
 
-def reproduce(model: str) -> None:
-    spec = MODELS[model]
+def reproduce(model: str, spec: ModelSpec | None = None) -> None:
+    spec = MODELS[model] if spec is None else spec
     out = _reference_dir(model)
     run = run_mteb_reference(spec.name, spec.revision, TASKS, out / "R", device=MACHINE.device)
     report: dict[str, Any] = {
@@ -414,6 +414,7 @@ def reproduce(model: str) -> None:
         "erf": erf,
         "floor": encode_reference(base, unique, 1),
         "probe_erf": encode_reference(base, probe_strings, 32),
+        "probe_floor": encode_reference(base, probe_strings[:DET_PROBE], 1),
     }
     d_ref = len(visibility(arrays["erf"], arrays["floor"], TAU))
     report["floor"] = {"d_ref": d_ref, "n": len(unique)}

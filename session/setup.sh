@@ -21,8 +21,11 @@ echo "held: $(apt-mark showhold | tr '\n' ' ')"
 
 mkdir -p "$dest"
 free_gb="$(df --output=avail -B1G "$dest" | awk 'NR == 2 {print $1}')"
-echo "free: $free_gb GB at $dest, need 60"
-if [ "$free_gb" -lt 60 ]; then
+# vLLM's and SGLang's images unpack to tens of GB on top of the reference stack
+need=60
+case "${SETUP_ENGINE:-}" in vllm|sglang) need=120 ;; esac
+echo "free: $free_gb GB at $dest, need $need"
+if [ "$free_gb" -lt "$need" ]; then
     echo "refusing: not enough free disk"
     exit 1
 fi
@@ -60,8 +63,12 @@ if ! docker info; then
 fi
 docker version
 
-# The images download while the environment installs, all seven at once, each by its pinned digest (DESIGN 14.10)
-bash session/images.sh results/pins/images.json . 0.3.0 0.4.0 0.6.0 1.0.0 1.7.4 1.9.4 1.10.1 > pull-images.log 2>&1 &
+# The images download while the environment installs, each by its pinned digest (DESIGN 14.10, DESIGN-PHASE3 8)
+if [ -n "${SETUP_ENGINE:-}" ]; then
+    bash session/engine_images.sh results/pins/phase3.json "$SETUP_ENGINE" > pull-images.log 2>&1 &
+else
+    bash session/images.sh results/pins/images.json . 0.3.0 0.4.0 0.6.0 1.0.0 1.7.4 1.9.4 1.10.1 > pull-images.log 2>&1 &
+fi
 pulls=$!
 
 uv=./bin/uv
