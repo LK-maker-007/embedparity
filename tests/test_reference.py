@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import mteb
 import numpy as np
@@ -119,6 +120,40 @@ def test_ids_reproduce_the_text_path(snapshot: Path) -> None:
 
     assert np.array_equal(from_ids, from_text)
     np.testing.assert_allclose(encode_reference_ids(model, ids, 4), from_text, atol=1e-6)
+
+
+class _OnDevice:
+    def __init__(self, rows: int) -> None:
+        self.rows = rows
+
+    def to(self, dtype: torch.dtype) -> _OnDevice:
+        return self
+
+    def cpu(self) -> torch.Tensor:
+        return torch.ones((self.rows, 2))
+
+    def numpy(self) -> None:
+        raise TypeError("can't convert a GPU tensor to numpy; copy it to the CPU first")
+
+
+class _DeviceModel:
+    # Stands in for a model on a GPU: a CPU-only machine can still place tensors on the meta device
+    device = torch.device("meta")
+
+    def __getitem__(self, index: int) -> SimpleNamespace:
+        return SimpleNamespace(tokenizer=SimpleNamespace(pad_token_id=0))
+
+    def __call__(self, features: dict) -> dict:
+        assert features["input_ids"].device == self.device
+        assert features["attention_mask"].device == self.device
+        return {"sentence_embedding": _OnDevice(features["input_ids"].shape[0])}
+
+
+def test_ids_reach_the_model_s_device_and_come_back_to_the_cpu() -> None:
+    vectors = encode_reference_ids(_DeviceModel(), [[5, 6, 2], [5, 2]], 2)
+
+    assert vectors.shape == (2, 2)
+    assert vectors.dtype == np.float32
 
 
 def test_copies_and_prompts_are_checked() -> None:

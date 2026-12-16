@@ -253,6 +253,6 @@ def encode_reference_ids(
             for row, sequence in enumerate(batch):
                 ids[row, : len(sequence)] = torch.tensor(sequence, dtype=torch.long)
                 mask[row, : len(sequence)] = 1
-            output = model({"input_ids": ids, "attention_mask": mask, "modality": "text"})
-            rows.append(output["sentence_embedding"].to(torch.float32).numpy())
+            features = {"input_ids": ids.to(model.device), "attention_mask": mask.to(model.device), "modality": "text"}
+            rows.append(model(features)["sentence_embedding"].to(torch.float32).cpu().numpy())
     return _check_rows(np.concatenate(rows), len(input_ids))
