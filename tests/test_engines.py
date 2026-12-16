@@ -331,3 +331,22 @@ def test_a_server_that_stops_answering_is_given_up(monkeypatch: pytest.MonkeyPat
     with pytest.raises(EngineStartError, match="no answer to 3 probes"):
         engines._wait_healthy(f"http://127.0.0.1:{server.server_address[1]}/health", "stub")
     server.shutdown()
+
+
+def test_an_engine_that_drops_the_connection_rejects_the_inputs() -> None:
+    class Drops(BaseHTTPRequestHandler):
+        def log_message(self, *args) -> None:
+            pass
+
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.close_connection = True
+            self.connection.shutdown(2)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Drops)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    with pytest.raises(InputsRejected) as raised:
+        embed(f"http://127.0.0.1:{server.server_address[1]}", "openai", "m", ["a", "b"], 2)
+    assert [r["index"] for r in raised.value.rejected] == [0, 1]
+    assert all(r["status"] == 0 for r in raised.value.rejected)
+    server.shutdown()

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import subprocess
 import sys
@@ -133,7 +134,11 @@ def _send(
     base_url: str, api: str, served_model: str, batch: Sequence[str], extra_body: Mapping[str, Any], headers: dict
 ) -> list[list[float]]:
     path, body = request_body(api, served_model, batch, extra_body)
-    status, text = _http("POST", base_url + path, body, headers)
+    try:
+        status, text = _http("POST", base_url + path, body, headers)
+    except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException) as error:
+        # An engine that dies mid-request rejects it with no status, as SGLang's crashed scheduler did (M58)
+        raise _BatchRejected(0, f"{type(error).__name__}: {error}") from None
     if status != 200:
         raise _BatchRejected(status, text)
     return parse_rows(api, text, len(batch))
