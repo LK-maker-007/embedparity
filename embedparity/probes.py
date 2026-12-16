@@ -108,7 +108,21 @@ def p_pad(short_batched: np.ndarray, short_alone: np.ndarray, tau: float) -> Pro
     return ProbeResult("p_pad", label, values, {"below_tau": int(np.count_nonzero(values < tau))})
 
 
-def p_det(first: np.ndarray, second: np.ndarray, shuffled_back: np.ndarray, tau: float) -> ProbeResult:
-    values = np.minimum(cosines(first, second), cosines(first, shuffled_back))
-    label = "nondeterministic" if np.any(values < tau) else "deterministic"
-    return ProbeResult("p_det", label, values, {"min_cosine": float(values.min())})
+def p_det(first: np.ndarray, second: np.ndarray, shuffled_back: np.ndarray, tau: float, mode: str) -> ProbeResult:
+    repeat, shuffle = cosines(first, second), cosines(first, shuffled_back)
+    repeat_below, shuffle_below = int(np.count_nonzero(repeat < tau)), int(np.count_nonzero(shuffle < tau))
+    if repeat_below:
+        # Concurrent single requests are batched by arrival, so a repeat need not meet the same batches
+        label = "undetermined" if mode == "concurrent-single" else "nondeterministic"
+    elif shuffle_below:
+        label = "batch-dependent"
+    else:
+        label = "deterministic"
+    detail = {
+        "mode": mode,
+        "repeat_min": float(repeat.min()),
+        "repeat_below": repeat_below,
+        "shuffle_min": float(shuffle.min()),
+        "shuffle_below": shuffle_below,
+    }
+    return ProbeResult("p_det", label, np.minimum(repeat, shuffle), detail)

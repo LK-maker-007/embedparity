@@ -43,7 +43,7 @@ from embedparity.reference import (
     run_mteb_reference,
 )
 from embedparity.scoring import MAIN_SCORE_TOLERANCE, bootstrap_interval, compare, holm, score, sign_flip_p
-from embedparity.tei import DOCKER_CONTEXT, ContainerOutOfMemory, embed, tei_server, tokenize
+from embedparity.tei import DOCKER_CONTEXT, ContainerOutOfMemory, embed, sends_single_inputs, tei_server, tokenize
 
 RESULTS = Path("results")
 GATE_DIR = RESULTS / "gpu-gate"
@@ -59,6 +59,7 @@ SEED = 0
 HELD_OUT_SIZE = 805
 DENSE_PROBE, DET_PROBE, MASK_ALONE, MASK_GROUPS, MASK_REPEATS, PAD_REQUESTS = 200, 500, 50, 16, 5, 7
 MOUNTED_TAGS = ("0.3.0", "0.4.0", "0.6.0", "1.0.0")
+BATCH_MECHANISMS = ("pad", "mask-883")
 ISSUE_94_STRINGS = {
     "0.3.0": [" ".join(["Car"] * 510)],
     "0.4.0": [" ".join(["Car"] * 510)],
@@ -262,6 +263,17 @@ def combine_labels(parts: Sequence[dict[str, Any]]) -> dict[str, Any]:
         return {"label": "bad-visible", "gross": gross, "visible": visible, "reasons": []}
     label = "bad-invisible" if any(p["label"] == "bad-invisible" for p in parts) else "ok"
     return {"label": label, "gross": False, "visible": [], "reasons": []}
+
+
+def determinism_exclusion(label: str, mechanism: str) -> str | None:
+    if label == "nondeterministic":
+        return "nondeterministic output"
+    if label == "undetermined":
+        return "repeat passes disagree under concurrent single requests: randomness and batch dependence look alike"
+    # Batch dependence is what the pad and mask cases measure; anywhere else nobody predicted it
+    if label == "batch-dependent" and mechanism not in BATCH_MECHANISMS:
+        return "batch-dependent output nobody predicted"
+    return None
 
 
 def mechanism_part(probe_bad: bool, visible: Sequence[int], gross: bool = False) -> dict[str, Any]:
@@ -543,12 +555,14 @@ def run_case(case_id: str) -> None:
         shuffled = embed(server, [det_inputs[i] for i in order], case.request_batch)
         back = np.empty_like(shuffled)
         back[order] = shuffled
-        det = p_det(
-            embed(server, det_inputs, case.request_batch), embed(server, det_inputs, case.request_batch), back, TAU
-        )
-        details["p_det"] = det.detail
-        if det.label == "nondeterministic":
-            parts.append({"label": "excluded", "reason": "nondeterministic output"})
+        first, second = embed(server, det_inputs, case.request_batch), embed(server, det_inputs, case.request_batch)
+        # Saved at once, so a failure later in the case cannot lose the passes a label rests on
+        np.savez(out / "determinism.npz", first=first, second=second, shuffled_back=back)
+        det = p_det(first, second, back, TAU, "concurrent-single" if sends_single_inputs(case.tag) else "batched")
+        details["p_det"] = {"label": det.label, **det.detail}
+        reason = determinism_exclusion(det.label, case.mechanism)
+        if reason is not None:
+            parts.append({"label": "excluded", "reason": reason})
 
         if case.mechanism == "tok-emulated":
             path = fetch_snapshot(spec.name, spec.revision) / "tokenizer.json"

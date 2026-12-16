@@ -19,6 +19,7 @@ from embedparity.calibrate import (
     Machine,
     combine_labels,
     configure_cuda,
+    determinism_exclusion,
     encode_counts,
     equal_length_groups,
     gate_gpu,
@@ -519,6 +520,60 @@ def test_run_case_starts_tei_at_the_chosen_budget(tmp_path: Path, monkeypatch) -
     with pytest.raises(RuntimeError, match="stopped once tei_server was called"):
         calibrate.run_case("q3-1101")
     assert seen["max_batch_tokens"] == 4096
+
+
+@pytest.mark.parametrize(
+    ("label", "mechanism", "reason"),
+    [
+        ("deterministic", "tok", None),
+        ("nondeterministic", "pad", "nondeterministic output"),
+        ("undetermined", "tok-emulated", "repeat passes disagree"),
+        ("batch-dependent", "tok", "batch-dependent output nobody predicted"),
+        ("batch-dependent", "dense", "batch-dependent output nobody predicted"),
+        ("batch-dependent", "pad", None),
+        ("batch-dependent", "mask-883", None),
+    ],
+)
+def test_only_predicted_batch_dependence_keeps_a_case(label: str, mechanism: str, reason: str | None) -> None:
+    found = determinism_exclusion(label, mechanism)
+
+    assert found is None if reason is None else found.startswith(reason)
+
+
+def test_the_determinism_passes_are_saved_before_anything_later_can_fail(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(calibrate, "RESULTS", tmp_path)
+    ref = tmp_path / "reference" / "e5"
+    ref.mkdir(parents=True)
+    np.savez(ref / "arrays.npz", erf=unit_rows(2, seed=1), probe_erf=unit_rows(1, seed=2))
+    (ref / "strings.json").write_text(json.dumps({"keyed": [], "unique": ["a", "b"]}), encoding="utf-8")
+    texts = [f"text {i}" for i in range(calibrate.DET_PROBE)]
+    (ref / "held_out.json").write_text(json.dumps({"prompt": "", "texts": texts}), encoding="utf-8")
+    (ref / "reproduce.json").write_text(json.dumps({"floor": {"d_ref": 0}}), encoding="utf-8")
+    monkeypatch.setattr(calibrate, "_image_digests", lambda: {"1.10.1": "d"})
+    monkeypatch.setattr(calibrate, "fetch_snapshot", lambda name, revision: tmp_path)
+    model = [SimpleNamespace(tokenizer=None)]
+    monkeypatch.setattr(calibrate, "load_reference_model", lambda snapshot, hidden_act, device: model)
+
+    @contextmanager
+    def server(*args, **kwargs):
+        yield SimpleNamespace(help_text="", openapi={}, info={}, backend="ort", version="1.10.1")
+
+    def embed(server, texts, batch):
+        return np.stack([unit_rows(1, seed=int(t.split()[-1]) if t.startswith("text") else 0)[0] for t in texts])
+
+    def stop(*args):
+        raise RuntimeError("stopped after the determinism probe")
+
+    monkeypatch.setattr(calibrate, "tei_server", server)
+    monkeypatch.setattr(calibrate, "embed", embed)
+    monkeypatch.setattr(calibrate, "tokenize", stop)
+
+    with pytest.raises(RuntimeError, match="stopped after the determinism probe"):
+        calibrate.run_case("e5-1101")
+    saved = np.load(tmp_path / "calibration" / "e5-1101" / "determinism.npz")
+    assert sorted(saved.files) == ["first", "second", "shuffled_back"]
+    np.testing.assert_array_equal(saved["shuffled_back"], saved["first"])
+    assert saved["first"].shape[0] == calibrate.DET_PROBE
 
 
 def test_a_stage_runs_the_budget_check_before_its_first_budgeted_model(tmp_path: Path, monkeypatch) -> None:

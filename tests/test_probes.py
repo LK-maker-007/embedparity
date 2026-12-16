@@ -126,8 +126,23 @@ def test_padding_and_determinism_probes() -> None:
 
     assert p_pad(rows, rows, TAU).label == "pad-ok"
     assert p_pad(batch_dependent(rows, True), rows, TAU).label == "pad-bad"
-    assert p_det(rows, rows, rows, TAU).label == "deterministic"
-    assert p_det(rows, rows, batch_dependent(rows, True), TAU).label == "nondeterministic"
+
+
+def test_determinism_tells_randomness_from_batch_dependence() -> None:
+    rows = unit_rows(np.random.default_rng(3), 7)
+    moved = batch_dependent(rows, True)
+
+    steady = p_det(rows, rows, rows, TAU, "batched")
+    batch = p_det(rows, rows, moved, TAU, "batched")
+    random = p_det(rows, moved, rows, TAU, "batched")
+    unclear = p_det(rows, moved, rows, TAU, "concurrent-single")
+
+    assert steady.label == "deterministic"
+    assert batch.label == "batch-dependent"
+    assert batch.detail["repeat_below"] == 0 and batch.detail["shuffle_below"] == 7
+    assert random.label == "nondeterministic"
+    assert random.detail["repeat_below"] == 7 and random.detail["shuffle_below"] == 0
+    assert unclear.label == "undetermined" and unclear.detail["mode"] == "concurrent-single"
 
 
 E5_TOKENIZER = Path(
