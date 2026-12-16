@@ -29,6 +29,8 @@ EXTRA_BODY: dict[str, dict[str, Any]] = {"vllm": {"truncate_prompt_tokens": -1}}
 RUN_ARGS: tuple[str, ...] = ("--gpus", "all")
 LIMIT_ARGS: tuple[str, ...] = ()
 HEALTH_TIMEOUT_S = 1800.0
+# A server that answered once and then answers none of this many 10 s probes has hung, as SGLang did (FINDINGS M57)
+HEALTH_PROBE_S, SILENT_PROBES = 10.0, 6
 REQUEST_TIMEOUT_S = 600.0
 DATA = Path.home() / ".cache" / "embedparity" / "engines"
 
@@ -68,13 +70,19 @@ def _docker(*args: str) -> str:
     return process.stdout + process.stderr
 
 
-def _http(method: str, url: str, body: Any = None, headers: Mapping[str, str] | None = None) -> tuple[int, str]:
+def _http(
+    method: str,
+    url: str,
+    body: Any = None,
+    headers: Mapping[str, str] | None = None,
+    timeout: float = REQUEST_TIMEOUT_S,
+) -> tuple[int, str]:
     data = None if body is None else json.dumps(body).encode("utf-8")
     request = urllib.request.Request(
         url, data=data, method=method, headers={"Content-Type": "application/json", **(headers or {})}
     )
     try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.status, response.read().decode("utf-8")
     except urllib.error.HTTPError as error:
         return error.code, error.read().decode("utf-8")
@@ -202,15 +210,23 @@ def client_cut(texts: Sequence[str], tokenizer: Any, count: Callable[[str], int]
 
 def _wait_healthy(url: str, name: str) -> None:
     started = time.monotonic()
+    answered, silent = False, 0
     while time.monotonic() - started < HEALTH_TIMEOUT_S:
         print(f"\rwaiting for {name}: {time.monotonic() - started:.0f} s", end="", file=sys.stderr, flush=True)
         if _docker("inspect", "--format", "{{.State.Running}}", name).strip() != "true":
             oom = _docker("inspect", "--format", "{{.State.OOMKilled}}", name).strip()
             raise EngineStartError(f"{name} stopped before it was healthy (OOMKilled={oom}):\n{_docker('logs', name)}")
         try:
-            status, _ = _http("GET", url)
+            status, _ = _http("GET", url, timeout=HEALTH_PROBE_S)
+            answered, silent = True, 0
         except (urllib.error.URLError, ConnectionError, TimeoutError):
             status = 0
+            silent += answered
+            if silent >= SILENT_PROBES:
+                raise EngineStartError(
+                    f"{name} answered its health check, then no answer to {silent} probes in a row:\n"
+                    f"{_docker('logs', name)}"
+                ) from None
         if status == 200:
             print(file=sys.stderr, flush=True)
             return

@@ -304,3 +304,30 @@ def test_convert_mounts_the_whole_hub_cache(monkeypatch: pytest.MonkeyPatch, tmp
     (convert,) = runs
     assert f"{tmp_path / 'hub'}:/hub:ro" in convert
     assert "/hub/models--org--m/snapshots/abc" in convert
+
+
+def test_a_server_that_stops_answering_is_given_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {"n": 0}
+
+    class Stalls(BaseHTTPRequestHandler):
+        def log_message(self, *args) -> None:
+            pass
+
+        def do_GET(self) -> None:
+            calls["n"] += 1
+            if calls["n"] > 2:
+                threading.Event().wait(1.0)
+            self.send_response(503)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Stalls)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(engines, "_docker", lambda *args: "true")
+    monkeypatch.setattr(engines, "HEALTH_PROBE_S", 0.2)
+    monkeypatch.setattr(engines, "SILENT_PROBES", 3)
+    monkeypatch.setattr(engines, "HEALTH_TIMEOUT_S", 20.0)
+    monkeypatch.setattr(engines.time, "sleep", lambda seconds: None)
+    with pytest.raises(EngineStartError, match="no answer to 3 probes"):
+        engines._wait_healthy(f"http://127.0.0.1:{server.server_address[1]}/health", "stub")
+    server.shutdown()
