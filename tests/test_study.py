@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -152,3 +153,42 @@ def test_results_table_matches_the_golden_file() -> None:
         ("b", "tei"): {"model": "b", "engine": "tei", "status": "failed", "error": "EngineStartError", "path": "x"},
     }
     assert results_table(planned, family_report(planned, runs), "abc") == GOLDEN
+
+
+@pytest.mark.parametrize(("width", "passed"), [(768, True), (384, False)])
+def test_gate_e_expects_the_gate_model_width(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, width: int, passed: bool
+) -> None:
+    import contextlib
+
+    import numpy as np
+
+    import embedparity.study as study
+
+    snapshot = tmp_path / "snapshot"
+    snapshot.mkdir()
+    (snapshot / "config.json").write_text(json.dumps({"hidden_size": 768}))
+    planned = {
+        **pins([["b", "tei"]]),
+        "models": [
+            {"key": "b", "name": "org/b", "revision": "2" * 40, "rank": 1, "token_limit": 512, "published": {}}
+        ],
+    }
+
+    @contextlib.contextmanager
+    def fake_serve(*args, **kwargs):
+        yield SimpleNamespace(base_url="u", served_model="m", settings={})
+
+    monkeypatch.setattr(study, "PHASE3", tmp_path / "phase3")
+    monkeypatch.setattr(study, "load_pins", lambda: planned)
+    monkeypatch.setattr(study, "fetch_snapshot", lambda name, revision: snapshot)
+    monkeypatch.setattr(study, "_download_held_out", lambda: ["text"] * 40)
+    monkeypatch.setattr(study, "serve", fake_serve)
+    monkeypatch.setattr(study, "embed", lambda *args, **kwargs: np.ones((32, width), dtype=np.float32))
+    if passed:
+        study.gate_e("tei", "b")
+    else:
+        with pytest.raises(SystemExit, match="expected"):
+            study.gate_e("tei", "b")
+    report = json.loads((tmp_path / "phase3" / "gate-e" / "tei" / "gate.json").read_text())
+    assert report["passed"] is passed and report["width"] == 768 and report["model"] == "org/b"

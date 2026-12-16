@@ -50,7 +50,8 @@ PINS = RESULTS / "pins" / "phase3.json"
 PHASE3 = RESULTS / "phase3"
 CENSUS = RESULTS / "census-2026-12-16"
 C3_MODELS = 3
-GATE_E_MODEL, GATE_E_INPUTS, GATE_E_DIM = "minilm-l6", 32, 384
+# An engine that cannot start a model fails that cell; gate E then runs on a model it can start (DESIGN-PHASE3 9.1)
+GATE_E_MODEL, GATE_E_INPUTS = "minilm-l6", 32
 KEYS = {
     "sentence-transformers/all-MiniLM-L6-v2": "minilm-l6",
     "BAAI/bge-small-en-v1.5": "bge-small",
@@ -342,15 +343,17 @@ def run_cell(key: str, engine: str) -> None:
     )
 
 
-def gate_e(engine: str) -> None:
+def gate_e(engine: str, key: str = GATE_E_MODEL) -> None:
     pins = load_pins()
-    spec = spec_for(pins, GATE_E_MODEL)
+    spec = spec_for(pins, key)
     out = PHASE3 / "gate-e" / engine
     out.mkdir(parents=True, exist_ok=False)
     texts = _download_held_out()[:GATE_E_INPUTS]
     snapshot = fetch_snapshot(spec.name, spec.revision)
-    report: dict[str, Any] = {"engine": engine, "model": spec.name, "inputs": len(texts)}
-    with serve(engine, pins, GATE_E_MODEL, spec.name, spec.revision, snapshot, out, _free_port()) as served:
+    # None of the ten models has a Dense module, so the vector width is the hidden size
+    width = json.loads((snapshot / "config.json").read_text(encoding="utf-8"))["hidden_size"]
+    report: dict[str, Any] = {"engine": engine, "model": spec.name, "inputs": len(texts), "width": width}
+    with serve(engine, pins, key, spec.name, spec.revision, snapshot, out, _free_port()) as served:
         report["settings"] = served.settings
         vectors = embed(
             served.base_url,
@@ -362,11 +365,11 @@ def gate_e(engine: str) -> None:
             label=f"gate E {engine}",
         )
     report["shape"] = list(vectors.shape)
-    report["passed"] = vectors.shape == (GATE_E_INPUTS, GATE_E_DIM)
+    report["passed"] = vectors.shape == (GATE_E_INPUTS, width)
     _write_json(out / "gate.json", report)
     print(json.dumps({k: report[k] for k in ("engine", "shape", "passed")}), flush=True)
     if not report["passed"]:
-        raise SystemExit(f"gate E {engine}: shape {vectors.shape}, expected {(GATE_E_INPUTS, GATE_E_DIM)}")
+        raise SystemExit(f"gate E {engine}: shape {vectors.shape}, expected {(GATE_E_INPUTS, width)}")
 
 
 def reference(key: str) -> None:
@@ -543,7 +546,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("pin")
     commands.add_parser("reference").add_argument("key")
-    commands.add_parser("gate-e").add_argument("engine", choices=ENGINES)
+    gate = commands.add_parser("gate-e")
+    gate.add_argument("engine", choices=ENGINES)
+    gate.add_argument("--model", default=GATE_E_MODEL)
     cell = commands.add_parser("cell")
     cell.add_argument("key")
     cell.add_argument("engine", choices=ENGINES)
@@ -571,7 +576,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     elif args.command == "reference":
         reference(args.key)
     elif args.command == "gate-e":
-        gate_e(args.engine)
+        gate_e(args.engine, args.model)
     elif args.command == "cell":
         run_cell(args.key, args.engine)
     elif args.command == "report":

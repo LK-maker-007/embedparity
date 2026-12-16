@@ -157,6 +157,7 @@ def main() -> None:
     parser.add_argument("--cap", type=float, required=True)
     parser.add_argument("--engine", choices=ENGINES, required=True)
     parser.add_argument("--models", default="")
+    parser.add_argument("--gate-e-model", default="minilm-l6")
     args = parser.parse_args()
     pins = load_pins()
     ranked = sorted(pins["models"], key=lambda m: m["rank"])
@@ -179,9 +180,10 @@ def main() -> None:
             raise SystemExit("gate G: the CUDA reference did not reproduce LaBSE on this box")
         if not gate_e_passed(args.engine):
             set_aside(PHASE3 / "gate-e" / args.engine)
-            run_step(session, f"gate-e-{args.engine}", ["gate-e", args.engine], {}, module=STUDY)
+            gate_args = ["gate-e", args.engine, "--model", args.gate_e_model]
+            run_step(session, f"gate-e-{args.engine}", gate_args, {}, module=STUDY)
             if not gate_e_passed(args.engine):
-                raise SystemExit(f"gate E: {args.engine} did not serve all-MiniLM-L6-v2 correctly")
+                raise SystemExit(f"gate E: {args.engine} did not serve {args.gate_e_model} correctly")
         outcomes = run_models(session, args.engine, keys)
     except BaseException as error:
         record_failure(f"{type(error).__name__}: {error}")

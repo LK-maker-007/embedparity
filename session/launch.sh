@@ -38,7 +38,7 @@ if [ "$setup_exit" -eq 0 ]; then
         echo "$(stamp) serve.py starts for $engine, output appended to $session/logs/run.log"
         env -u LD_LIBRARY_PATH CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1 \
             .venv/bin/python -u session/serve.py --started "$started" --rate "$rate" --cap "$cap" --engine "$engine" \
-            ${cases:+--models "$cases"} >> logs/run.log 2>&1
+            ${cases:+--models "$cases"} ${GATE_E_MODEL:+--gate-e-model "$GATE_E_MODEL"} >> logs/run.log 2>&1
     else
         echo "$(stamp) run.py starts, output appended to $session/logs/run.log"
         env -u LD_LIBRARY_PATH CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONUNBUFFERED=1 \
