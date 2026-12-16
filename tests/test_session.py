@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -43,6 +44,56 @@ def test_the_projection_scales_the_stage_by_its_cases_at_the_given_rate() -> Non
     assert run.project(3600, 1800, 1, 3, 0.39) == pytest.approx((3600 + 5400) / 3600 * 0.39)
     assert run.project(3600, 1800, 1, 3, 0.78) == pytest.approx(2 * run.project(3600, 1800, 1, 3, 0.39))
     assert run.project(3600, 3600, 1, 12, 0.39) == pytest.approx(13 * 0.39)
+
+
+# A stage that finishes e5-040 a second after it starts and e5-060 one and a half seconds later
+FAKE_STAGE = """
+import pathlib, time
+for case, wait in (("e5-040", 1.0), ("e5-060", 1.5)):
+    time.sleep(wait)
+    out = pathlib.Path("results/calibration") / case
+    out.mkdir(parents=True)
+    (out / "run.json").write_text("{}")
+"""
+
+
+def _run_fake_stage(monkeypatch, tmp_path: Path, cap: float, cases: tuple[str, ...]) -> tuple[int, list[str]]:
+    monkeypatch.chdir(tmp_path)
+    Path("logs").mkdir()
+    real_popen, real_sleep = subprocess.Popen, time.sleep
+    fake = lambda command, **kwargs: real_popen([sys.executable, "-c", FAKE_STAGE], **kwargs)  # noqa: E731
+    monkeypatch.setattr(run, "subprocess", SimpleNamespace(Popen=fake, PIPE=subprocess.PIPE, STDOUT=subprocess.STDOUT))
+    monkeypatch.setattr(run, "time", SimpleNamespace(time=time.time, sleep=lambda seconds: real_sleep(0.05)))
+    removed: list[str] = []
+    monkeypatch.setattr(run, "_remove_containers", lambda: removed.append("removed"))
+    # At $1,800 an hour a second costs $0.50, so finishing a case in a second projects $1 for two
+    return run.run_step(run.Session(time.time(), 1800.0, cap), "stage-c", [], {}, cases), removed
+
+
+def test_a_case_still_running_does_not_count_against_the_cap(monkeypatch, tmp_path: Path) -> None:
+    code, removed = _run_fake_stage(monkeypatch, tmp_path, 2.0, ("e5-040", "e5-060"))
+
+    assert code == 0
+    assert removed == []
+
+
+def test_a_projection_inside_the_margin_stops_the_stage(monkeypatch, tmp_path: Path, capsys) -> None:
+    code, removed = _run_fake_stage(monkeypatch, tmp_path, 1.25, ("e5-040", "e5-060"))
+
+    assert code == -15
+    assert removed == ["removed"]
+    assert "stage-c: projected past $1.00 after 1 of 2 cases, stopping" in capsys.readouterr().out
+    assert not (tmp_path / "results/calibration/e5-060/run.json").exists()
+
+
+def test_a_case_finished_by_an_earlier_launch_does_not_count(monkeypatch, tmp_path: Path) -> None:
+    (tmp_path / "results/calibration/e5-030").mkdir(parents=True)
+    (tmp_path / "results/calibration/e5-030/run.json").write_text("{}")
+
+    code, _ = _run_fake_stage(monkeypatch, tmp_path, 1.25, ("e5-030", "e5-040", "e5-060"))
+
+    assert code == -15
+    assert not (tmp_path / "results/calibration/e5-060/run.json").exists()
 
 
 def test_the_lock_parser_reads_every_pin_of_the_gpu_lock() -> None:

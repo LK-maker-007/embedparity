@@ -35,6 +35,8 @@ from embedparity.tei import DOCKER_CONTEXT, memory_bytes  # noqa: E402
 RESULTS = Path("results")
 LOGS = Path("logs")
 GATES = RESULTS / "gpu-gate"
+# Steps stop this far below the cap, leaving time to write and pull the results before the watchdog ends the box
+CAP_MARGIN = 0.25
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s\\;]+)")
 
 
@@ -120,7 +122,7 @@ def heartbeat(session: Session) -> None:
         )
         with (LOGS / "heartbeat.log").open("a", encoding="utf-8") as out:
             out.write(line + "\n")
-        if spent >= session.cap - 0.25 and session.process is not None and session.process.poll() is None:
+        if spent >= session.cap - CAP_MARGIN and session.process is not None and session.process.poll() is None:
             print(f"{stamp}: ${spent:.2f} spent, stopping {session.step}", flush=True)
             session.process.terminate()
         time.sleep(10)
@@ -151,6 +153,9 @@ def run_step(session: Session, name: str, args: list[str], env: dict[str, str], 
     log = LOGS / f"{name}.log"
     before = session.seconds()
     started = time.time()
+    # Only cases this step finishes count, and their time is read at each finish, not while the next one runs
+    earlier = sum((RESULTS / "calibration" / case / "run.json").exists() for case in cases)
+    seen, finished = 0, 0.0
     print(f"== {name}: {' '.join(args)}", flush=True)
     with log.open("wb") as out:
         session.process = subprocess.Popen(
@@ -163,10 +168,13 @@ def run_step(session: Session, name: str, args: list[str], env: dict[str, str], 
         copier = threading.Thread(target=copy_stream, args=(session.process.stdout.fileno(), [out, sys.stdout.buffer]))
         copier.start()
         while session.process.poll() is None:
-            done = sum((RESULTS / "calibration" / case / "run.json").exists() for case in cases)
-            if done and project(before, time.time() - started, done, len(cases), session.rate) > session.cap:
+            done = sum((RESULTS / "calibration" / case / "run.json").exists() for case in cases) - earlier
+            if done > seen:
+                seen, finished = done, time.time() - started
+            limit = session.cap - CAP_MARGIN
+            if seen and project(before, finished, seen, len(cases) - earlier, session.rate) > limit:
                 print(
-                    f"{name}: projected past ${session.cap:.2f} after {done} of {len(cases)} cases, stopping",
+                    f"{name}: projected past ${limit:.2f} after {seen} of {len(cases) - earlier} cases, stopping",
                     flush=True,
                 )
                 session.process.terminate()
@@ -290,7 +298,7 @@ def run_stages(
         selected = [case for case in cases if CASES[case].model == model]
         if not selected:
             continue
-        if session.spent() >= session.cap - 0.25:
+        if session.spent() >= session.cap - CAP_MARGIN:
             print(f"stage {stage}: skipped, ${session.spent():.2f} spent of the ${session.cap:.2f} cap", flush=True)
             exits[stage] = None
             continue
