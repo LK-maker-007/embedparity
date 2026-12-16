@@ -43,7 +43,7 @@ from embedparity.reference import (
     run_mteb_reference,
 )
 from embedparity.scoring import MAIN_SCORE_TOLERANCE, bootstrap_interval, compare, holm, score, sign_flip_p
-from embedparity.tei import DOCKER_CONTEXT, ContainerOutOfMemory, embed, sends_single_inputs, tei_server, tokenize
+from embedparity.tei import DOCKER_CONTEXT, ContainerOutOfMemory, embed, tei_server, tokenize
 
 RESULTS = Path("results")
 GATE_DIR = RESULTS / "gpu-gate"
@@ -268,8 +268,6 @@ def combine_labels(parts: Sequence[dict[str, Any]]) -> dict[str, Any]:
 def determinism_exclusion(label: str, mechanism: str) -> str | None:
     if label == "nondeterministic":
         return "nondeterministic output"
-    if label == "undetermined":
-        return "repeat passes disagree under concurrent single requests: randomness and batch dependence look alike"
     # Batch dependence is what the pad and mask cases measure; anywhere else nobody predicted it
     if label == "batch-dependent" and mechanism not in BATCH_MECHANISMS:
         return "batch-dependent output nobody predicted"
@@ -551,14 +549,19 @@ def run_case(case_id: str) -> None:
         vectors["served"] = served = embed(server, unique, case.request_batch)
 
         det_inputs = probe_strings[:DET_PROBE]
-        order = np.random.default_rng(SEED).permutation(DET_PROBE)
-        shuffled = embed(server, [det_inputs[i] for i in order], case.request_batch)
-        back = np.empty_like(shuffled)
-        back[order] = shuffled
-        first, second = embed(server, det_inputs, case.request_batch), embed(server, det_inputs, case.request_batch)
+        # One input per request, one at a time: the model sees one sequence per batch, so batching is ruled out
+        alone_first, alone_second = embed(server, det_inputs, 1), embed(server, det_inputs, 1)
+        batched_first = embed(server, det_inputs, case.request_batch)
+        batched_second = embed(server, det_inputs, case.request_batch)
         # Saved at once, so a failure later in the case cannot lose the passes a label rests on
-        np.savez(out / "determinism.npz", first=first, second=second, shuffled_back=back)
-        det = p_det(first, second, back, TAU, "concurrent-single" if sends_single_inputs(case.tag) else "batched")
+        np.savez(
+            out / "determinism.npz",
+            alone_first=alone_first,
+            alone_second=alone_second,
+            batched_first=batched_first,
+            batched_second=batched_second,
+        )
+        det = p_det(alone_first, alone_second, batched_first, batched_second, TAU)
         details["p_det"] = {"label": det.label, **det.detail}
         reason = determinism_exclusion(det.label, case.mechanism)
         if reason is not None:

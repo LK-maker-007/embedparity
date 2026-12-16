@@ -232,16 +232,12 @@ def _batches(texts: Sequence[str], batch_size: int) -> Iterator[list[str]]:
         yield list(texts[start : start + batch_size])
 
 
-def sends_single_inputs(version: str) -> bool:
-    return _version_tuple(version) < _FIRST_BATCH_TRUNCATE_VERSION
-
-
 def embed(server: TeiServer, texts: Sequence[str], batch_size: int) -> np.ndarray:
     rows: list[list[float]] = []
     progress = Progress(f"embed via TEI {server.version}", len(texts))
     url, fields = server.base_url + "/embed", {"truncate": True, "normalize": True}
     for batch in _batches(texts, batch_size):
-        if sends_single_inputs(server.version):
+        if _version_tuple(server.version) < _FIRST_BATCH_TRUNCATE_VERSION:
             # 0.3.0's batch branch drops `truncate`; it runs one embed per input concurrently, as this does
             with ThreadPoolExecutor(len(batch)) as pool:
                 replies = list(pool.map(lambda text: _request("POST", url, {"inputs": text, **fields}), batch))

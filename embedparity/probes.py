@@ -108,21 +108,30 @@ def p_pad(short_batched: np.ndarray, short_alone: np.ndarray, tau: float) -> Pro
     return ProbeResult("p_pad", label, values, {"below_tau": int(np.count_nonzero(values < tau))})
 
 
-def p_det(first: np.ndarray, second: np.ndarray, shuffled_back: np.ndarray, tau: float, mode: str) -> ProbeResult:
-    repeat, shuffle = cosines(first, second), cosines(first, shuffled_back)
-    repeat_below, shuffle_below = int(np.count_nonzero(repeat < tau)), int(np.count_nonzero(shuffle < tau))
-    if repeat_below:
-        # Concurrent single requests are batched by arrival, so a repeat need not meet the same batches
-        label = "undetermined" if mode == "concurrent-single" else "nondeterministic"
-    elif shuffle_below:
+def p_det(
+    alone_first: np.ndarray,
+    alone_second: np.ndarray,
+    batched_first: np.ndarray,
+    batched_second: np.ndarray,
+    tau: float,
+) -> ProbeResult:
+    alone = cosines(alone_first, alone_second)
+    # Identical requests are regrouped from call to call, so either batched pass may be the one that disagrees
+    batch = np.minimum(cosines(alone_first, batched_first), cosines(alone_first, batched_second))
+    request = cosines(batched_first, batched_second)
+    alone_below, batch_below = int(np.count_nonzero(alone < tau)), int(np.count_nonzero(batch < tau))
+    if alone_below:
+        label = "nondeterministic"
+    elif batch_below:
         label = "batch-dependent"
     else:
         label = "deterministic"
     detail = {
-        "mode": mode,
-        "repeat_min": float(repeat.min()),
-        "repeat_below": repeat_below,
-        "shuffle_min": float(shuffle.min()),
-        "shuffle_below": shuffle_below,
+        "alone_repeat_min": float(alone.min()),
+        "alone_repeat_below": alone_below,
+        "batch_min": float(batch.min()),
+        "batch_below": batch_below,
+        "request_repeat_min": float(request.min()),
+        "request_repeat_below": int(np.count_nonzero(request < tau)),
     }
-    return ProbeResult("p_det", label, np.minimum(repeat, shuffle), detail)
+    return ProbeResult("p_det", label, np.minimum(alone, batch), detail)

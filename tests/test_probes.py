@@ -132,17 +132,17 @@ def test_determinism_tells_randomness_from_batch_dependence() -> None:
     rows = unit_rows(np.random.default_rng(3), 7)
     moved = batch_dependent(rows, True)
 
-    steady = p_det(rows, rows, rows, TAU, "batched")
-    batch = p_det(rows, rows, moved, TAU, "batched")
-    random = p_det(rows, moved, rows, TAU, "batched")
-    unclear = p_det(rows, moved, rows, TAU, "concurrent-single")
+    steady = p_det(rows, rows, rows, rows, TAU)
+    batch = p_det(rows, rows, moved, moved, TAU)
+    second_only = p_det(rows, rows, rows, moved, TAU)
+    random = p_det(rows, moved, rows, rows, TAU)
 
     assert steady.label == "deterministic"
     assert batch.label == "batch-dependent"
-    assert batch.detail["repeat_below"] == 0 and batch.detail["shuffle_below"] == 7
-    assert random.label == "nondeterministic"
-    assert random.detail["repeat_below"] == 7 and random.detail["shuffle_below"] == 0
-    assert unclear.label == "undetermined" and unclear.detail["mode"] == "concurrent-single"
+    assert batch.detail["alone_repeat_below"] == 0 and batch.detail["batch_below"] == 7
+    assert batch.detail["request_repeat_below"] == 0
+    assert second_only.label == "batch-dependent" and second_only.detail["request_repeat_below"] == 7
+    assert random.label == "nondeterministic" and random.detail["alone_repeat_below"] == 7
 
 
 E5_TOKENIZER = Path(

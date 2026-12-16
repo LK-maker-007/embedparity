@@ -527,7 +527,6 @@ def test_run_case_starts_tei_at_the_chosen_budget(tmp_path: Path, monkeypatch) -
     [
         ("deterministic", "tok", None),
         ("nondeterministic", "pad", "nondeterministic output"),
-        ("undetermined", "tok-emulated", "repeat passes disagree"),
         ("batch-dependent", "tok", "batch-dependent output nobody predicted"),
         ("batch-dependent", "dense", "batch-dependent output nobody predicted"),
         ("batch-dependent", "pad", None),
@@ -558,7 +557,10 @@ def test_the_determinism_passes_are_saved_before_anything_later_can_fail(tmp_pat
     def server(*args, **kwargs):
         yield SimpleNamespace(help_text="", openapi={}, info={}, backend="ort", version="1.10.1")
 
+    batches = []
+
     def embed(server, texts, batch):
+        batches.append(batch)
         return np.stack([unit_rows(1, seed=int(t.split()[-1]) if t.startswith("text") else 0)[0] for t in texts])
 
     def stop(*args):
@@ -571,9 +573,9 @@ def test_the_determinism_passes_are_saved_before_anything_later_can_fail(tmp_pat
     with pytest.raises(RuntimeError, match="stopped after the determinism probe"):
         calibrate.run_case("e5-1101")
     saved = np.load(tmp_path / "calibration" / "e5-1101" / "determinism.npz")
-    assert sorted(saved.files) == ["first", "second", "shuffled_back"]
-    np.testing.assert_array_equal(saved["shuffled_back"], saved["first"])
-    assert saved["first"].shape[0] == calibrate.DET_PROBE
+    assert sorted(saved.files) == ["alone_first", "alone_second", "batched_first", "batched_second"]
+    assert saved["alone_first"].shape[0] == calibrate.DET_PROBE
+    assert batches[-4:] == [1, 1, CASES["e5-1101"].request_batch, CASES["e5-1101"].request_batch]
 
 
 def test_a_stage_runs_the_budget_check_before_its_first_budgeted_model(tmp_path: Path, monkeypatch) -> None:
