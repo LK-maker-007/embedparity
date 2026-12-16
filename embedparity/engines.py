@@ -381,20 +381,25 @@ def serve(
         gguf_dir = DATA / "llamacpp"
         # Snapshot files link into the repository's blobs/, which link on into the cache-wide blobs/ (tei.py)
         hub, repo = snapshot.parent.parent.parent, snapshot.parent.parent.name
-        convert_log = _docker(
-            "run",
-            "--rm",
-            *LIMIT_ARGS,
-            "-v",
-            f"{hub}:/hub:ro",
-            "-v",
-            f"{gguf_dir}:/out",
-            images["convert"],
-            "--convert",
-            f"/hub/{repo}/snapshots/{snapshot.name}",
-            "--outfile",
-            f"/out/{key}.gguf",
-        )
+        try:
+            convert_log = _docker(
+                "run",
+                "--rm",
+                *LIMIT_ARGS,
+                "-v",
+                f"{hub}:/hub:ro",
+                "-v",
+                f"{gguf_dir}:/out",
+                images["convert"],
+                "--convert",
+                f"/hub/{repo}/snapshots/{snapshot.name}",
+                "--outfile",
+                f"/out/{key}.gguf",
+            )
+        except RuntimeError as error:
+            # The pinned converter is part of the engine's path, so its failure is the engine's (M59)
+            (out / "convert.log").write_text(str(error), encoding="utf-8")
+            raise EngineStartError(f"{key}: the pinned converter failed:\n{error}") from None
         (out / "convert.log").write_text(convert_log, encoding="utf-8")
         mounts = ["-v", f"{gguf_dir}:/models:ro"]
         base = ["-m", f"/models/{key}.gguf", "--embedding", "--host", "0.0.0.0", "--port", "8080"]

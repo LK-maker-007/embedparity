@@ -350,3 +350,19 @@ def test_an_engine_that_drops_the_connection_rejects_the_inputs() -> None:
     assert [r["index"] for r in raised.value.rejected] == [0, 1]
     assert all(r["status"] == 0 for r in raised.value.rejected)
     server.shutdown()
+
+
+def test_a_failed_conversion_is_the_engine_failing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def fake_docker(*args: str) -> str:
+        raise RuntimeError("docker run failed with 1:\nImportError: cannot import name 'runtime_version'")
+
+    snapshot = tmp_path / "hub" / "models--org--m" / "snapshots" / "abc"
+    monkeypatch.setattr(engines, "DATA", tmp_path / "engines")
+    monkeypatch.setattr(engines, "_docker", fake_docker)
+    pins = {"engines": {"llamacpp": {"images": {"serve": "s@sha256:00", "convert": "c@sha256:00"}}}}
+    with (
+        pytest.raises(EngineStartError, match="converter failed"),
+        engines.serve("llamacpp", pins, "k", "org/m", "abc", snapshot, tmp_path / "cell", 9),
+    ):
+        pytest.fail("the server must not start")
+    assert "runtime_version" in (tmp_path / "cell" / "convert.log").read_text()
