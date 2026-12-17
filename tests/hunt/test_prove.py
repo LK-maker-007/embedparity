@@ -827,6 +827,21 @@ def test_a_wrong_length_costs_nothing_by_cosine_and_is_measured_by_dot_product(t
     result = harm.measure("SciFact", right, stretched, none, tmp_path / "a", tmp_path / "ref.npz")
     assert result["mean_change"] == 0 and result["wrong_texts"] == 0
     assert result["dot_product"]["mean_change"] < 0 and result["dot_product"]["lengths"][1] > 49
+    # Cosine lost nothing here, so all of the dot product's loss is the lengths'
+    alone = result["dot_product"]["lengths_alone"]
+    assert alone["mean_change"] == result["dot_product"]["mean_change"] and alone["queries_changed"] > 0
+
+    def turned(texts):
+        # The first document also points elsewhere, which costs cosine as well
+        rows = stretched(texts)
+        return np.stack([-row if text == "alpha" else row for text, row in zip(texts, rows, strict=True)])
+
+    both = harm.measure("SciFact", right, turned, none, tmp_path / "d", tmp_path / "ref.npz")
+    dot = both["dot_product"]
+    alone = dot["lengths_alone"]["mean_change"]
+    # The loss against the reference is the cosine's loss plus the lengths' own, and only the second is charged to them
+    assert both["mean_change"] < 0 and abs(dot["mean_change"] - (both["mean_change"] + alone)) < 1e-9
+    assert abs(alone - (dot["served"] - both["served"])) < 1e-4
     assert "dot_product" not in harm.measure("SciFact", right, right, none, tmp_path / "b", tmp_path / "ref.npz")
     # An engine that returns raw vectors never promised unit length
     raw = harm.measure("SciFact", right, lambda texts: 20 * right(texts), none, tmp_path / "c", tmp_path / "ref.npz")

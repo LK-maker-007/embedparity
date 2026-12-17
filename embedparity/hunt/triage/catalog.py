@@ -54,7 +54,13 @@ def _harm(entry: Mapping[str, Any]) -> str:
         if "mean_change" in result:
             text = f"{result['task']} {result['mean_change']:+.4f} (p {result['p']:.3f})"
             dot = result.get("dot_product")
-            shown.append(text + (f", dot {dot['mean_change']:+.4f} (p {dot['p']:.3f})" if dot else ""))
+            alone = (dot or {}).get("lengths_alone")
+            # A dot product's own cost, apart from rounding, is the change from the engine's cosine on the same vectors
+            if alone:
+                text += f", lengths alone by dot {alone['mean_change']:+.4f} (p {alone['p']:.3f})"
+            elif dot:
+                text += f", dot {dot['mean_change']:+.4f} (p {dot['p']:.3f})"
+            shown.append(text)
         elif result:
             shown.append(str(next(iter(result.values()))))
     return "; ".join(shown) or "-"

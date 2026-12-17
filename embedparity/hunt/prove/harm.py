@@ -91,7 +91,7 @@ def measure(
     right = np.stack([truth.vectors[t] for t in texts]).astype(np.float64)
     wrong = int(np.count_nonzero(row_cosines(left, right) < TAU)) if left.shape == right.shape else len(texts)
     return {
-        **dot_product(task, live, prefix, expected, out),
+        **dot_product(task, live, prefix, expected, got, out),
         "task": task,
         "reference": expected.main_score,
         "served": got.main_score,
@@ -106,7 +106,7 @@ def measure(
 
 
 def dot_product(
-    task: str, live: LiveEncoder, prefix: Mapping[str, str], expected: TaskScore, out: Path
+    task: str, live: LiveEncoder, prefix: Mapping[str, str], expected: TaskScore, cosine: TaskScore, out: Path
 ) -> dict[str, Any]:
     norms = np.linalg.norm(np.stack(list(live.vectors.values())).astype(np.float64), axis=1)
     error = np.abs(norms - 1)
@@ -117,6 +117,8 @@ def dot_product(
     dotted.vectors = live.vectors
     got = score(dotted, task, out / f"served-dot-{task}")
     difference = compare(expected, got)
+    # Against the reference the change holds the engine's rounding too; against its own cosine, only the lengths
+    alone = compare(cosine, got)
     return {
         "dot_product": {
             "lengths": [float(norms.min()), float(norms.max())],
@@ -124,5 +126,11 @@ def dot_product(
             "mean_change": difference.mean_delta,
             "interval": bootstrap_interval(difference.delta, SEED),
             "p": sign_flip_p(difference.delta, SEED),
+            "lengths_alone": {
+                "mean_change": alone.mean_delta,
+                "interval": bootstrap_interval(alone.delta, SEED),
+                "p": sign_flip_p(alone.delta, SEED),
+                "queries_changed": int(np.count_nonzero(alone.delta)),
+            },
         }
     }
