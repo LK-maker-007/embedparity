@@ -27,7 +27,7 @@ from embedparity.hunt.attack.paths import PathSpec, route_sender
 from embedparity.hunt.base import api_senders
 from embedparity.hunt.judge.declared import declaration
 from embedparity.hunt.judge.evaluate import PAIRS, evaluate
-from embedparity.hunt.judge.oracles import OracleResult, agree, row_cosines, sanity
+from embedparity.hunt.judge.oracles import NORM_TOL, OracleResult, agree, row_cosines, sanity
 from embedparity.hunt.ledger import DEFAULT, Finding
 
 ATTEMPTS, NEEDED = 3, 2
@@ -218,6 +218,11 @@ def by_server(findings: Sequence[Finding]) -> list[tuple[Finding, list[Finding]]
     return [(group[0], group) for group in groups.values()]
 
 
+def off_length(served: np.ndarray, expected: np.ndarray) -> bool:
+    # Both policies are fine, unit length and the reference's own; a vector that follows neither is not
+    return bool(np.minimum(np.abs(served - 1), np.abs(served - expected))[0] > NORM_TOL)
+
+
 def fails_alone(bench: Bench, finding: Finding, served: Served, text: str) -> bool | None:
     # A wrong width on the dimensions pass only shows when the dimensions field is sent
     oracle = "D" if finding.oracle == "S7/dimensions" else finding.oracle.split("/")[0]
@@ -235,4 +240,6 @@ def fails_alone(bench: Bench, finding: Finding, served: Served, text: str) -> bo
         return None
     if reply.vectors.shape != expected.shape or sanity(reply.vectors, ["x"], expected.shape[1]).failing:
         return True
+    if oracle == "N":
+        return off_length(np.linalg.norm(reply.vectors, axis=1), np.linalg.norm(expected, axis=1))
     return False if oracle == "S7" else bool(row_cosines(reply.vectors, expected.astype(np.float64))[0] < finding.tau)

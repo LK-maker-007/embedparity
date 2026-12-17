@@ -65,7 +65,12 @@ class Session:
             lambda texts: self.twin.encode_texts(self.truth, texts),
             self.twin.ids,
             discover(engine, saved_flags(where, engine, "preserving"), files, base_dtype(where, engine)),
-            tuple(e for e in here if e != engine and (e != "ollama" or key in library)),
+            # An engine this machine never pulled is left out: its image costs more than its one row tells
+            tuple(
+                e
+                for e in here
+                if e != engine and (e != "ollama" or key in library) and engines.pulled(here[e]["images"])
+            ),
             frozenset(disputed_inputs(self.entry, probes, ref_ids)),
             declared(self.snapshot),
         )

@@ -74,6 +74,11 @@ def _docker(*args: str) -> str:
     return process.stdout + process.stderr
 
 
+def pulled(images: Mapping[str, str]) -> bool:
+    command = ["docker", "--context", DOCKER_CONTEXT, "image", "inspect", *images.values()]
+    return subprocess.run(command, capture_output=True).returncode == 0
+
+
 def _http(
     method: str,
     url: str,

@@ -98,6 +98,8 @@ class FakeServer:
                 row = np.zeros(WIDTH)
             elif self.fault == "norm" and text.startswith("natural 3"):
                 row = 2.0 * row
+            elif self.fault == "length":
+                row = 1.003 * row
             elif self.fault == "reference" and text.startswith("natural 5"):
                 row = nudge(row, "reference")
             seen.add(text)

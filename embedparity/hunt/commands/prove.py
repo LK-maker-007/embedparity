@@ -20,7 +20,7 @@ from embedparity.hunt.commands.report import show
 from embedparity.hunt.judge import own_code
 from embedparity.hunt.judge.disputes import raw_ids
 from embedparity.hunt.judge.oracles import row_cosines
-from embedparity.hunt.ledger import LEDGER, Finding, append, collect, collect_round, latest
+from embedparity.hunt.ledger import DEFAULT, LEDGER, UNSTEADY, Finding, append, collect, collect_round, latest
 from embedparity.hunt.prove import harm, repro
 from embedparity.hunt.prove.bench import Bench, by_server, sample
 from embedparity.hunt.prove.confirm import confirm
@@ -92,7 +92,7 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
         plain = EXTRA_BODY.get(finding.engine, {})
         steps = [step(finding.config, [texts], extra), step(Config(finding.engine), [texts], plain)]
     elif small and small["unit"] == "input" and oracle != "T":
-        kind, texts = "reference", [small["text"]]
+        kind, texts = "length" if oracle == "N" else "reference", [small["text"]]
         steps = [step(finding.config, [texts], {**extra, **({"dimensions": asked} if asked else {})})]
     elif small and small["unit"] == "batch":
         kind, texts, position = "batch", [small["text"]], small["position"]
@@ -102,7 +102,7 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
         return {"shown": None, "detail": f"no script is written for a {finding.oracle} finding"}
     repro.write(out, kind, steps, texts, session.entry, finding.tau, own, asked, position)
     check = [sys.executable, str(out / "check.py")]
-    if own and kind == "reference":
+    if own and kind in ("reference", "length"):
         local = local_copy(session.key, session.snapshot)
         gpu = session.device.startswith("cuda")
         command = own_code.container(local, out, run_limits(gpu), gpu, {"MODEL": "/model"})
@@ -118,11 +118,14 @@ def mutation_rounds(key: str, engine: str, where: str) -> list[Path]:
 def run_prove(key: str, engine: str, where: str, device: str) -> None:
     session = Session(key, engine, where, device)
     families = {probe.id: probe.family for probe in session.bench.probes}
-    prove_set(session, session.bench, *collect(key, engine, where, families, session.bench.disputed))
+    found, dismissed = collect(key, engine, where, families, session.bench.disputed)
+    prove_set(session, session.bench, found, dismissed)
+    shown = {finding.oracle for finding in found if finding.path == DEFAULT and finding.oracle in UNSTEADY}
     for round_folder in mutation_rounds(key, engine, where):
         # A round is its own set of inputs, so it replays its own batches against its own reference
         bench = session.round_bench(round_folder)
-        prove_set(session, bench, *collect_round(round_folder, key, engine, where, bench.disputed))
+        found, dismissed = collect_round(round_folder, key, engine, where, bench.disputed)
+        prove_set(session, bench, [finding for finding in found if finding.oracle not in shown], dismissed)
     show(key, engine, where)
 
 

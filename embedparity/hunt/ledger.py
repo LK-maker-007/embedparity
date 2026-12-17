@@ -18,8 +18,8 @@ LEDGER = "ledger.jsonl"
 DEFAULT = "default:default"
 # Oracles judged against the reference; only these can be wrong because the reference is
 AGAINST_REFERENCE = ("R", "T", "U", "D")
-# Oracles that compare an engine with itself over time fail on different inputs each run
-UNSTEADY = ("E", "S3", "S4-8", "S4-32")
+# These fail on other inputs each run: an engine compared with itself over time, and lengths off by rounding
+UNSTEADY = ("E", "S3", "S4-8", "S4-32", "N")
 
 
 @dataclass(frozen=True)
@@ -185,7 +185,9 @@ def _group(
     dismissed: dict[str, Finding] = {}
     for finding in found:
         failing = set(finding.failing)
-        if finding.path != DEFAULT and not finding.oracle.startswith(("A-", "P")):
+        # Lengths depend on the type itself, so each type answers for its own
+        own = finding.oracle.startswith(("A-", "P")) or (finding.oracle == "N" and finding.config.changed == "--dtype")
+        if finding.path != DEFAULT and not own:
             # What the default path also shows is charged to the default path once (DESIGN-HUNT 14.11)
             shown = by_default.get(finding.oracle, set())
             failing = set() if shown and finding.oracle in UNSTEADY else failing - shown

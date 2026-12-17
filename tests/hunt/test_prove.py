@@ -416,6 +416,26 @@ def test_the_same_noise_under_another_setting_is_one_finding(tmp_path: Path) -> 
     }
 
 
+def test_wrong_lengths_are_one_finding_per_type_not_one_per_path(tmp_path: Path) -> None:
+    runs, paths = (tmp_path / kind / "box" / "m" / "sglang" for kind in ("runs", "paths"))
+    (runs / "default").mkdir(parents=True)
+    paths.mkdir(parents=True)
+    found = {"config": asdict(Config("sglang")), "status": "ok", "findings": {"N": ["a", "b"]}}
+    (runs / "default" / "run.json").write_text(json.dumps(found))
+    route, half = ROUTES["sglang"][0], Config("sglang", ("--dtype", "bfloat16"), {}, "--dtype", "bfloat16")
+    switch = Config("sglang", ("--disable-radix-cache",), {}, "--disable-radix-cache", "on")
+    specs = [PathSpec("precision", "--dtype=bfloat16", half, route), PathSpec("switch", "radix", switch, route)]
+    (paths / "paths.json").write_text(json.dumps({"paths": [asdict(spec) for spec in specs]}))
+    fails = {"N/precision:--dtype=bfloat16": ["a", "c"], "N/switch:radix": ["b", "d"], "R/switch:radix": ["a", "d"]}
+    (paths / "run.json").write_text(json.dumps({"findings": fails}))
+    kept, _ = collect("m", "sglang", "box", {}, set(), tmp_path)
+    assert {(f.oracle, f.path, f.failing) for f in kept} == {
+        ("N", "default:default", ("a", "b")),
+        ("N", "precision:--dtype=bfloat16", ("a", "c")),
+        ("R", "switch:radix", ("a", "d")),
+    }
+
+
 def test_a_precision_finding_is_replayed_at_the_limit_it_was_found_with(tmp_path: Path) -> None:
     folder = tmp_path / "paths" / "box" / "m" / "sglang"
     folder.mkdir(parents=True)
@@ -535,6 +555,30 @@ def test_reproduction_scripts_judge_saved_replies(tmp_path: Path) -> None:
         done = subprocess.run([sys.executable, str(out / "check.py")], capture_output=True, text=True)
         assert (done.returncode == 0) == shown, done.stdout + done.stderr
         assert subprocess.run(["bash", "-n", str(out / "repro.sh")]).returncode == 0
+
+
+def test_a_wrong_length_shrinks_and_its_script_shows_it(tmp_path: Path) -> None:
+    items = probes()
+    stand = bench("length", items)
+    one = finding("N", [p.id for p in items])
+    with stand.open("tei", one.config, "hub") as served:
+        small = shrink(stand, one, served, [items[0].id])
+        assert small["unit"] == "input" and small["characters"] == 1
+    with bench("clean", items).open("tei", one.config, "hub") as served:
+        assert prove_bench.fails_alone(stand, one, served, "any text") is False
+    fake = tmp_path / "sentence_transformers.py"
+    fake.write_text(
+        "import numpy as np\n\n\nclass SentenceTransformer:\n"
+        "    def __init__(self, *args, **kwargs):\n        pass\n\n"
+        "    def encode(self, texts, prompt):\n        return np.tile([0.6, 0.8], (len(texts), 1))\n"
+    )
+    entry = {"name": "org/m", "revision": "r"}
+    repro.write(tmp_path / "out", "length", [], ["x"], entry, TAU, False)
+    check = [sys.executable, str(tmp_path / "out" / "check.py")]
+    for reply, code in (([[0.6018, 0.8024]], 0), ([[0.6, 0.8]], 1)):
+        (tmp_path / "out" / "reply-0.json").write_text(json.dumps(reply))
+        done = subprocess.run(check, capture_output=True, text=True, env={"PYTHONPATH": str(tmp_path)})
+        assert done.returncode == code, done.stdout + done.stderr
 
 
 def test_a_refused_request_shows_nothing_and_an_empty_vector_is_a_wrong_one(tmp_path: Path) -> None:

@@ -19,7 +19,7 @@ from embedparity.hunt.prove.bench import ATTEMPTS, Bench, fails_alone, route_of,
 TRIED_ALONE = 5
 TRACE_BUDGET = 60
 # The oracles one input can fail by itself, and so the ones whose input can be shrunk
-ONE_INPUT = ("R", "P", "S7", "T", "D")
+ONE_INPUT = ("R", "P", "S7", "T", "D", "N")
 T = TypeVar("T")
 BUDGET = 400
 
