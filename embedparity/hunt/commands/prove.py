@@ -21,10 +21,10 @@ from embedparity.hunt.judge import own_code
 from embedparity.hunt.judge.disputes import raw_ids
 from embedparity.hunt.judge.oracles import row_cosines
 from embedparity.hunt.ledger import DEFAULT, LEDGER, UNSTEADY, Finding, append, collect, collect_round, latest
-from embedparity.hunt.prove import harm, repro
+from embedparity.hunt.prove import harm, repro, sequence
 from embedparity.hunt.prove.bench import Bench, by_server, sample
 from embedparity.hunt.prove.confirm import confirm
-from embedparity.hunt.prove.imitate import explain
+from embedparity.hunt.prove.imitate import explain, explain_lengths
 from embedparity.hunt.prove.localise import localise, localise_setting
 from embedparity.hunt.prove.session import Session
 from embedparity.hunt.prove.shrink import shrink
@@ -51,7 +51,15 @@ def imitate(session: Session, bench: Bench, finding: Finding) -> dict[str, Any]:
     texts = [bench.probes[i].text for i in picked]
     ids = [bench.ref_ids[i] for i in picked]
     raw = raw_ids(session.snapshot, texts)
-    return explain(session.twin, session.truth, ids, vectors[picked], raw, finding.oracle == "N", finding.tau)
+    found = explain(session.twin, session.truth, ids, vectors[picked], raw, finding.oracle == "N", finding.tau)
+    if finding.oracle == "N" and found["cause"] is None:
+        # Half the rows above were picked because they pass, which would narrow the spread
+        drawn = [int(i) for i in rng.permutation(usable)[:40]]
+        found = {
+            **found,
+            **explain_lengths(session.twin, session.truth, [bench.ref_ids[i] for i in drawn], vectors[drawn]),
+        }
+    return found
 
 
 def beyond_rounding(session: Session, bench: Bench, finding: Finding) -> tuple[list[str], list[list[float]]]:
@@ -83,6 +91,13 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
         sent = [{**route_body(route, served.served_model, texts), **request} for texts in bodies]
         return lines, served.base_url + route.path, sent
 
+    caches = {"CACHE": str(engines.DATA), "HF_HUB": str(Path.home() / ".cache" / "huggingface" / "hub")}
+    if small and small["unit"] == "sequence":
+        lines, url, [body] = step(finding.config, [["x"]], extra)
+        key = next(name for name, value in body.items() if value == ["x"])
+        sequence.write(out, lines, url, body, key, small, finding.tau)
+        check = [sys.executable, str(out / "check.py")]
+        return {**repro.run(out, check, {**os.environ, **caches}), "kind": "sequence", "files": str(out)}
     if oracle == "A-effect":
         kind = "setting"
         # One refused text fails the whole request, so only texts this setting accepted in the hunt are sent
@@ -107,7 +122,6 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
         gpu = session.device.startswith("cuda")
         command = own_code.container(local, out, run_limits(gpu), gpu, {"MODEL": "/model"})
         check = [*command, "python", "/work/check.py"]
-    caches = {"CACHE": str(engines.DATA), "HF_HUB": str(Path.home() / ".cache" / "huggingface" / "hub")}
     return {**repro.run(out, check, {**os.environ, **caches}), "kind": kind, "files": str(out)}
 
 
@@ -168,14 +182,28 @@ def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: l
         ]
 
     todo = waiting("confirm", only=False)
-    for finding_id, result in (confirm(bench, todo) if todo else {}).items():
+    replayed = [finding for finding in todo if sequence.depends_on_history(finding)]
+    quick = [finding for finding in todo if finding not in replayed]
+    for finding_id, result in (confirm(bench, quick) if quick else {}).items():
         append(ledger, finding_id, result["state"], confirm=result)
+    for _, group in by_server(replayed):
+        for finding_id, result in sequence.confirm_sequence(bench, group).items():
+            append(ledger, finding_id, result["state"], confirm=result)
+    whole = []
     for first, group in by_server(waiting("shrink")):
         with session.open(engine, first.config, first.files) as served:
             for finding in group:
-                steady = latest(ledger)[finding.id]["confirm"]["steady"]
-                small = shrink(bench, finding, served, steady)
+                confirmed = latest(ledger)[finding.id]["confirm"]
+                small = shrink(bench, finding, served, confirmed["steady"])
+                if small["unit"] is None and confirmed.get("unit") == "sequence":
+                    whole.append(finding)
+                    continue
                 append(ledger, finding.id, "shrunk" if small["unit"] else "confirmed", shrink=small)
+    for first, group in by_server(whole):
+        # One server's findings are one sequence, and each try at shrinking it costs a server
+        small = sequence.shrink_sequence(bench, first)
+        for finding in group:
+            append(ledger, finding.id, "shrunk" if small["unit"] else "confirmed", shrink=small)
     for finding in waiting("imitate"):
         if finding.oracle.split("/")[0] in IMITABLE:
             append(ledger, finding.id, "compared", imitate=imitate(session, bench, finding))
@@ -191,8 +219,15 @@ def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: l
     for finding in waiting("localise"):
         if finding.oracle == "A-effect":
             append(ledger, finding.id, "localised", localise=localise_setting(bench, finding))
+    ran: dict[str, dict[str, Any]] = {}
     for finding in waiting("reproduce"):
-        result = reproduce(session, bench, finding, latest(ledger)[finding.id]["shrink"])
+        small, server = latest(ledger)[finding.id]["shrink"], repr((finding.config, finding.files))
+        if small["unit"] == "sequence" and server in ran:
+            result = {**ran[server], "same_script_for": finding.id}
+        else:
+            result = reproduce(session, bench, finding, small)
+        if small["unit"] == "sequence":
+            ran[server] = result
         append(ledger, finding.id, "proven" if result["shown"] else "confirmed", reproduce=result)
 
 

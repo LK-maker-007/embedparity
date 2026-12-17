@@ -22,6 +22,8 @@ PLAIN_WORDS = {
     "activation": ["gelu tanh embedding"],
     "dense": ["Dense module sentence-transformers"],
     "normalise": ["normalize embedding"],
+    "positions": ["position_ids padding", "position ids pad token"],
+    "normalised in": ["normalize float32 embedding", "normalize bfloat16", "embedding unit length"],
 }
 
 

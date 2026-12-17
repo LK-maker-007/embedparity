@@ -125,6 +125,8 @@ def test_reported_settings_are_matched_by_name_and_compared() -> None:
     assert reported_check(Config("tei", ("--pooling", "mean"), {}, "--pooling", "mean"), info).failing == ()
     assert reported_check(Config("tei", ("--pooling", "cls"), {}, "--pooling", "cls"), info).failing == ("--pooling",)
     assert reported_check(Config("tei", ("--x",), {}, "--auto-truncate", "on"), info).failing == ()
+    advice = {"a": {"safe_disable_radix_cache": False}, "b": {"disable_radix_cache": True}}
+    assert match("--disable-radix-cache", list(flatten(advice))) == "b.disable_radix_cache"
     types = {"config": {"dtype": "torch.bfloat16"}}
     assert reported_check(Config("vllm", (), {}, "--dtype", "bfloat16"), types).failing == ()
     assert reported_check(Config("vllm", (), {}, "--dtype", "float16"), types).failing == ("--dtype",)

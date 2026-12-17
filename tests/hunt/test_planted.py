@@ -60,6 +60,7 @@ class FakeServer:
         self.last = ""
         self.calls = 0
         self.poisoned = False
+        self.kept: set[str] = set()
 
     def rows(self, texts: list[str], busy: bool) -> list[list[float]]:
         out = []
@@ -98,11 +99,15 @@ class FakeServer:
                 row = np.zeros(WIDTH)
             elif self.fault == "norm" and text.startswith("natural 3"):
                 row = 2.0 * row
+            elif self.fault == "evicted" and len(texts) == 1 and text in self.kept and len(self.kept) >= 24:
+                # A cache that outgrew its room hands back another entry for a text it has seen
+                row = nudge(row, "evicted")
             elif self.fault == "length":
                 row = 1.003 * row
             elif self.fault == "reference" and text.startswith("natural 5"):
                 row = nudge(row, "reference")
             seen.add(text)
+            self.kept.add(text)
             out.append(row.tolist())
         return out
 

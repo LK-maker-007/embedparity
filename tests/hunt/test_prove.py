@@ -15,7 +15,16 @@ from sentence_transformers import SentenceTransformer
 from sentence_transformers.base.modules import Normalize, Transformer
 from sentence_transformers.sentence_transformer.modules import Dense, Pooling
 from tokenizers import Tokenizer, models, pre_tokenizers, processors
-from transformers import AutoTokenizer, MPNetConfig, MPNetModel, PreTrainedTokenizerFast, Qwen2Config, Qwen2Model
+from transformers import (
+    AutoTokenizer,
+    MPNetConfig,
+    MPNetModel,
+    PreTrainedTokenizerFast,
+    Qwen2Config,
+    Qwen2Model,
+    RobertaConfig,
+    RobertaModel,
+)
 
 from embedparity.core.engines import Served, startup_pairs
 from embedparity.core.gate import TAU
@@ -38,10 +47,10 @@ from embedparity.hunt.judge.own_reference import encode_floor
 from embedparity.hunt.ledger import Finding, append, collect, collect_round, latest
 from embedparity.hunt.models import mentioned
 from embedparity.hunt.prove import bench as prove_bench
-from embedparity.hunt.prove import harm, repro
+from embedparity.hunt.prove import harm, repro, sequence
 from embedparity.hunt.prove.bench import Bench
 from embedparity.hunt.prove.confirm import confirm
-from embedparity.hunt.prove.imitate import Twin, explain, find_truth
+from embedparity.hunt.prove.imitate import Twin, explain, explain_lengths, find_truth
 from embedparity.hunt.prove.localise import factors, localise
 from embedparity.hunt.prove.shrink import shrink
 from embedparity.hunt.triage import verify
@@ -165,6 +174,50 @@ def test_a_model_with_no_left_to_right_form_is_never_asked_for_one(tmp_path: Pat
     assert found["cause"] == {"pooling": ["mean", "cls"]}
     assert all("direction" not in row["change"] for row in found["tried"])
     assert find_truth(twin, ids, np.random.default_rng(0).standard_normal((len(ids), 16))) is None
+
+
+def test_positions_counted_past_a_padding_token_are_named(tmp_path: Path) -> None:
+    torch.manual_seed(0)
+    inner = build_tiny_bert(tmp_path / "inner")
+    tokenizer = AutoTokenizer.from_pretrained(inner)
+    config = RobertaConfig(
+        vocab_size=len(tokenizer),
+        hidden_size=16,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=24,
+        max_position_embeddings=40,
+        initializer_range=0.5,
+        pad_token_id=tokenizer.pad_token_id,
+    )
+    RobertaModel(config, add_pooling_layer=False).save_pretrained(inner)
+    modules = [Transformer(str(inner)), Pooling(16, "mean"), Normalize()]
+    SentenceTransformer(modules=modules, device="cpu").save(str(tmp_path / "roberta"))
+    ids = [list(tokenizer(text)["input_ids"]) for text in [*TEXTS, "alpha [PAD] beta gamma"]]
+    assert tokenizer.pad_token_id in ids[-1]
+    twin = Twin(tmp_path / "roberta", TEXTS[0], ids[0])
+    straight = f"straight from {tokenizer.pad_token_id + 1}"
+    served = twin.encode({**twin.plain, "positions": straight}, ids)
+    # Only the text that spells the padding token tells the two numberings apart
+    np.testing.assert_allclose(served[:-1], twin.encode(twin.plain, ids)[:-1], atol=1e-6)
+    assert explain(twin, twin.plain, ids, served)["cause"] == {"positions": ["the model's own", straight]}
+    assert explain(twin, twin.plain, ids[:-1], served[:-1])["cause"] is None
+
+
+def test_the_type_a_vector_was_normalised_in_is_read_from_its_lengths(tmp_path: Path) -> None:
+    twin, _ = twin_of(decoder(tmp_path, False))
+    ids = [twin.ids(" ".join(WORDS[j] for j in row)) for row in np.random.default_rng(0).integers(0, 12, (60, 9))]
+    raw = torch.from_numpy(twin.encode({**twin.plain, "normalise": False}, ids))
+    for dtype in ("float16", "bfloat16"):
+        served = torch.nn.functional.normalize(raw.to(getattr(torch, dtype)), dim=-1).float().numpy()
+        assert explain_lengths(twin, twin.plain, ids, served)["cause"] == {"normalised in": ["float32", dtype]}
+    assert explain_lengths(twin, twin.plain, ids, twin.encode(twin.plain, ids))["cause"] is None
+    assert explain_lengths(twin, twin.plain, ids, 1.5 * twin.encode(twin.plain, ids))["cause"] is None
+
+
+def test_every_cause_the_engine_can_name_has_words_to_search_with(tmp_path: Path) -> None:
+    twin, _ = twin_of(decoder(tmp_path, False))
+    assert {*twin.plain, "normalised in"} == set(verify.PLAIN_WORDS)
 
 
 def test_a_dropped_dense_layer_is_named_from_the_wrong_width(tmp_path: Path) -> None:
@@ -555,6 +608,38 @@ def test_reproduction_scripts_judge_saved_replies(tmp_path: Path) -> None:
         done = subprocess.run([sys.executable, str(out / "check.py")], capture_output=True, text=True)
         assert (done.returncode == 0) == shown, done.stdout + done.stderr
         assert subprocess.run(["bash", "-n", str(out / "repro.sh")]).returncode == 0
+
+
+def test_a_fault_that_needs_everything_sent_before_is_replayed_shrunk_and_shown(tmp_path: Path) -> None:
+    items = probes()
+    faulty, sound = bench("evicted", items), bench("clean", items)
+    # Only the server started with the switch is at fault
+    stand = replace(faulty, open=lambda *args: (faulty if args[1].changed else sound).open(*args))
+    (tmp_path / "default_default").mkdir()
+    for name in ("served", "alone"):
+        np.save(tmp_path / "default_default" / f"{name}.npy", stand.ref)
+    switch = Config("tei", ("--keep", "on"), {}, "--keep", "on")
+    one = replace(finding("P/alone", ["natural-03", "edge-zero"]), path="switch:--keep=on", config=switch)
+    one = replace(one, source=str(tmp_path / "switch_keep"))
+    assert sequence.depends_on_history(one) and not sequence.depends_on_history(finding("R", ["natural-03"]))
+    # A fresh server has nothing to evict, so the plain replay cannot see this fault
+    assert confirm(stand, [one])[one.id]["state"] == "not seen again"
+    result = sequence.confirm_sequence(stand, [one])[one.id]
+    assert result["state"] == "confirmed" and {"natural-03", "edge-zero"} <= set(result["steady"])
+    assert not any(pid.startswith("prefix") for pid in result["steady"])
+    clean = sound
+    assert sequence.confirm_sequence(clean, [one])[one.id]["state"] == "not seen again"
+    small = sequence.shrink_sequence(stand, one)
+    assert small["unit"] == "sequence" and 24 <= len(small["texts"]) < len(items), len(small["texts"])
+    assert sequence.shrink_sequence(clean, one)["unit"] is None
+    for fault, code in (("evicted", 0), ("clean", 1)):
+        out = tmp_path / fault
+        with serve(fault) as url:
+            body = {"inputs": ["x"], "truncate": True}
+            sequence.write(out, [], url + "/embed", body, "inputs", small, TAU)
+            subprocess.run([sys.executable, str(out / "send.py")], check=True)
+        done = subprocess.run([sys.executable, str(out / "check.py")], capture_output=True, text=True)
+        assert done.returncode == code and ("NOT SHOWN" in done.stdout) == bool(code), done.stdout + done.stderr
 
 
 def test_a_wrong_length_shrinks_and_its_script_shows_it(tmp_path: Path) -> None:

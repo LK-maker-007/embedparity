@@ -31,11 +31,10 @@ def flatten(value: Any, prefix: str = "") -> dict[str, Any]:
 
 def match(name: str, keys: Sequence[str]) -> str | None:
     want = name.lstrip("-").replace("-", "_").lower()
-    for key in keys:
-        last = key.split(".")[-1].lower()
-        if last == want or last.endswith("_" + want):
-            return key
-    return None
+    last = {key: key.split(".")[-1].lower() for key in keys}
+    # SGLang also reports safe_disable_radix_cache, its advice, beside the setting itself, so the exact name wins
+    exact = next((key for key in keys if last[key] == want), None)
+    return exact or next((key for key in keys if last[key].endswith("_" + want)), None)
 
 
 def _same(requested: str, reported: Any) -> bool:

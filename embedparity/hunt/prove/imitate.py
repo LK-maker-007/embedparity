@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 from collections.abc import Sequence
 from pathlib import Path
@@ -18,6 +19,8 @@ from embedparity.hunt.judge.oracles import row_cosines
 POOLINGS = ("cls", "mean", "lasttoken")
 SWAP = {"gelu": "gelu_pytorch_tanh", "gelu_pytorch_tanh": "gelu", "gelu_new": "gelu"}
 NORM_TOL = 1e-4
+OWN_POSITIONS = "the model's own"
+LENGTH_TYPES = ("float32", "float16", "bfloat16")
 Settings = dict[str, Any]
 
 
@@ -46,11 +49,13 @@ class Twin:
         if mode not in POOLINGS:
             raise ValueError(f"{snapshot} pools by {mode!r}; the twin knows {POOLINGS}")
         self.config = json.loads((snapshot / "config.json").read_text(encoding="utf-8"))
+        self.numberings = self._numberings()
         self.plain: Settings = {
             "direction": self._direction(self.base),
             "pooling": mode,
             "limit": int(self.base.max_seq_length),
             "tokens": "reference",
+            "positions": OWN_POSITIONS,
             "activation": self.config.get("hidden_act"),
             "dense": "kept",
             "normalise": any(isinstance(module, Normalize) for module in self.base),
@@ -62,9 +67,22 @@ class Twin:
     def ids(self, text: str) -> list[int]:
         return [*self.prefix, *self.content(text), *self.suffix]
 
-    def _token_rows(self, model: Any, ids: Sequence[int]) -> dict[str, torch.Tensor]:
+    def _numberings(self) -> dict[str, int | None]:
+        # A model can count past a padding token typed in the text, as RoBERTa's does; an engine may just count
+        found: dict[str, int | None] = {OWN_POSITIONS: None}
+        pad, room = self.config.get("pad_token_id"), self.config.get("max_position_embeddings") or 0
+        if "position_ids" in inspect.signature(self.base[0].auto_model.forward).parameters:
+            for first in sorted({0} if pad is None else {0, pad + 1}):
+                if first + int(self.base.max_seq_length) <= room:
+                    found[f"straight from {first}"] = first
+        return found
+
+    def _token_rows(self, model: Any, ids: Sequence[int], first: int | None = None) -> dict[str, torch.Tensor]:
         row = torch.tensor([list(ids)], dtype=torch.long, device=model.device)
-        return model[0]({"input_ids": row, "attention_mask": torch.ones_like(row), "modality": "text"})
+        features = {"input_ids": row, "attention_mask": torch.ones_like(row), "modality": "text"}
+        if first is not None:
+            features["position_ids"] = torch.arange(first, first + row.shape[1], device=model.device)[None]
+        return model[0](features)
 
     def _direction(self, model: Any) -> str:
         ids = self.ids("a b c d e f g h")
@@ -133,7 +151,7 @@ class Twin:
         with torch.inference_mode():
             for index, full in enumerate(full_ids):
                 ids = self._sequence(settings, full, raw[index] if raw is not None else None)
-                features = self._token_rows(model, ids)
+                features = self._token_rows(model, ids, self.numberings[settings["positions"]])
                 states = features["token_embeddings"][0]
                 pooled = {"cls": states[0], "lasttoken": states[-1], "mean": states.mean(dim=0)}[settings["pooling"]]
                 features["sentence_embedding"] = pooled[None]
@@ -156,6 +174,7 @@ class Twin:
         choices: dict[str, list[Any]] = {
             "direction": [d for d in ("both ways", "left to right") if self._can_read(d)],
             "pooling": list(POOLINGS),
+            "positions": list(self.numberings),
             "tokens": ["none"] if self.prefix and self.suffix else [],
             "activation": [SWAP[start["activation"]]] if start["activation"] in SWAP else [],
             "dense": ["dropped"] if any(isinstance(module, Dense) for module in self.base) else [],
@@ -226,4 +245,22 @@ def explain(
         "candidates": [change for change, _ in matches],
         "inputs": len(ids),
         "tried": table,
+    }
+
+
+def explain_lengths(twin: Twin, truth: Settings, ids: Sequence[Sequence[int]], served: np.ndarray) -> dict[str, Any]:
+    # Lengths off by rounding differ in the last digits, so no row can match; how far they spread tells the type
+    def spread(rows: torch.Tensor) -> float:
+        return float(((rows.double().norm(dim=-1) - 1) ** 2).mean().sqrt())
+
+    raw = torch.from_numpy(twin.encode({**truth, "normalise": False}, ids))
+    seen = spread(torch.from_numpy(np.asarray(served)))
+    spreads = {t: spread(torch.nn.functional.normalize(raw.to(getattr(torch, t)), dim=-1)) for t in LENGTH_TYPES}
+    near = [t for t, value in spreads.items() if abs(value - seen) <= seen / 3]
+    named = len(near) == 1 and near[0] != "float32"
+    return {
+        "status": "explained" if named else "unexplained",
+        "cause": {"normalised in": ["float32", near[0]]} if named else None,
+        "inputs": len(ids),
+        "spread": {"served": seen, **spreads},
     }
