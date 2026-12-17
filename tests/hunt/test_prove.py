@@ -709,16 +709,64 @@ def test_the_filter_needs_a_working_control_and_ranks_by_the_findings_own_words(
     cause = {"cause": {"direction": ["both ways", "left to right"]}}
     record = {**asdict(finding("R", ["x"])), "imitate": cause}
     with pytest.raises(RuntimeError, match="control"):
-        verify.verify(record, "Qwen2ForCausalLM", "org/gte", lambda args: [], lambda repo, n: [])
+        verify.verify(record, "Qwen2ForCausalLM", "org/gte", lambda args: [], lambda *_: [])
     asked: list[str] = []
 
     def run(args):
         asked.append(" ".join(args[2 : args.index("--repo")]))
         return rows("docs typo", "is_causal ignored for Qwen2")
 
-    result = verify.verify(record, "Qwen2ForCausalLM", "org/gte", run, lambda repo, n: [])
+    result = verify.verify(record, "Qwen2ForCausalLM", "org/gte", run, lambda *_: [])
     assert "is_causal embedding" in asked and asked[0] == "embedding"
     assert result["candidates"][0]["title"] == "is_causal ignored for Qwen2"
+
+
+def test_a_fault_named_in_one_review_comment_outranks_long_reports(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("embedparity.hunt.triage.tracker.PAUSE_S", 0)
+    monkeypatch.setattr(verify, "PAUSE_S", 0)
+    switch = Config("sglang", (), {}, "--enable-hierarchical-cache", "on")
+    record = {**asdict(finding("P/alone", ["x"])), "engine": "sglang", "config": asdict(switch)}
+    # The tracker issue holds every word, but never two of them together
+    scattered = "cache roadmap\n\nhierarchical layout\n\nembedding models\n\nenable more backends\n\ndifferent results"
+    found = [
+        {"number": 1, "title": "Roadmap", "body": scattered, "state": "open", "createdAt": "2026-01-01", "url": "u"},
+        {
+            "number": 2,
+            "title": "Speed up loads",
+            "body": "faster",
+            "state": "open",
+            "createdAt": "2026-01-01",
+            "url": "u",
+        },
+    ]
+    # A real search returns dozens of unrelated reports, which is what makes a word rare or common
+    others = ("tokenizer crash", "docs typo", "slow startup", "rocm build", "lint", "flaky test")
+    for number, title in enumerate(others, start=3):
+        found.append({"number": number, "title": title, "body": "", "state": "open", "createdAt": "x", "url": "u"})
+    said = {
+        2: [{"user": {"login": "r"}, "created_at": "t", "body": "enable-hierarchical-cache breaks embedding here"}]
+    }
+    asked = []
+
+    def read(repo, number, kind):
+        asked.append((number, kind))
+        return said.get(number, []) if kind == "prs" else []
+
+    result = verify.verify(record, None, "org/m", lambda args: found if args[1] == "prs" else [], read)
+    assert (2, "prs") in asked and result["candidates"][0]["number"] == 2
+    assert "breaks embedding" in result["candidates"][0]["passage"]
+
+
+def test_comments_on_lines_of_code_are_read_for_pull_requests_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = []
+    monkeypatch.setattr(verify, "_gh", lambda args: asked.append(args[1]) or [])
+    verify.comments("org/repo", 7, "prs")
+    verify.comments("org/repo", 8, "issues")
+    assert [path.split("?")[0] for path in asked] == [
+        "repos/org/repo/issues/7/comments",
+        "repos/org/repo/pulls/7/comments",
+        "repos/org/repo/issues/8/comments",
+    ]
 
 
 def test_the_second_opinion_never_batches_what_would_not_fit() -> None:

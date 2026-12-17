@@ -62,10 +62,13 @@ class Candidate:
 
 
 def queries(signature: Signature) -> list[str]:
-    base = ORACLE_WORDS[signature.oracle.split("-")[0].split("/")[0]]
+    # The dimensions pass fails by its width, which nobody reports in the words for NaN
+    oracle = "D" if signature.oracle == "S7/dimensions" else signature.oracle
+    base = ORACLE_WORDS[oracle.split("-")[0].split("/")[0]]
     out = list(base)
     if signature.flag:
-        out.append(f"{signature.flag.lstrip('-')} embedding")
+        name = signature.flag.lstrip("-")
+        out += [f"{name} embedding", f"{name.replace('-', ' ')} embedding"]
     if signature.architecture:
         out.append(f"{signature.architecture} embedding wrong")
     if signature.model:

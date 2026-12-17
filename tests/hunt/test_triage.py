@@ -12,7 +12,7 @@ def test_queries_cover_the_oracle_flag_and_model():
     signature = Signature("llamacpp", "S5", "--cache-prompt", "prefix", "BertModel", "BAAI/bge-small-en-v1.5")
     terms = queries(signature)
     assert terms[:2] == triage.ORACLE_WORDS["S5"]
-    assert "cache-prompt embedding" in terms
+    assert {"cache-prompt embedding", "cache prompt embedding"} <= set(terms)
     assert "BertModel embedding wrong" in terms
     assert "bge-small-en-v1.5" in terms
     assert "embedding prefix" in terms
@@ -22,6 +22,10 @@ def test_queries_cover_the_oracle_flag_and_model():
 def test_oracle_names_with_suffixes_map_to_their_words():
     assert queries(Signature("tei", "S4-32", None, None, None, None)) == triage.ORACLE_WORDS["S4"]
     assert queries(Signature("tei", "S7/served", None, None, None, None)) == triage.ORACLE_WORDS["S7"]
+
+
+def test_a_wrong_width_is_searched_by_its_own_words():
+    assert queries(Signature("llamacpp", "S7/dimensions", None, None, None, None)) == triage.ORACLE_WORDS["D"]
 
 
 def test_search_runs_every_query_on_issues_and_prs_and_dedupes(monkeypatch):
@@ -63,7 +67,7 @@ def test_a_search_made_as_phrases_is_made_again(tmp_path, monkeypatch):
         where = {"model": "m", "engine": "tei", "where": "laptop", "confirm": {"state": "confirmed"}}
         append(tmp_path / LEDGER, finding, "confirmed", **where)
     append(tmp_path / LEDGER, "a", "searched", verify={"file": "x", "terms": [], "nearest": []})
-    append(tmp_path / LEDGER, "b", "searched", verify={"file": "x", "match": "every word"})
+    append(tmp_path / LEDGER, "b", "searched", verify={"file": "x", "match": report.verify.MATCH})
     report.run_verify("m", "tei", "laptop")
     report.run_verify("m", "tei", "laptop")
     assert asked == ["a"]

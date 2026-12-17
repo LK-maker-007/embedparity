@@ -44,7 +44,10 @@ def run_verify(key: str, engine: str, where: str) -> None:
         path = ROOT / "verify" / f"{finding_id}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         write_json(path, result)
-        top = [{k: c[k] for k in ("number", "title", "state", "url", "words_found")} for c in result["candidates"][:5]]
+        top = [
+            {k: c[k] for k in ("number", "title", "state", "url", "score", "passage")}
+            for c in result["candidates"][:5]
+        ]
         append(
             ledger,
             finding_id,
