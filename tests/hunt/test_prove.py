@@ -18,6 +18,7 @@ from tokenizers import Tokenizer, models, pre_tokenizers, processors
 from transformers import AutoTokenizer, MPNetConfig, MPNetModel, PreTrainedTokenizerFast, Qwen2Config, Qwen2Model
 
 from embedparity.core.engines import Served, startup_pairs
+from embedparity.hunt import __main__ as hunt_main
 from embedparity.hunt import base as hunt_base
 from embedparity.hunt.attack import client
 from embedparity.hunt.attack.client import ROUTES, Route, embed_route
@@ -571,6 +572,23 @@ def test_a_half_finished_stage_is_kept_aside_and_run_again(tmp_path: Path, monke
     stage.mkdir(parents=True)
     (stage / "run.json").write_text("{}")
     assert not hunt_base.unfinished(stage, stage / "run.json") and stage.exists()
+
+
+@pytest.mark.parametrize(("where", "searched"), [("laptop", True), ("box", False)])
+def test_only_the_laptop_searches_trackers_and_both_measure_harm(
+    where: str, searched: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    default = Path("results/hunt/runs") / where / "m" / "sglang" / "default"
+    default.mkdir(parents=True)
+    (default / "run.json").write_text(json.dumps({"status": "ok"}))
+    calls = []
+    for name in ("make_inputs", "make_reference", "read_help", "make_flags", "run", "run_mutation", "run_paths",
+                 "run_applied", "run_traces", "run_prove", "run_verify", "run_harm", "show"):  # fmt: skip
+        monkeypatch.setattr(hunt_main, name, lambda *args, name=name: calls.append(name))
+    hunt_main.run_auto("m", "sglang", where, "cpu", ["SciFact"])
+    assert ("run_verify" in calls) is searched
+    assert calls[-2:] == ["run_harm", "show"]
 
 
 def test_the_search_never_starts_from_a_very_long_text() -> None:

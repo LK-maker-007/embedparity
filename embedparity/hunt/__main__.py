@@ -43,7 +43,9 @@ def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -
         if unfinished(ROOT / name / place, ROOT / name / place / "run.json"):
             stage(key, engine, where)
     run_prove(key, engine, where, device)
-    run_verify(key, engine, where)
+    if where != "box":
+        # A rented box holds no logins, so its findings are searched from the laptop once they are pulled
+        run_verify(key, engine, where)
     run_harm(key, engine, where, device, tasks)
     show(key, engine, where)
 
