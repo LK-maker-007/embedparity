@@ -1,0 +1,266 @@
+{
+ "built": "2026-12-17T01:06:26Z",
+ "phase3_pins_sha256": "edd60defda5deef68b37b331210256a14b4d66621b2f091bf8cee067797a13ef",
+ "models": [
+  {
+   "key": "minilm-l6",
+   "name": "sentence-transformers/all-MiniLM-L6-v2",
+   "revision": "8b3219a92973c328a8e22fadcfa821b5dc75636a",
+   "rank": 1,
+   "downloads": 146640726,
+   "token_limit": 256,
+   "published": {
+    "SciFact": 0.64508,
+    "STS12": 0.7236899998079941
+   }
+  },
+  {
+   "key": "bge-small",
+   "name": "BAAI/bge-small-en-v1.5",
+   "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+   "rank": 2,
+   "downloads": 38749850,
+   "token_limit": 512,
+   "published": {
+    "SciFact": 0.71273,
+    "STS12": 0.7744334044593039
+   }
+  },
+  {
+   "key": "bge-m3",
+   "name": "BAAI/bge-m3",
+   "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+   "rank": 3,
+   "downloads": 34481335,
+   "token_limit": 8192,
+   "published": {
+    "SciFact": 0.64366,
+    "STS12": 0.7873342460860246
+   }
+  },
+  {
+   "key": "bge-large",
+   "name": "BAAI/bge-large-en-v1.5",
+   "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+   "rank": 4,
+   "downloads": 17713129,
+   "token_limit": 512,
+   "published": {
+    "SciFact": 0.74644,
+    "STS12": 0.7904889235593613
+   }
+  },
+  {
+   "key": "me5-small",
+   "name": "intfloat/multilingual-e5-small",
+   "revision": "fd1525a9fd15316a2d503bf26ab031a61d056e98",
+   "rank": 5,
+   "downloads": 10721016,
+   "token_limit": 512,
+   "published": {
+    "SciFact": 0.67585,
+    "STS12": 0.780543
+   }
+  },
+  {
+   "key": "granite-r2",
+   "name": "ibm-granite/granite-embedding-small-english-r2",
+   "revision": "54a8d2616a0844355a5164432d3f6dafb37b17a3",
+   "rank": 6,
+   "downloads": 9235253,
+   "token_limit": 8192,
+   "published": {
+    "SciFact": 0.75494,
+    "STS12": 0.674098
+   }
+  },
+  {
+   "key": "pmpnet",
+   "name": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "revision": "79f2382ceacceacdf38563d7c5d16b9ff8d725d6",
+   "rank": 7,
+   "downloads": 8631301,
+   "token_limit": 128,
+   "published": {
+    "SciFact": 0.503,
+    "STS12": 0.7789525808313972
+   }
+  },
+  {
+   "key": "bge-base",
+   "name": "BAAI/bge-base-en-v1.5",
+   "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+   "rank": 8,
+   "downloads": 8445605,
+   "token_limit": 512,
+   "published": {
+    "SciFact": 0.74345,
+    "STS12": 0.7802846881992981
+   }
+  },
+  {
+   "key": "me5-large",
+   "name": "intfloat/multilingual-e5-large",
+   "revision": "ab10c1a7f42e74530fe7ae5be82e6d4f11a719eb",
+   "rank": 9,
+   "downloads": 7988777,
+   "token_limit": 512,
+   "published": {
+    "SciFact": 0.70196
+   }
+  },
+  {
+   "key": "arctic-l2",
+   "name": "Snowflake/snowflake-arctic-embed-l-v2.0",
+   "revision": "edc2df7b6c25794b340229ca082e7c78782e6374",
+   "rank": 10,
+   "downloads": 7107451,
+   "token_limit": 8192,
+   "published": {
+    "SciFact": 0.70896,
+    "STS12": 0.712258
+   }
+  },
+  {
+   "key": "gte-qwen2",
+   "name": "Alibaba-NLP/gte-Qwen2-1.5B-instruct",
+   "revision": "a9af15a6372d7d6b25e9fb07c2ccb9e1fe645644",
+   "token_limit": 32768,
+   "why": "SGLang's docs and CI use it as their embeddings example (FINDINGS N11)"
+  },
+  {
+   "key": "mpnet",
+   "name": "sentence-transformers/all-mpnet-base-v2",
+   "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+   "token_limit": 384,
+   "why": "untested model type among the most downloaded embedding models, 2026-12-17"
+  },
+  {
+   "key": "distiluse",
+   "name": "sentence-transformers/distiluse-base-multilingual-cased-v1",
+   "revision": "826fee3d516ebb14987355af373f5b69101c7006",
+   "token_limit": 128,
+   "why": "untested model type among the most downloaded embedding models, 2026-12-17"
+  },
+  {
+   "key": "ko-sroberta",
+   "name": "jhgan/ko-sroberta-multitask",
+   "revision": "8fca7c9c98c26599be0e14b9916b11a756a26f19",
+   "token_limit": 128,
+   "why": "untested model type among the most downloaded embedding models, 2026-12-17"
+  },
+  {
+   "key": "gte-ml",
+   "name": "Alibaba-NLP/gte-multilingual-base",
+   "revision": "6dde5e2ebcac02a5459a3cf310346901fa1dc8ff",
+   "token_limit": 8192,
+   "why": "untested model type among the most downloaded embedding models, 2026-12-17"
+  },
+  {
+   "key": "qwen3-06b",
+   "name": "Qwen/Qwen3-Embedding-0.6B",
+   "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+   "token_limit": 131072,
+   "why": "untested model type among the most downloaded embedding models, 2026-12-17"
+  },
+  {
+   "key": "gemma300",
+   "name": "unsloth/embeddinggemma-300m",
+   "revision": "bfa3c846ac738e62aa61806ef9112d34acb1dc5a",
+   "token_limit": 2048,
+   "why": "untested model type among the most downloaded embedding models, 2026-12-17"
+  }
+ ],
+ "where": {
+  "laptop": {
+   "tei": {
+    "images": {
+     "serve": "ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f"
+    }
+   },
+   "ollama": {
+    "images": {
+     "serve": "docker.io/ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06"
+    },
+    "library": {
+     "minilm-l6": {
+      "name": "all-minilm",
+      "model_layer": "sha256:797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662"
+     },
+     "bge-m3": {
+      "name": "bge-m3",
+      "model_layer": "sha256:daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c"
+     },
+     "bge-large": {
+      "name": "bge-large",
+      "model_layer": "sha256:92b37e50807d951e27ead73c059cf9c3b14941498e37dfde57271e19e6d411df"
+     },
+     "pmpnet": {
+      "name": "paraphrase-multilingual",
+      "model_layer": "sha256:aa99ebfc77f41e752c215353c08bdb22a75d7858a629934fa04f587d3cdee165"
+     },
+     "arctic-l2": {
+      "name": "snowflake-arctic-embed2",
+      "model_layer": "sha256:8c625c9569c3c799f5f9595b5a141f91d224233055608189d66746347c14e613"
+     }
+    }
+   },
+   "llamacpp": {
+    "images": {
+     "serve": "ghcr.io/ggml-org/llama.cpp:server-v1.2.0@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca",
+     "convert": "ghcr.io/ggml-org/llama.cpp:full-v1.2.0@sha256:e3db2e54fd94373e50a1a2b225a6b910a34006e5f670b37ab509bc90944ce1a7"
+    }
+   }
+  },
+  "box": {
+   "tei": {
+    "images": {
+     "serve": "ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a"
+    }
+   },
+   "vllm": {
+    "images": {
+     "serve": "docker.io/vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56"
+    }
+   },
+   "sglang": {
+    "images": {
+     "serve": "docker.io/lmsysorg/sglang:v1.0.0@sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97"
+    }
+   },
+   "ollama": {
+    "images": {
+     "serve": "docker.io/ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06"
+    },
+    "library": {
+     "minilm-l6": {
+      "name": "all-minilm",
+      "model_layer": "sha256:797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662"
+     },
+     "bge-m3": {
+      "name": "bge-m3",
+      "model_layer": "sha256:daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c"
+     },
+     "bge-large": {
+      "name": "bge-large",
+      "model_layer": "sha256:92b37e50807d951e27ead73c059cf9c3b14941498e37dfde57271e19e6d411df"
+     },
+     "pmpnet": {
+      "name": "paraphrase-multilingual",
+      "model_layer": "sha256:aa99ebfc77f41e752c215353c08bdb22a75d7858a629934fa04f587d3cdee165"
+     },
+     "arctic-l2": {
+      "name": "snowflake-arctic-embed2",
+      "model_layer": "sha256:8c625c9569c3c799f5f9595b5a141f91d224233055608189d66746347c14e613"
+     }
+    }
+   },
+   "llamacpp": {
+    "images": {
+     "serve": "ghcr.io/ggml-org/llama.cpp:server-cuda-v1.2.0@sha256:e9f4537d3414ae273e082ca8c75fef8f317d741d4e81a86dc43316c1b2110e33",
+     "convert": "ghcr.io/ggml-org/llama.cpp:full-cuda-v1.2.0@sha256:fd6b85f07d65e4b370d543d4ff30417a53bb414f09362eded622a71ab3ba06d5"
+    }
+   }
+  }
+ }
+}

@@ -18,7 +18,7 @@ from embedparity.hunt.commands.prove import run_harm, run_prove
 from embedparity.hunt.commands.report import run_verify, show
 from embedparity.hunt.ledger import LEDGER, append, latest
 from embedparity.hunt.prove import harm
-from embedparity.hunt.triage import verify
+from embedparity.hunt.triage import catalog, verify
 
 
 def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -> None:
@@ -109,6 +109,9 @@ def main(argv: list[str] | None = None) -> None:
     campaign.add_argument("--task", action="append", default=[])
     campaign.add_argument("--model", action="append", default=[])
     commands.add_parser("ledger")
+    catalog_command = commands.add_parser("catalog")
+    catalog_command.add_argument("roots", type=Path, nargs="*", default=[ROOT])
+    catalog_command.add_argument("--out", type=Path, default=Path("findings"))
     verdict = commands.add_parser("verdict")
     verdict.add_argument("finding")
     verdict.add_argument("verdict", choices=verify.VERDICTS)
@@ -134,6 +137,8 @@ def main(argv: list[str] | None = None) -> None:
         run_campaign(args.where, args.device, args.task, args.model)
     elif args.command == "ledger":
         show()
+    elif args.command == "catalog":
+        print(json.dumps(catalog.build(args.roots, args.out)), flush=True)
     elif args.command == "verdict":
         if args.finding not in latest(ROOT / LEDGER):
             raise SystemExit(f"{args.finding} is not in the ledger")

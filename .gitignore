@@ -5,3 +5,7 @@ __pycache__/
 .venv/
 .ruff_cache/
 *.egg-info/
+
+# Raw passes and runs, about 17 GB; findings/ is the record kept in git, and the pins that make runs repeatable
+results/*
+!results/pins/

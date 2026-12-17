@@ -110,7 +110,8 @@ def verify(
         said: list[str] = []
         if position < READ_COMMENTS or hidden(candidate):
             said = [
-                f"{c['user']['login']} {c['created_at']}: {c['body']}"
+                # A deleted account leaves its comments with no user
+                f"{(c.get('user') or {}).get('login', 'ghost')} {c['created_at']}: {c['body']}"
                 for c in read(repo, candidate.number, candidate.kind)
             ]
             time.sleep(PAUSE_S / 10)

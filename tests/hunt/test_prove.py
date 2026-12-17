@@ -744,7 +744,8 @@ def test_a_fault_named_in_one_review_comment_outranks_long_reports(monkeypatch: 
     for number, title in enumerate(others, start=3):
         found.append({"number": number, "title": title, "body": "", "state": "open", "createdAt": "x", "url": "u"})
     said = {
-        2: [{"user": {"login": "r"}, "created_at": "t", "body": "enable-hierarchical-cache breaks embedding here"}]
+        2: [{"user": {"login": "r"}, "created_at": "t", "body": "enable-hierarchical-cache breaks embedding here"}],
+        3: [{"user": None, "created_at": "t", "body": "from a deleted account"}],
     }
     asked = []
 
