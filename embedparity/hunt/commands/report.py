@@ -11,6 +11,9 @@ from embedparity.hunt.triage import verify
 
 def show(key: str | None = None, engine: str | None = None, where: str | None = None) -> None:
     for finding_id, line in latest(ROOT / LEDGER).items():
+        if "engine" not in line:
+            # A verdict signed here on a finding whose record is in a box's ledger
+            continue
         wanted = (key or line["model"], engine or line["engine"], where or line["where"])
         if (line["model"], line["engine"], line["where"]) != wanted:
             continue

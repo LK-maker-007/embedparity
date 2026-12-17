@@ -73,6 +73,16 @@ def test_a_search_made_as_phrases_is_made_again(tmp_path, monkeypatch):
     assert asked == ["a"]
 
 
+def test_a_verdict_on_a_box_finding_does_not_break_the_summary(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    found = {"model": "m", "engine": "tei", "where": "laptop", "oracle": "R", "path": "default:default"}
+    append(tmp_path / LEDGER, "here", "found", **found, family="edge", failing=["edge-1"])
+    append(tmp_path / LEDGER, "boxed", "read", verdict={"verdict": "known", "reader": "first reader"})
+    report.show("m", "tei", "laptop")
+    shown = capsys.readouterr().out.splitlines()
+    assert len(shown) == 1 and '"id": "here"' in shown[0]
+
+
 def test_a_dropped_connection_is_tried_again_and_never_read_as_no_report(monkeypatch):
     monkeypatch.setattr(triage, "RETRY_AFTER_S", (0, 0))
     replies = [(1, ""), (0, "[]"), (1, ""), (1, ""), (1, "")]
