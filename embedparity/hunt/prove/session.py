@@ -16,6 +16,7 @@ from embedparity.hunt.attack.inputs import Probe
 from embedparity.hunt.attack.paths import discover
 from embedparity.hunt.base import (
     ROOT,
+    base_dtype,
     config_id,
     folder,
     hunt_pins,
@@ -63,7 +64,7 @@ class Session:
             self.open,
             lambda texts: self.twin.encode_texts(self.truth, texts),
             self.twin.ids,
-            discover(engine, saved_flags(where, engine, "preserving"), files),
+            discover(engine, saved_flags(where, engine, "preserving"), files, base_dtype(where, engine)),
             tuple(e for e in here if e != engine and (e != "ollama" or key in library)),
             frozenset(disputed_inputs(self.entry, probes, ref_ids)),
             declared(self.snapshot),

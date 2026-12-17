@@ -30,6 +30,9 @@ WHERE = ("laptop", "box")
 LAPTOP_LIMITS = ("--cpuset-cpus", "0-3", "--memory", "8g")
 # Both engines claim most of the GPU for their cache pool; the reference needs room beside them for two copies
 BOX_ROOM = {"vllm": ("--gpu-memory-utilization", "0.55"), "sglang": ("--mem-fraction-static", "0.55")}
+# On a GPU these default to 16 bits, whose rounding sits at tau itself (FINDINGS P15). The hunt runs at the
+# reference's precision, where tau separates a fault from rounding, and the 16-bit types are paths of their own
+BOX_DTYPE = {"tei": "float32", "vllm": "float32", "sglang": "float32"}
 
 
 def hunt_pins() -> dict[str, Any]:
@@ -70,6 +73,10 @@ def code_record() -> dict[str, str]:
     return {str(f.relative_to(package.parent)): hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 
 
+def base_dtype(where: str, engine: str) -> str | None:
+    return BOX_DTYPE.get(engine) if where == "box" else None
+
+
 @contextmanager
 def served_engine(
     pins: dict[str, Any],
@@ -82,7 +89,8 @@ def served_engine(
 ) -> Iterator[engines.Served]:
     if where == "laptop":
         engines.RUN_ARGS, engines.LIMIT_ARGS = (), LAPTOP_LIMITS
-    room = BOX_ROOM.get(engine, ()) if where == "box" else ()
+    dtype = base_dtype(where, engine)
+    room = (*BOX_ROOM.get(engine, ()), *(("--dtype", dtype) if dtype else ())) if where == "box" else ()
     snapshot = fetch_snapshot(entry["name"], entry["revision"])
     with serve(
         engine,

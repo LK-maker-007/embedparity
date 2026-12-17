@@ -18,6 +18,7 @@ from tokenizers import Tokenizer, models, pre_tokenizers, processors
 from transformers import AutoTokenizer, MPNetConfig, MPNetModel, PreTrainedTokenizerFast, Qwen2Config, Qwen2Model
 
 from embedparity.core.engines import Served, startup_pairs
+from embedparity.core.gate import TAU
 from embedparity.hunt import __main__ as hunt_main
 from embedparity.hunt import base as hunt_base
 from embedparity.hunt.attack import client
@@ -396,6 +397,33 @@ def test_the_same_noise_under_another_setting_is_one_finding(tmp_path: Path) -> 
         ("S1", "default:default"),
         ("S1", "setting:--w=1"),
     }
+
+
+def test_a_precision_finding_is_replayed_at_the_limit_it_was_found_with(tmp_path: Path) -> None:
+    folder = tmp_path / "paths" / "box" / "m" / "sglang"
+    folder.mkdir(parents=True)
+    key = "precision:--dtype=bfloat16"
+    config = Config("sglang", ("--dtype", "bfloat16"), {}, "--dtype", "bfloat16")
+    spec = PathSpec("precision", "--dtype=bfloat16", config, ROUTES["sglang"][0])
+    (folder / "paths.json").write_text(json.dumps({"paths": [asdict(spec)]}))
+    record = {
+        "findings": {f"R/{key}": ["a"], f"N/{key}": ["a", "b"]},
+        "oracles": {f"R/{key}": {"detail": {"tau": 0.5}}},
+    }
+    (folder / "run.json").write_text(json.dumps(record))
+    kept, _ = collect("m", "sglang", "box", {"a": "natural", "b": "edge"}, set(), tmp_path)
+    # Wrong lengths are one finding for the whole path; R keeps the limit its path was judged with
+    assert [(f.oracle, f.family, f.failing, f.tau) for f in kept] == [
+        ("R", "natural", ("a",), 0.5),
+        ("N", "", ("a", "b"), TAU),
+    ]
+    items = probes()
+    stand, strict = bench("long-word", [*items, Probe("edge-long", "edge", "q" * 2000)]), finding("R", ["edge-long"])
+    with stand.open("tei", strict.config, "hub") as served:
+        chosen = [stand.index["edge-long"]]
+        assert prove_bench.recheck(stand, strict, served, chosen) == ["edge-long"]
+        assert prove_bench.recheck(stand, replace(strict, tau=-1.0), served, chosen) == []
+        assert prove_bench.fails_alone(stand, replace(strict, tau=-1.0), served, "q" * 2000) is False
 
 
 def test_one_wrong_width_is_one_finding_however_many_passes_show_it(tmp_path: Path) -> None:

@@ -10,11 +10,12 @@ from typing import Any
 
 import numpy as np
 
+from embedparity.core.gate import TAU
 from embedparity.hunt.attack.client import ROUTES, Route, embed_route
 from embedparity.hunt.attack.flags import Config, Flag, config_for, help_text
 from embedparity.hunt.attack.inputs import Probe
 from embedparity.hunt.attack.passes import PassResult, Send, alone, batched, plan
-from embedparity.hunt.judge.oracles import OracleResult, agree, reference, sanity
+from embedparity.hunt.judge.oracles import OracleResult, agree, norms, reference, rounding_tau, sanity
 
 # DESIGN-HUNT 14.1: switches are boolean flags about caching or chunking; exports are optional model files
 SWITCH = re.compile(r"\b(cache|prefix|chunk)", re.IGNORECASE)
@@ -42,7 +43,9 @@ class PathSpec:
         return f"{self.axis}:{self.name}"
 
 
-def discover(engine: str, flags: Sequence[Flag], repo_files: Sequence[str]) -> list[PathSpec]:
+def discover(
+    engine: str, flags: Sequence[Flag], repo_files: Sequence[str], dtype: str | None = None
+) -> list[PathSpec]:
     routes = ROUTES[engine]
     out = [PathSpec("default", "default", Config(engine), routes[0])]
     out += [PathSpec("route", route.path, Config(engine), route) for route in routes[1:]]
@@ -53,7 +56,7 @@ def discover(engine: str, flags: Sequence[Flag], repo_files: Sequence[str]) -> l
                 out.append(PathSpec("switch", f"{flag.name}={config.value}", config, routes[0]))
         elif flag.kind == "choice" and flag.name == DTYPE:
             for value in flag.choices:
-                if value != flag.default and value not in SAME_DTYPE:
+                if value not in (flag.default, dtype) and value not in SAME_DTYPE:
                     out.append(PathSpec("precision", f"{flag.name}={value}", config_for(flag, value), routes[0]))
     exports = sorted({e for e in EXPORTS if any(f.startswith(e) for f in repo_files)})
     if exports and engine in FILE_PATHS:
@@ -126,7 +129,10 @@ def compare_paths(
         if served.vectors.shape[1] != width:
             out[f"R/{spec.key}"] = OracleResult("R", (), np.zeros(0), {"not_applicable": "wrong width"})
         else:
-            out[f"R/{spec.key}"] = reference(served.vectors[index], ref[index], floor[index], chosen)
+            vectors = served.vectors[index]
+            tau = rounding_tau(vectors, ref[index]) if spec.axis == "precision" else TAU
+            out[f"R/{spec.key}"] = reference(vectors, ref[index], floor[index], chosen, tau)
+            out[f"N/{spec.key}"] = norms(vectors, ref[index], chosen)
         # Precision paths differ from float32 by design; R and section 4's precision reference judge them
         if spec.axis in ("default", "precision") or "default:default" not in results:
             continue

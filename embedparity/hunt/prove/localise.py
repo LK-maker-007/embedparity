@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
 from embedparity.core.engines import EngineStartError
 from embedparity.hunt.attack.client import ROUTES
 from embedparity.hunt.attack.flags import Config
 from embedparity.hunt.attack.paths import PathSpec
+from embedparity.hunt.judge.oracles import ROUNDING_LIMIT
 from embedparity.hunt.ledger import Finding
 from embedparity.hunt.prove.bench import Bench, baseline, fails_alone, recheck, sample
 
@@ -36,8 +38,15 @@ def localise(bench: Bench, cases: Mapping[str, tuple[Finding, str]]) -> dict[str
         try:
             with bench.open(engine, spec.config, spec.files) as served:
                 for finding_id, (finding, text) in cases.items():
-                    moved = Finding(engine, finding.model, finding.where, finding.oracle, spec.key, finding.family,
-                                    spec.config, spec.route.path, spec.request, spec.files, (), "")  # fmt: skip
+                    # A path that rounds is asked for a fault, not for the rounding
+                    tau = min(finding.tau, 1 - ROUNDING_LIMIT) if spec.axis == "precision" else finding.tau
+                    here = {
+                        "config": spec.config,
+                        "route": spec.route.path,
+                        "request": spec.request,
+                        "files": spec.files,
+                    }
+                    moved = replace(finding, engine=engine, path=spec.key, failing=(), source="", tau=tau, **here)
                     rows[finding_id].append({**row, "fails": fails_alone(bench, moved, served, text)})
         except EngineStartError:
             for finding_id in cases:

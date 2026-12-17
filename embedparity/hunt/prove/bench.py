@@ -9,7 +9,6 @@ from typing import Any
 import numpy as np
 
 from embedparity.core.engines import EXTRA_BODY, Served
-from embedparity.core.gate import TAU
 from embedparity.hunt.attack.applied import effect, reported_check
 from embedparity.hunt.attack.client import ROUTES, Reply, Route, tokenize
 from embedparity.hunt.attack.flags import Config
@@ -161,7 +160,10 @@ def recheck(
         texts = {i: bench.probes[i].text for i in chosen}
         return [ids[i] for i, t in texts.items() if tokenize(served.base_url, bench.engine, t) != bench.ref_ids[i]]
     judged = (shared or judge_together(bench, [finding], served))[_question(finding)]
-    failing = set(judged[finding.oracle].failing) if finding.oracle in judged else set()
+    result = judged.get(finding.oracle)
+    failing = set(result.failing) if result else set()
+    if result and oracle == "R":
+        failing &= {pid for pid, value in zip(result.checked, result.values, strict=True) if value < finding.tau}
     return [ids[i] for i in chosen if ids[i] in failing]
 
 
@@ -233,4 +235,4 @@ def fails_alone(bench: Bench, finding: Finding, served: Served, text: str) -> bo
         return None
     if reply.vectors.shape != expected.shape or sanity(reply.vectors, ["x"], expected.shape[1]).failing:
         return True
-    return False if oracle == "S7" else bool(row_cosines(reply.vectors, expected.astype(np.float64))[0] < TAU)
+    return False if oracle == "S7" else bool(row_cosines(reply.vectors, expected.astype(np.float64))[0] < finding.tau)

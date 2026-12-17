@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from embedparity.core.gate import TAU
 from embedparity.hunt.attack.applied import NORMALIZE_OFF
 from embedparity.hunt.attack.client import ROUTES
 from embedparity.hunt.attack.flags import Config
@@ -36,6 +37,7 @@ class Finding:
     failing: tuple[str, ...]
     source: str
     kind: str = ""
+    tau: float = TAU
 
     @property
     def id(self) -> str:
@@ -71,7 +73,8 @@ def _from_paths(folder: Path, base: dict[str, Any]) -> Iterator[Finding]:
     if not (folder / "run.json").exists():
         return
     specs = {f"{spec['axis']}:{spec['name']}": spec for spec in _json(folder / "paths.json")["paths"]}
-    for name, failing in _json(folder / "run.json")["findings"].items():
+    record = _json(folder / "run.json")
+    for name, failing in record["findings"].items():
         oracle, rest = name.split("/", 1)
         # Route names hold slashes themselves, so the longest path name that fits is the one meant
         key = max((k for k in specs if rest == k or rest.startswith(k + "/")), key=len)
@@ -90,6 +93,7 @@ def _from_paths(folder: Path, base: dict[str, Any]) -> Iterator[Finding]:
             failing=tuple(failing),
             source=str(folder / "".join(c if c.isalnum() or c in "._=-" else "_" for c in key)),
             kind="dtype" if oracle == "A-effect" else "",
+            tau=record.get("oracles", {}).get(name, {}).get("detail", {}).get("tau", TAU),
         )
 
 
@@ -192,7 +196,8 @@ def _group(
             charged |= failing
         groups: dict[str, list[str]] = {}
         for pid in sorted(failing):
-            groups.setdefault(families.get(pid, finding.family), []).append(pid)
+            # A path that leaves vectors off unit length does it to every kind of text
+            groups.setdefault("" if finding.oracle == "N" else families.get(pid, finding.family), []).append(pid)
         for family, ids in groups.items():
             judged_by_reference = finding.oracle.split("/")[0] in AGAINST_REFERENCE
             for target, chosen in (

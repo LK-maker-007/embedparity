@@ -24,6 +24,7 @@ from embedparity.hunt.attack.traces import search as search_traces
 from embedparity.hunt.base import (
     ROOT,
     api_senders,
+    base_dtype,
     code_record,
     config_id,
     flags_path,
@@ -201,7 +202,7 @@ def run_paths(key: str, engine: str, where: str) -> None:
     probes = load_probes(key)
     arrays = np.load(ROOT / "reference" / f"{key}.npz")
     repo_files = list_repo_files(entry["name"], revision=entry["revision"])
-    specs = discover(engine, saved_flags(where, engine, "preserving"), repo_files)
+    specs = discover(engine, saved_flags(where, engine, "preserving"), repo_files, base_dtype(where, engine))
     # Every path is on disk before any request (DESIGN-HUNT 2 rule 3)
     write_json(out / "paths.json", {"repo_files": repo_files, "paths": [asdict(spec) for spec in specs]})
     snapshot = fetch_snapshot(entry["name"], entry["revision"])

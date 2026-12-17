@@ -9,7 +9,6 @@ from typing import Any, TypeVar
 import numpy as np
 
 from embedparity.core.engines import EXTRA_BODY, Served
-from embedparity.core.gate import TAU
 from embedparity.hunt.attack.client import Reply
 from embedparity.hunt.attack.passes import SEED, plan
 from embedparity.hunt.attack.traces import Event, Trace, execute, judge
@@ -110,7 +109,7 @@ def _shrink_batch(bench: Bench, finding: Finding, served: Served, target: int) -
         reply = send([bench.probes[i].text for i in order])
         if reply.status != 200 or reply.vectors is None:
             return False
-        return bool(row_cosines(reply.vectors[[order.index(target)]], solo.vectors)[0] < TAU)
+        return bool(row_cosines(reply.vectors[[order.index(target)]], solo.vectors)[0] < finding.tau)
 
     others = [i for i in batch if i != target]
     if not broken(others):
@@ -139,7 +138,7 @@ def _shrink_history(bench: Bench, finding: Finding, target: int) -> dict[str, An
 
     def broken(history: list[int]) -> bool:
         reply = last(history)
-        return reply.status == 200 and bool(row_cosines(reply.vectors, solo.vectors)[0] < TAU)
+        return reply.status == 200 and bool(row_cosines(reply.vectors, solo.vectors)[0] < finding.tau)
 
     if solo.status != 200 or not earlier or not broken(earlier):
         return None

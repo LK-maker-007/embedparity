@@ -1,16 +1,20 @@
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from embedparity.core.gate import TAU
+from embedparity.hunt import base as hunt_base
 from embedparity.hunt.attack import client
 from embedparity.hunt.attack.applied import effect, flatten, match, reported_check
 from embedparity.hunt.attack.client import ROUTES, Route, embed_route
-from embedparity.hunt.attack.flags import Config, parse_help
-from embedparity.hunt.attack.passes import alone, plan
+from embedparity.hunt.attack.flags import Config, Flag, parse_help
+from embedparity.hunt.attack.inputs import Probe
+from embedparity.hunt.attack.passes import PassResult, alone, plan
 from embedparity.hunt.attack.paths import (
     PathSpec,
     compare_paths,
@@ -20,6 +24,7 @@ from embedparity.hunt.attack.paths import (
     run_path,
 )
 from embedparity.hunt.attack.traces import judge, mutate, search, seed_traces
+from embedparity.hunt.base import base_dtype
 from tests.hunt.test_flags import LLAMA
 from tests.hunt.test_planted import base, nudge, probes, serve
 
@@ -208,3 +213,59 @@ def test_single_requests_of_different_widths_are_malformed_not_a_crash(monkeypat
     canned(monkeypatch, [(200, {"embedding": [1.0, 0.0]}), (200, {"embedding": []})])
     reply = embed_route("http://x", Route("ollama", "/api/embeddings", batch=False), "m", ["a", "b"])
     assert reply.status == -1 and "widths [0, 2]" in reply.body
+
+
+def rounded(rows: np.ndarray, loss: float) -> np.ndarray:
+    noise = np.random.default_rng(0).standard_normal(rows.shape)
+    noise -= (noise * rows).sum(axis=1, keepdims=True) * rows
+    return rows + np.sqrt(2 * loss) * noise / np.linalg.norm(noise, axis=1, keepdims=True)
+
+
+def judged(served: np.ndarray, ref: np.ndarray, axis: str) -> dict:
+    items = [Probe(str(i), "natural", str(i)) for i in range(len(ref))]
+    spec = PathSpec(axis, "--dtype=bfloat16", Config("sglang", ("--dtype", "bfloat16")), ROUTES["sglang"][0])
+    result = PassResult("served", served, np.full(len(ref), 200), np.full(len(ref), -1), 0.0)
+    return compare_paths({spec.key: {"served": result}}, [spec], items, ref, ref)
+
+
+def test_a_16_bit_path_is_not_charged_for_rounding_but_is_for_a_fault() -> None:
+    ref = np.random.default_rng(1).standard_normal((200, 64))
+    ref /= np.linalg.norm(ref, axis=1, keepdims=True)
+    served = rounded(ref, 9e-5)
+    served[7], served[8] = rounded(ref[7:8], 5e-3)[0], rounded(ref[8:9], 2e-4)[0]
+    name = "precision:--dtype=bfloat16"
+    result = judged(served, ref, "precision")[f"R/{name}"]
+    assert result.failing == ("7",) and 0.999 < result.detail["tau"] < 0.9995
+    # The same rows on a path at the reference's precision are held to tau itself
+    strict = judged(served, ref, "switch")["R/switch:--dtype=bfloat16"]
+    assert set(strict.failing) == {"7", "8"} and strict.detail["tau"] == TAU
+    # A path that is wrong everywhere cannot call its own error rounding
+    assert len(judged(rounded(ref, 5e-2), ref, "precision")[f"R/{name}"].failing) == 200
+    # Cosine hides a wrong length; the norm check does not
+    stretched = ref * np.random.default_rng(2).uniform(0.997, 1.003, (200, 1))
+    assert len(judged(stretched, ref, "precision")[f"N/{name}"].failing) > 150
+
+
+def test_the_box_hunts_at_full_precision_and_16_bits_are_paths(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    flag = Flag("sglang", "--dtype", "choice", ("auto", "float16", "bfloat16", "float32"), "auto", "data type")
+    keys = [spec.key for spec in discover("sglang", [flag], [], base_dtype("box", "sglang"))]
+    assert "precision:--dtype=bfloat16" in keys and "precision:--dtype=float32" not in keys
+    assert base_dtype("laptop", "tei") is None and base_dtype("box", "llamacpp") is None
+    sent = []
+
+    @contextmanager
+    def serve_(engine, pins, key, name, revision, snapshot, out, port, extra, env, model_dir=None):
+        sent.append(extra)
+        yield None
+
+    monkeypatch.setattr(hunt_base, "serve", serve_)
+    monkeypatch.setattr(hunt_base, "fetch_snapshot", lambda name, revision: tmp_path)
+    pins = {"where": {"box": {"sglang": {}}}}
+    entry = {"key": "m", "name": "org/m", "revision": "r"}
+    for config in (Config("sglang"), Config("sglang", ("--dtype", "bfloat16"))):
+        with hunt_base.served_engine(pins, entry, "sglang", "box", tmp_path, config):
+            pass
+    # Both engines read the last of a repeated flag, so a path's own type wins over the baseline's
+    assert sent[0][-2:] == ("--dtype", "float32") and sent[1][-2:] == ("--dtype", "bfloat16")

@@ -10,6 +10,7 @@ from embedparity.core.gate import TAU, floor_exceeded
 
 NORM_TOL = 1e-4
 NOISE_MARGIN = 10
+ROUNDING_LIMIT = 0.01
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,14 @@ def agree(name: str, a: np.ndarray, b: np.ndarray, ids: Sequence[str], tau: floa
     return OracleResult(name, tuple(ids[i] for i in np.flatnonzero(failing)), values, detail, tuple(ids))
 
 
+def rounding_tau(served: np.ndarray, ref: np.ndarray) -> float:
+    # A 16-bit server rounds every vector, so a row fails only far beyond what its path does to most rows. The
+    # limit keeps a path that is wrong everywhere from excusing itself by its own median
+    losses = 1 - row_cosines(served, ref)
+    usual = max(float(np.nanmedian(losses)), 0.0) if np.isfinite(losses).any() else 0.0
+    return min(TAU, 1 - min(NOISE_MARGIN * usual, ROUNDING_LIMIT))
+
+
 def reference(
     served: np.ndarray,
     ref: np.ndarray,
@@ -73,7 +82,12 @@ def reference(
     unstable = own < tau
     d_ref = int(np.count_nonzero(unstable))
     values = row_cosines(_matrix(served, ids), _matrix(ref, ids))
-    detail: dict[str, Any] = {"d_ref": d_ref, "n": len(ids), "unstable": [ids[i] for i in np.flatnonzero(unstable)]}
+    detail: dict[str, Any] = {
+        "d_ref": d_ref,
+        "n": len(ids),
+        "tau": tau,
+        "unstable": [ids[i] for i in np.flatnonzero(unstable)],
+    }
     if model_check and floor_exceeded(d_ref, len(ids)):
         detail["skipped"] = f"{d_ref} of {len(ids)} inputs fall below tau against the reference itself"
         return OracleResult("R", (), values, detail, tuple(ids))

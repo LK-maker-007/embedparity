@@ -11,7 +11,6 @@ import numpy as np
 
 from embedparity.core import engines
 from embedparity.core.engines import EXTRA_BODY, InputsRejected
-from embedparity.core.gate import TAU
 from embedparity.core.machine import write_json
 from embedparity.hunt.attack.client import ROUTES, route_body
 from embedparity.hunt.attack.flags import Config
@@ -48,9 +47,8 @@ def imitate(session: Session, bench: Bench, finding: Finding) -> dict[str, Any]:
     picked = sorted(int(i) for part in (wrong, right) for i in rng.permutation(part)[:20])
     texts = [bench.probes[i].text for i in picked]
     ids = [bench.ref_ids[i] for i in picked]
-    return explain(
-        session.twin, session.truth, ids, vectors[picked], raw_ids(session.snapshot, texts), finding.oracle == "N"
-    )
+    raw = raw_ids(session.snapshot, texts)
+    return explain(session.twin, session.truth, ids, vectors[picked], raw, finding.oracle == "N", finding.tau)
 
 
 def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str, Any] | None) -> dict[str, Any]:
@@ -87,7 +85,7 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
         steps = [step(finding.config, [batch, texts], extra)]
     else:
         return {"shown": None, "detail": f"no script is written for a {finding.oracle} finding"}
-    repro.write(out, kind, steps, texts, session.entry, TAU, own, asked, position)
+    repro.write(out, kind, steps, texts, session.entry, finding.tau, own, asked, position)
     check = [sys.executable, str(out / "check.py")]
     if own and kind == "reference":
         local = local_copy(session.key, session.snapshot)

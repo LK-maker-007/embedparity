@@ -162,11 +162,11 @@ class Twin:
         return [{**start, name: v} for name, options in choices.items() for v in options if v != start[name]]
 
 
-def _agrees(left: np.ndarray, right: np.ndarray, norms: bool) -> tuple[bool, float]:
+def _agrees(left: np.ndarray, right: np.ndarray, norms: bool, tau: float = TAU) -> tuple[bool, float]:
     if left.shape != right.shape:
         return False, float("nan")
     cosines = row_cosines(np.asarray(left, np.float64), np.asarray(right, np.float64))
-    same = bool((cosines >= TAU).all())
+    same = bool((cosines >= tau).all())
     if norms:
         a, b = np.linalg.norm(left, axis=1), np.linalg.norm(right, axis=1)
         same = same and bool((np.abs(a - b) <= NORM_TOL * b).all())
@@ -189,6 +189,7 @@ def explain(
     served: np.ndarray,
     raw: Sequence[Sequence[int]] | None = None,
     norms: bool = False,
+    tau: float = TAU,
 ) -> dict[str, Any]:
     longest = max(map(len, ids))
     tried: list[Settings] = [truth]
@@ -202,9 +203,9 @@ def explain(
     for settings in tried:
         vectors = twin.encode(settings, ids, raw)
         change = {name: [truth[name], settings[name]] for name in truth if settings[name] != truth[name]}
-        agrees, lowest = _agrees(vectors, served, norms)
+        agrees, lowest = _agrees(vectors, served, norms, tau)
         # A change that leaves the reference as it was explains nothing
-        visible = not _agrees(vectors, expected, norms)[0]
+        visible = not _agrees(vectors, expected, norms, tau)[0]
         table.append({"change": change, "agrees": agrees, "lowest_cosine": lowest, "visible": visible})
         if agrees and visible:
             matches.append((change, vectors))
