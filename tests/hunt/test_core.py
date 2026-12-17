@@ -14,11 +14,13 @@ from embedparity.hunt.attack.inputs import (
     PER_FAMILY,
     PREFIX_GROUPS,
     PREFIX_SIZE,
+    Probe,
     cut_to,
     generate,
     special_count,
 )
 from embedparity.hunt.attack.passes import NOT_SENT, concurrent, statuses
+from embedparity.hunt.commands.prepare import within_vocabulary
 from embedparity.hunt.judge.oracles import agree, counts, norms, reference, sanity, tokens
 from embedparity.hunt.prove.shrink import ddmin
 from tests.conftest import WORDS, unit_rows
@@ -181,3 +183,11 @@ def test_a_dropped_connection_is_recorded_apart_from_an_unsent_input(probes):
     assert result.status[:3].tolist() == [200, 0, 200]
     assert (result.status[3:] == NOT_SENT).all()
     assert statuses({"concurrent-2": result})["concurrent-2"] == {"not sent": len(probes) - 3, "0": 1, "200": 2}
+
+
+def test_a_text_the_model_has_no_row_for_is_left_out_by_name(tokenizer) -> None:
+    items = [Probe("a", "special", "alpha beta"), Probe("b", "special", "z"), Probe("c", "edge", "")]
+    size = tokenizer("z", add_special_tokens=False)["input_ids"][0]
+    kept, left_out = within_vocabulary(tokenizer, items, size)
+    assert [probe.id for probe in kept] == ["a", "c"] and left_out == ["b"]
+    assert within_vocabulary(tokenizer, items, None) == (items, [])

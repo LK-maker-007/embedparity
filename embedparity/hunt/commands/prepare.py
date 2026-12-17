@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from huggingface_hub import hf_hub_download
 from transformers import AutoTokenizer
 
 from embedparity.core import engines
@@ -18,7 +19,7 @@ from embedparity.core.reference import encode_reference, fetch_snapshot, load_re
 from embedparity.hunt import models
 from embedparity.hunt.attack.flags import configs, parse_help, select
 from embedparity.hunt.attack.flags import summary as flag_summary
-from embedparity.hunt.attack.inputs import generate
+from embedparity.hunt.attack.inputs import Probe, generate
 from embedparity.hunt.base import (
     PINS,
     ROOT,
@@ -84,10 +85,28 @@ def build_pins() -> dict[str, Any]:
     }
 
 
+def within_vocabulary(tokenizer: Any, probes: list[Probe], size: int | None) -> tuple[list[Probe], list[str]]:
+    if size is None:
+        return probes, []
+    ids = tokenizer([probe.text for probe in probes], add_special_tokens=False)["input_ids"]
+    fits = [max(row, default=0) < size for row in ids]
+    return (
+        [probe for probe, ok in zip(probes, fits, strict=True) if ok],
+        [probe.id for probe, ok in zip(probes, fits, strict=True) if not ok],
+    )
+
+
 def make_inputs(key: str) -> None:
     entry = model(hunt_pins(), key)
     tokenizer = AutoTokenizer.from_pretrained(entry["name"], revision=entry["revision"])
     probes = generate(tokenizer, min(entry["token_limit"], LENGTH_CAP), download_held_out())
+    known = json.loads(
+        Path(hf_hub_download(entry["name"], "config.json", revision=entry["revision"])).read_text("utf-8")
+    )
+    probes, unknown = within_vocabulary(tokenizer, probes, known.get("vocab_size"))
+    if unknown:
+        # EmbeddingGemma's tokenizer has an image token its text model has no row for; no reference can read it
+        print(json.dumps({"key": key, "left out, no row in the model": unknown}, ensure_ascii=False), flush=True)
     payload = {"model": entry["name"], "revision": entry["revision"], "probes": [asdict(p) for p in probes]}
     text = json.dumps(payload, ensure_ascii=False)
     path = inputs_path(key)
