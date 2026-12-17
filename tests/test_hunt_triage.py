@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+from embedparity.hunt import triage
+from embedparity.hunt.triage import Signature, queries, record, search
+
+
+def test_queries_cover_the_oracle_flag_and_model():
+    signature = Signature("llamacpp", "S5", "--cache-prompt", "prefix", "BertModel", "BAAI/bge-small-en-v1.5")
+    terms = queries(signature)
+    assert terms[:2] == triage.ORACLE_WORDS["S5"]
+    assert "cache-prompt embedding" in terms
+    assert "BertModel embedding wrong" in terms
+    assert "bge-small-en-v1.5" in terms
+    assert "embedding prefix" in terms
+    assert len(terms) == len(set(terms))
+
+
+def test_oracle_names_with_suffixes_map_to_their_words():
+    assert queries(Signature("tei", "S4-32", None, None, None, None)) == triage.ORACLE_WORDS["S4"]
+    assert queries(Signature("tei", "S7/served", None, None, None, None)) == triage.ORACLE_WORDS["S7"]
+
+
+def test_search_runs_every_query_on_issues_and_prs_and_dedupes(monkeypatch):
+    monkeypatch.setattr(triage, "PAUSE_S", 0.0)
+    calls = []
+
+    def fake(args):
+        calls.append(list(args))
+        return [{"number": 7, "title": "t", "state": "OPEN", "createdAt": "2026-01-01", "url": "u"}]
+
+    found = search("org/repo", ["a", "b"], run=fake)
+    assert [c[1] for c in calls] == ["issues", "prs", "issues", "prs"]
+    assert all("--repo" in c and "org/repo" in c for c in calls)
+    assert [(c.kind, c.number, c.query) for c in found] == [("issues", 7, "a"), ("prs", 7, "a")]
+    saved = record(Signature("tei", "R", None, None, None, None), found)
+    assert saved["verdict"] is None and len(saved["candidates"]) == 2

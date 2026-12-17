@@ -306,33 +306,53 @@ def log_lines(log: str, marker: str) -> list[str]:
 
 @contextmanager
 def serve(
-    engine: str, pins: Mapping[str, Any], key: str, model: str, revision: str, snapshot: Path, out: Path, port: int
+    engine: str,
+    pins: Mapping[str, Any],
+    key: str,
+    model: str,
+    revision: str,
+    snapshot: Path,
+    out: Path,
+    port: int,
+    extra_args: Sequence[str] = (),
+    env: Mapping[str, str] | None = None,
+    model_dir: Path | None = None,
+    gguf: Path | None = None,
 ) -> Iterator[Served]:
     images = pins["engines"][engine]["images"]
+    # The hunter's settings (DESIGN-HUNT 6): flags after the engine's own arguments, variables through docker
+    env_args = [arg for name, value in sorted((env or {}).items()) for arg in ("-e", f"{name}={value}")]
     log = out / f"{engine}.log"
     hf = (DATA / "hf").as_posix()
     # Created here, so docker does not create a mount source as root, which then blocks its siblings
     for folder in ("tei", "hf", "ollama", "llamacpp"):
         (DATA / folder).mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
+    # DESIGN-HUNT 14.9: a local model copy (TEI) and a given GGUF file (llama.cpp) are the hunter's file paths
+    if model_dir is not None and engine != "tei":
+        raise ValueError(f"model_dir is implemented for tei only, not {engine!r}")
+    if gguf is not None and engine != "llamacpp":
+        raise ValueError(f"gguf is implemented for llamacpp only, not {engine!r}")
     if engine == "tei":
+        source = ["--model-id", model, "--revision", revision] if model_dir is None else ["--model-id", "/model"]
+        local = [] if model_dir is None else ["-v", f"{model_dir}:/model:ro"]
         with container(
             engine,
             images["serve"],
-            ["--model-id", model, "--revision", revision],
+            [*source, *extra_args],
             port,
             log,
-            docker_args=["-v", f"{DATA / 'tei'}:/data"],
+            docker_args=["-v", f"{DATA / 'tei'}:/data", *local, *env_args],
         ) as (url, _):
             yield Served(engine, url, model, {"info": _get_json(url + "/info")}, None, log)
     elif engine == "vllm":
         with container(
             engine,
             images["serve"],
-            [model, "--revision", revision],
+            [model, "--revision", revision, *extra_args],
             port,
             log,
-            docker_args=["--ipc=host", "-v", f"{hf}:/root/.cache/huggingface"],
+            docker_args=["--ipc=host", "-v", f"{hf}:/root/.cache/huggingface", *env_args],
         ) as (url, name):
             lines = log_lines(_docker("logs", name), "Initializing a V1 LLM engine")
             settings = {"startup": lines, "models": _get_json(url + "/v1/models")}
@@ -352,6 +372,7 @@ def serve(
             "0.0.0.0",
             "--port",
             "30000",
+            *extra_args,
         ]
         with container(
             engine,
@@ -359,13 +380,15 @@ def serve(
             command,
             port,
             log,
-            docker_args=["--ipc=host", "--shm-size", "32g", "-v", f"{hf}:/root/.cache/huggingface"],
+            docker_args=["--ipc=host", "--shm-size", "32g", "-v", f"{hf}:/root/.cache/huggingface", *env_args],
         ) as (url, _):
             yield Served(engine, url, model, {"model_info": _get_json(url + "/model_info")}, None, log)
     elif engine == "ollama":
         library = pins["engines"]["ollama"]["library"][key]
         store = DATA / "ollama"
-        with container(engine, images["serve"], [], port, log, docker_args=["-v", f"{store}:/root/.ollama"]) as (
+        with container(
+            engine, images["serve"], [*extra_args], port, log, docker_args=["-v", f"{store}:/root/.ollama", *env_args]
+        ) as (
             url,
             _,
         ):
@@ -377,6 +400,19 @@ def serve(
                 raise EngineStartError(f"{library['name']}: model layer {found}, pinned {library['model_layer']}")
             show = _get_json(url + "/api/show", "POST", {"model": library["name"]})
             yield Served(engine, url, library["name"], {"pull": pulled, "show": show}, None, log)
+    elif engine == "llamacpp" and gguf is not None:
+        mounts = ["-v", f"{gguf.parent}:/models:ro"]
+        base = ["-m", f"/models/{gguf.name}", "--embedding", "--host", "0.0.0.0", "--port", "8080"]
+        with container(engine, images["serve"], base, port, out / "llamacpp-first.log", docker_args=mounts) as (
+            url,
+            _,
+        ):
+            n_ctx_train = _get_json(url + "/v1/models")["data"][0]["meta"]["n_ctx_train"]
+        sized = [*base, "-ub", str(n_ctx_train), "-b", str(n_ctx_train), *extra_args]
+        with container(engine, images["serve"], sized, port, log, docker_args=[*mounts, *env_args]) as (url, _):
+            props, models = _get_json(url + "/props"), _get_json(url + "/v1/models")
+            settings = {"props": props, "models": models, "n_ctx_train": n_ctx_train, "gguf_sha256": _sha256(gguf)}
+            yield Served(engine, url, key, settings, int(props["default_generation_settings"]["n_ctx"]), log)
     elif engine == "llamacpp":
         gguf_dir = DATA / "llamacpp"
         # Snapshot files link into the repository's blobs/, which link on into the cache-wide blobs/ (tei.py)
@@ -409,8 +445,8 @@ def serve(
         ):
             n_ctx_train = _get_json(url + "/v1/models")["data"][0]["meta"]["n_ctx_train"]
         # The README's remedy for inputs over the physical batch: raise -ub, here to the model's trained context
-        sized = [*base, "-ub", str(n_ctx_train), "-b", str(n_ctx_train)]
-        with container(engine, images["serve"], sized, port, log, docker_args=mounts) as (url, _):
+        sized = [*base, "-ub", str(n_ctx_train), "-b", str(n_ctx_train), *extra_args]
+        with container(engine, images["serve"], sized, port, log, docker_args=[*mounts, *env_args]) as (url, _):
             props, models = _get_json(url + "/props"), _get_json(url + "/v1/models")
             settings = {
                 "props": props,
