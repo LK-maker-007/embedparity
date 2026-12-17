@@ -21,16 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # `python session/run.py` puts session/ first on sys.path, and the box venv does not install the package
 sys.path.insert(0, str(ROOT))
 
-from embedparity.calibrate import (  # noqa: E402
-    CASES,
-    STAGES,
-    TEI_IMAGE,
-    _image_digests,
-    configure_cuda,
-    parse_cpus,
-    set_aside,
-)
-from embedparity.tei import DOCKER_CONTEXT, memory_bytes  # noqa: E402
+from embedparity.core.machine import parse_cpus  # noqa: E402
+from embedparity.core.tei import DOCKER_CONTEXT, memory_bytes  # noqa: E402
+from embedparity.v1.calibrate import CASES, STAGES, TEI_IMAGE, _image_digests, configure_cuda, set_aside  # noqa: E402
 
 RESULTS = Path("results")
 LOGS = Path("logs")
@@ -155,7 +148,7 @@ def run_step(
     env: dict[str, str],
     cases: tuple[str, ...] = (),
     *,
-    module: str = "embedparity.calibrate",
+    module: str = "embedparity.v1.calibrate",
     done_root: Path = RESULTS / "calibration",
 ) -> int:
     session.step = name

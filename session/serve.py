@@ -15,10 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # `python session/serve.py` puts session/ first on sys.path, and the box venv does not install the package
 sys.path.insert(0, str(ROOT))
 
-from embedparity.calibrate import _reference_dir, parse_cpus, set_aside  # noqa: E402
-from embedparity.engines import ENGINES  # noqa: E402
-from embedparity.gate import floor_exceeded  # noqa: E402
-from embedparity.study import PHASE3, load_pins  # noqa: E402
+from embedparity.core.engines import ENGINES  # noqa: E402
+from embedparity.core.gate import floor_exceeded  # noqa: E402
+from embedparity.core.machine import parse_cpus  # noqa: E402
+from embedparity.v1.calibrate import _reference_dir, set_aside  # noqa: E402
+from embedparity.v1.study import PHASE3, load_pins  # noqa: E402
 from session.run import (  # noqa: E402
     CAP_MARGIN,
     GATES,
@@ -37,7 +38,7 @@ from session.run import (  # noqa: E402
     run_step,
 )
 
-STUDY = "embedparity.study"
+STUDY = "embedparity.v1.study"
 
 
 def s0(engine: str, pins: dict[str, Any]) -> None:

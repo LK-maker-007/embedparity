@@ -29,8 +29,8 @@ name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
-[tool.setuptools]
-packages = ["embedparity", "embedparity.hunt"]
+[tool.setuptools.packages.find]
+include = ["embedparity*"]
 
 [tool.ruff]
 line-length = 119

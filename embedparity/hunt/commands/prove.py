@@ -1,0 +1,209 @@
+from __future__ import annotations
+
+import json
+import os
+import sys
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from embedparity.core import engines
+from embedparity.core.engines import EXTRA_BODY, InputsRejected
+from embedparity.core.gate import TAU
+from embedparity.core.machine import write_json
+from embedparity.hunt.attack.client import ROUTES, route_body
+from embedparity.hunt.attack.flags import Config
+from embedparity.hunt.attack.passes import SEED
+from embedparity.hunt.base import ROOT, code_record, config_id, folder, load_pass, local_copy, run_limits
+from embedparity.hunt.commands.report import show
+from embedparity.hunt.judge import own_code
+from embedparity.hunt.judge.disputes import raw_ids
+from embedparity.hunt.ledger import LEDGER, Finding, append, collect, collect_round, latest
+from embedparity.hunt.prove import harm, repro
+from embedparity.hunt.prove.bench import Bench, by_server, sample
+from embedparity.hunt.prove.confirm import confirm
+from embedparity.hunt.prove.imitate import explain
+from embedparity.hunt.prove.localise import localise, localise_setting
+from embedparity.hunt.prove.session import Session
+from embedparity.hunt.prove.shrink import shrink
+
+IMITABLE = ("R", "N", "P", "S7")
+
+
+def imitate(session: Session, bench: Bench, finding: Finding) -> dict[str, Any]:
+    which = finding.oracle.partition("/")[2] or "served"
+    vectors, status = load_pass(Path(finding.source), which)
+    rng = np.random.default_rng(SEED)
+    failing = set(finding.failing)
+    usable = [
+        i
+        for i, probe in enumerate(bench.probes)
+        if status[i] == 200 and np.isfinite(vectors[i]).all() and probe.id not in bench.disputed and probe.text
+    ]
+    wrong = [i for i in usable if bench.probes[i].id in failing]
+    right = [i for i in usable if bench.probes[i].id not in failing]
+    # The inputs that pass must still agree, or a change that breaks them would look like the cause
+    picked = sorted(int(i) for part in (wrong, right) for i in rng.permutation(part)[:20])
+    texts = [bench.probes[i].text for i in picked]
+    ids = [bench.ref_ids[i] for i in picked]
+    return explain(
+        session.twin, session.truth, ids, vectors[picked], raw_ids(session.snapshot, texts), finding.oracle == "N"
+    )
+
+
+def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str, Any] | None) -> dict[str, Any]:
+    oracle = finding.oracle.split("/")[0]
+    route = next(r for r in ROUTES[finding.engine] if r.path == finding.route)
+    out = session.out / "repro" / finding.id
+    extra = {**EXTRA_BODY.get(finding.engine, {}), **finding.request}
+    own = own_code.ships_code(session.snapshot)
+    width = bench.ref.shape[1]
+    asked = width // 2 if oracle == "D" else None
+    position = 0
+
+    def step(config: Config, bodies: list[list[str]], request: dict[str, Any]) -> tuple[list[str], str, list[Any]]:
+        served, launched = session.launched(finding, config)
+        pull = served.served_model if finding.engine == "ollama" else None
+        lines = repro.server_lines(finding.engine, launched, served.base_url, pull)
+        sent = [{**route_body(route, served.served_model, texts), **request} for texts in bodies]
+        return lines, served.base_url + route.path, sent
+
+    if oracle == "A-effect":
+        kind = "setting"
+        # One refused text fails the whole request, so only texts this setting accepted in the hunt are sent
+        case = Path(finding.source) / folder(f"{finding.kind}:{finding.config.changed}={finding.config.value}")
+        taken = np.load(case / "served-status.npy") == 200
+        texts = [bench.probes[i].text for i in sample(bench, finding) if taken[i]][:3]
+        plain = EXTRA_BODY.get(finding.engine, {})
+        steps = [step(finding.config, [texts], extra), step(Config(finding.engine), [texts], plain)]
+    elif small and small["unit"] == "input" and oracle != "T":
+        kind, texts = "reference", [small["text"]]
+        steps = [step(finding.config, [texts], {**extra, **({"dimensions": asked} if asked else {})})]
+    elif small and small["unit"] == "batch":
+        kind, texts, position = "batch", [small["text"]], small["position"]
+        batch = [*small["neighbours"][:position], small["text"], *small["neighbours"][position:]]
+        steps = [step(finding.config, [batch, texts], extra)]
+    else:
+        return {"shown": None, "detail": f"no script is written for a {finding.oracle} finding"}
+    repro.write(out, kind, steps, texts, session.entry, TAU, own, asked, position)
+    check = [sys.executable, str(out / "check.py")]
+    if own and kind == "reference":
+        local = local_copy(session.key, session.snapshot)
+        gpu = session.device.startswith("cuda")
+        command = own_code.container(local, out, run_limits(gpu), gpu, {"MODEL": "/model"})
+        check = [*command, "python", "/work/check.py"]
+    caches = {"CACHE": str(engines.DATA), "HF_HUB": str(Path.home() / ".cache" / "huggingface" / "hub")}
+    return {**repro.run(out, check, {**os.environ, **caches}), "kind": kind, "files": str(out)}
+
+
+def mutation_rounds(key: str, engine: str, where: str) -> list[Path]:
+    return sorted((ROOT / "runs" / where / key / engine / "default" / "mutation").glob("round-*"))
+
+
+def run_prove(key: str, engine: str, where: str, device: str) -> None:
+    session = Session(key, engine, where, device)
+    families = {probe.id: probe.family for probe in session.bench.probes}
+    prove_set(session, session.bench, *collect(key, engine, where, families, session.bench.disputed))
+    for round_folder in mutation_rounds(key, engine, where):
+        # A round is its own set of inputs, so it replays its own batches against its own reference
+        bench = session.round_bench(round_folder)
+        prove_set(session, bench, *collect_round(round_folder, key, engine, where, bench.disputed))
+    show(key, engine, where)
+
+
+def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: list[Finding]) -> None:
+    ledger, engine = ROOT / LEDGER, session.engine
+    known = latest(ledger)
+    for finding in dismissed:
+        # The same name can also hold inputs that are not disputed, so a dismissal keeps its own line
+        name = f"{finding.id}-disputed"
+        if name not in known:
+            reason = "the reference tokenizer disagrees with the model's own tokenizer.json"
+            append(ledger, name, "dismissed", reason=reason, **asdict(finding))
+    for finding in found:
+        if finding.id not in known:
+            append(ledger, finding.id, "found", **asdict(finding), code=code_record())
+
+    def waiting(stage: str, only: bool = True) -> list[Finding]:
+        now = latest(ledger)
+        for entry in now.values():
+            # A script that did not show its finding is written and run again on the next prove
+            if (entry.get("reproduce") or {}).get("shown") is False:
+                del entry["reproduce"]
+        return [
+            f for f in found if stage not in now[f.id] and (not only or now[f.id]["confirm"]["state"] == "confirmed")
+        ]
+
+    todo = waiting("confirm", only=False)
+    for finding_id, result in (confirm(bench, todo) if todo else {}).items():
+        append(ledger, finding_id, result["state"], confirm=result)
+    for first, group in by_server(waiting("shrink")):
+        with session.open(engine, first.config, first.files) as served:
+            for finding in group:
+                steady = latest(ledger)[finding.id]["confirm"]["steady"]
+                small = shrink(bench, finding, served, steady)
+                append(ledger, finding.id, "shrunk" if small["unit"] else "confirmed", shrink=small)
+    for finding in waiting("imitate"):
+        if finding.oracle.split("/")[0] in IMITABLE:
+            append(ledger, finding.id, "compared", imitate=imitate(session, bench, finding))
+    now = latest(ledger)
+    # A cause the reference already named needs no search over every path, and each path is a server start
+    cases = {
+        f.id: (f, now[f.id]["shrink"]["text"])
+        for f in waiting("localise")
+        if now[f.id]["shrink"]["unit"] == "input" and not (now[f.id].get("imitate") or {}).get("cause")
+    }
+    for finding_id, result in (localise(bench, cases) if cases else {}).items():
+        append(ledger, finding_id, "localised", localise=result)
+    for finding in waiting("localise"):
+        if finding.oracle == "A-effect":
+            append(ledger, finding.id, "localised", localise=localise_setting(bench, finding))
+    for finding in waiting("reproduce"):
+        result = reproduce(session, bench, finding, latest(ledger)[finding.id]["shrink"])
+        append(ledger, finding.id, "proven" if result["shown"] else "confirmed", reproduce=result)
+
+
+def run_harm(key: str, engine: str, where: str, device: str, tasks: list[str]) -> None:
+    ledger = ROOT / LEDGER
+    servers: dict[str, list[str]] = {}
+    for finding_id, line in latest(ledger).items():
+        here = (line.get("model"), line.get("engine"), line.get("where")) == (key, engine, where)
+        # A setting that is ignored or misreported changes no vector of its own, so it has no score to lose
+        counts = here and not line["oracle"].startswith("A-") and "harm" not in line
+        if counts and line.get("confirm", {}).get("state") == "confirmed":
+            servers.setdefault(json.dumps([line["config"], line["files"]], sort_keys=True), []).append(finding_id)
+    if not servers:
+        return
+    session = Session(key, engine, where, device)
+    prefix = harm.prompts(session.entry["name"], session.snapshot)
+    for server, finding_ids in servers.items():
+        saved, files = json.loads(server)
+        config = Config(**{**saved, "args": tuple(saved["args"])})
+        out = ROOT / "harm" / where / key / engine / folder(f"{config_id(config)}-{files}")
+        if (out / "harm.json").exists():
+            results = json.loads((out / "harm.json").read_text(encoding="utf-8"))["results"]
+        else:
+            results = measure_harm(session, config, files, prefix, out, tasks)
+        for finding_id in finding_ids:
+            append(ledger, finding_id, "measured", harm=results)
+        print(json.dumps({"model": key, "engine": engine, "server": config_id(config), "harm": results}), flush=True)
+
+
+def measure_harm(
+    session: Session, config: Config, files: str, prefix: dict[str, str], out: Path, tasks: list[str]
+) -> list[dict[str, Any]]:
+    caches = ROOT / "harm" / "reference"
+    try:
+        with session.open(session.engine, config, files) as served:
+            encode = harm.engine_encode(session.engine, served, session.snapshot)
+            results = [
+                harm.measure(t, session.bench.encode, encode, prefix, out, caches / f"{session.key}-{t}.npz")
+                for t in tasks
+            ]
+    except InputsRejected as error:
+        results = [{"not_measured": str(error)}]
+    out.mkdir(parents=True, exist_ok=True)
+    write_json(out / "harm.json", {"prompts": prefix, "results": results, "code": code_record()})
+    return results

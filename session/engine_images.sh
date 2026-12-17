@@ -2,12 +2,16 @@
 # Pulls one engine's pinned images by digest, retrying each pull, and refuses unless each is present at its digest
 set -uo pipefail
 
-usage="usage: session/engine_images.sh PINS_JSON ENGINE"
+usage="usage: session/engine_images.sh PINS_JSON ENGINE[,ENGINE]"
 pins="${1:?$usage}"
-engine="${2:?$usage}"
+engines="${2:?$usage}"
 delay="${IMAGES_RETRY_DELAY:-15}"
-refs="$(python3 -I -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["engines"][sys.argv[2]]["images"].values()))' "$pins" "$engine")" \
-    || { echo "refusing: no images for $engine in $pins"; exit 1; }
+# hunt.json keeps the box's engines under where.box, phase3.json under engines
+refs="$(python3 -I -c 'import json, sys
+pins = json.load(open(sys.argv[1]))
+engines = pins.get("engines") or pins["where"]["box"]
+print("\n".join(ref for name in sys.argv[2].split(",") for ref in engines[name]["images"].values()))' "$pins" "$engines")" \
+    || { echo "refusing: no images for $engines in $pins"; exit 1; }
 
 failed=0
 while read -r ref; do

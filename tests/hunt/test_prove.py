@@ -1,0 +1,596 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from contextlib import contextmanager
+from dataclasses import asdict, replace
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+from sentence_transformers import SentenceTransformer
+from sentence_transformers.base.modules import Normalize, Transformer
+from sentence_transformers.sentence_transformer.modules import Dense, Pooling
+from tokenizers import Tokenizer, models, pre_tokenizers, processors
+from transformers import AutoTokenizer, MPNetConfig, MPNetModel, PreTrainedTokenizerFast, Qwen2Config, Qwen2Model
+
+from embedparity.core.engines import Served, startup_pairs
+from embedparity.hunt import base as hunt_base
+from embedparity.hunt.attack import client
+from embedparity.hunt.attack.client import ROUTES, Route, embed_route
+from embedparity.hunt.attack.flags import Config
+from embedparity.hunt.attack.inputs import Probe
+from embedparity.hunt.attack.mutate import parents, run_rounds
+from embedparity.hunt.attack.passes import Target, alone, plan, run_all, sender
+from embedparity.hunt.attack.paths import PathSpec, route_sender
+from embedparity.hunt.attack.traces import search as search_traces
+from embedparity.hunt.commands import prove as prove_command
+from embedparity.hunt.judge import own_code
+from embedparity.hunt.judge.declared import declaration, declared
+from embedparity.hunt.judge.evaluate import evaluate, findings
+from embedparity.hunt.judge.oracles import OracleResult, encoding, undispute
+from embedparity.hunt.judge.own_reference import encode_floor
+from embedparity.hunt.ledger import Finding, append, collect, collect_round, latest
+from embedparity.hunt.models import mentioned
+from embedparity.hunt.prove import bench as prove_bench
+from embedparity.hunt.prove import repro
+from embedparity.hunt.prove.bench import Bench
+from embedparity.hunt.prove.confirm import confirm
+from embedparity.hunt.prove.imitate import Twin, explain, find_truth
+from embedparity.hunt.prove.localise import factors, localise
+from embedparity.hunt.prove.shrink import shrink
+from embedparity.hunt.triage import verify
+from tests.conftest import WORDS, build_tiny_bert
+from tests.hunt.test_paths import canned
+from tests.hunt.test_planted import WIDTH, api_senders, base, probes, serve
+
+TEXTS = ["alpha beta gamma", "delta query x y z", "claim doc", "gamma gamma alpha z", "passage : claim x", "beta"]
+
+
+def decoder(directory: Path, is_causal: bool | None, mode: str = "lasttoken") -> Path:
+    vocab = {token: i for i, token in enumerate(["[PAD]", "[UNK]", "[EOS]", *WORDS, *"abcdefgh"])}
+    tokenizer = Tokenizer(models.WordLevel(vocab, unk_token="[UNK]"))
+    tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
+    tokenizer.post_processor = processors.TemplateProcessing(
+        single="$A [EOS]", special_tokens=[("[EOS]", vocab["[EOS]"])]
+    )
+    fast = PreTrainedTokenizerFast(
+        tokenizer_object=tokenizer, unk_token="[UNK]", pad_token="[PAD]", eos_token="[EOS]", model_max_length=32
+    )
+    torch.manual_seed(0)
+    declared = {} if is_causal is None else {"is_causal": is_causal}
+    config = Qwen2Config(
+        vocab_size=len(vocab),
+        hidden_size=16,
+        intermediate_size=24,
+        num_hidden_layers=2,
+        num_attention_heads=2,
+        num_key_value_heads=2,
+        max_position_embeddings=32,
+        initializer_range=0.5,
+        **declared,
+    )
+    inner = directory / "inner"
+    Qwen2Model(config).save_pretrained(inner)
+    fast.save_pretrained(inner)
+    transformer = Transformer(str(inner))
+    SentenceTransformer(modules=[transformer, Pooling(16, mode), Normalize()], device="cpu").save(
+        str(directory / "st")
+    )
+    return directory / "st"
+
+
+def twin_of(directory: Path) -> tuple[Twin, list[list[int]]]:
+    ids = [SentenceTransformer(str(directory), device="cpu").tokenizer(t)["input_ids"] for t in TEXTS]
+    return Twin(directory, TEXTS[0], ids[0]), ids
+
+
+def test_the_twin_is_the_reference_and_knows_its_direction(tmp_path: Path) -> None:
+    for is_causal, word in ((False, "both ways"), (True, "left to right"), (None, "left to right")):
+        snapshot = decoder(tmp_path / str(is_causal), is_causal)
+        twin, ids = twin_of(snapshot)
+        assert twin.plain["direction"] == word
+        expected = SentenceTransformer(str(snapshot), device="cpu").encode(TEXTS, batch_size=1)
+        np.testing.assert_allclose(twin.encode(twin.plain, ids), expected, atol=1e-6)
+
+
+def test_an_engine_that_reads_one_way_is_named_without_hints(tmp_path: Path) -> None:
+    twin, ids = twin_of(decoder(tmp_path, False))
+    served = twin.encode({**twin.plain, "direction": "left to right"}, ids)
+    found = explain(twin, twin.plain, ids, served)
+    assert found["status"] == "explained"
+    assert found["cause"] == {"direction": ["both ways", "left to right"]}
+
+
+def test_a_direction_the_config_leaves_out_is_found_from_the_models_own_vectors(tmp_path: Path) -> None:
+    twin, ids = twin_of(decoder(tmp_path, None))
+    own = twin.encode({**twin.plain, "direction": "both ways"}, ids)
+    truth = find_truth(twin, ids, own)
+    assert truth is not None and truth["direction"] == "both ways"
+    # The engine reads the config, runs one way and also doubles the end token, as TEI did with Stella
+    served = twin.encode({**twin.plain, "tokens": "last twice"}, ids)
+    assert explain(twin, truth, ids, served)["cause"] == {
+        "direction": ["both ways", "left to right"],
+        "tokens": ["reference", "last twice"],
+    }
+
+
+@pytest.mark.parametrize("change", [{"pooling": "mean"}, {"tokens": "last missing"}, {"limit": 3}])
+def test_each_single_change_is_named(change: dict, tmp_path: Path) -> None:
+    twin, ids = twin_of(decoder(tmp_path, False))
+    twin.tokenizer.model_max_length = 3
+    name, value = next(iter(change.items()))
+    found = explain(twin, twin.plain, ids, twin.encode({**twin.plain, **change}, ids))
+    assert found["cause"] == {name: [twin.plain[name], value]}, found["candidates"]
+
+
+def test_an_encoder_pooled_the_wrong_way_is_named(tmp_path: Path) -> None:
+    torch.manual_seed(0)
+    inner = Transformer(str(build_tiny_bert(tmp_path / "inner", initializer_range=0.5)))
+    tiny_model = SentenceTransformer(modules=[inner, Pooling(16, "mean"), Normalize()], device="cpu")
+    tiny_model.save(str(tmp_path / "bert"))
+    ids = [tiny_model.tokenizer(text)["input_ids"] for text in TEXTS]
+    twin = Twin(tmp_path / "bert", TEXTS[0], ids[0])
+    assert twin.plain["direction"] == "both ways" and twin.plain["pooling"] == "mean"
+    for change in ({"pooling": "cls"}, {"direction": "left to right"}):
+        name, value = next(iter(change.items()))
+        served = twin.encode({**twin.plain, **change}, ids)
+        assert explain(twin, twin.plain, ids, served)["cause"] == {name: [twin.plain[name], value]}
+
+
+def test_a_model_with_no_left_to_right_form_is_never_asked_for_one(tmp_path: Path) -> None:
+    torch.manual_seed(0)
+    inner = build_tiny_bert(tmp_path / "inner")
+    tokenizer = AutoTokenizer.from_pretrained(inner)
+    config = MPNetConfig(
+        vocab_size=len(tokenizer),
+        hidden_size=16,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=24,
+        max_position_embeddings=40,
+        initializer_range=0.5,
+    )
+    MPNetModel(config, add_pooling_layer=False).save_pretrained(inner)
+    modules = [Transformer(str(inner)), Pooling(16, "mean"), Normalize()]
+    SentenceTransformer(modules=modules, device="cpu").save(str(tmp_path / "mpnet"))
+    ids = [list(tokenizer(text)["input_ids"]) for text in TEXTS]
+    twin = Twin(tmp_path / "mpnet", TEXTS[0], ids[0])
+    found = explain(twin, twin.plain, ids, twin.encode({**twin.plain, "pooling": "cls"}, ids))
+    assert found["cause"] == {"pooling": ["mean", "cls"]}
+    assert all("direction" not in row["change"] for row in found["tried"])
+    assert find_truth(twin, ids, np.random.default_rng(0).standard_normal((len(ids), 16))) is None
+
+
+def test_a_dropped_dense_layer_is_named_from_the_wrong_width(tmp_path: Path) -> None:
+    torch.manual_seed(0)
+    inner = Transformer(str(build_tiny_bert(tmp_path / "inner", initializer_range=0.5)))
+    modules = [inner, Pooling(16, "mean"), Dense(16, 8)]
+    SentenceTransformer(modules=modules, device="cpu").save(str(tmp_path / "dense"))
+    ids = [list(inner.tokenizer(text)["input_ids"]) for text in TEXTS]
+    twin = Twin(tmp_path / "dense", TEXTS[0], ids[0])
+    served = twin.encode({**twin.plain, "dense": "dropped"}, ids)
+    assert served.shape[1] == 16 and twin.encode(twin.plain, ids).shape[1] == 8
+    np.save(tmp_path / "served.npy", served)
+    np.save(tmp_path / "served-status.npy", np.full(len(ids), 200))
+    items = [Probe(str(i), "natural", text) for i, text in enumerate(TEXTS)]
+    stand = replace(bench("clean", items), ref_ids=ids)
+    session = SimpleNamespace(twin=twin, truth=twin.plain, snapshot=tmp_path / "dense")
+    one = replace(finding("S7/served", [p.id for p in items]), source=str(tmp_path))
+    assert one.oracle.split("/")[0] in prove_command.IMITABLE
+    assert prove_command.imitate(session, stand, one)["cause"] == {"dense": ["kept", "dropped"]}
+
+
+def test_vectors_no_change_explains_stay_unexplained(tmp_path: Path) -> None:
+    twin, ids = twin_of(decoder(tmp_path, False))
+    noise = np.random.default_rng(0).standard_normal((len(ids), 16)).astype(np.float32)
+    assert explain(twin, twin.plain, ids, noise)["status"] == "unexplained"
+    right = twin.encode(twin.plain, ids)
+    assert explain(twin, twin.plain, ids, right)["cause"] is None
+
+
+def bench(fault: str, items: list[Probe], paths: list[PathSpec] | None = None) -> Bench:
+    @contextmanager
+    def open_(engine: str, config: Config, files: str):
+        with serve(fault) as url:
+            yield Served(engine, url, "fake", {}, None, Path("unused"))
+
+    ref = np.stack([base(p.text) for p in items])
+    ids = [[1, 2]] * len(items)
+    counts = [2] * len(items)
+
+    def encode(texts):
+        return np.stack([base(text) for text in texts])
+
+    return Bench("tei", items, ref, ref, ids, counts, open_, encode, lambda text: [1, 2], paths or [])
+
+
+def finding(oracle: str, failing: list[str], route: str = "/embed", path: str = "default:default") -> Finding:
+    return Finding("tei", "m", "laptop", oracle, path, "f", Config("tei"), route, {}, "hub", tuple(failing), "")
+
+
+def test_a_planted_word_limit_shrinks_to_exactly_one_character_over_it() -> None:
+    items = [*probes(), Probe("edge-long", "edge", "some words " + "q" * 2000 + " and more words")]
+    stand, one = bench("long-word", items), finding("R", ["edge-long"])
+    result = confirm(stand, [one])[one.id]
+    assert result["state"] == "confirmed" and result["steady"] == ["edge-long"]
+    with stand.open("tei", one.config, "hub") as served:
+        small = shrink(stand, one, served, result["steady"])
+    assert small["unit"] == "input" and small["text"] == "q" * 101, small["detail"]
+
+
+@pytest.mark.parametrize(
+    ("fault", "oracle", "unit"),
+    [("batch", "S1", "batch"), ("order", "S2", "batch"), ("history", "S5", "history"), ("duplicate", "S6", None)],
+)
+def test_planted_faults_are_found_confirmed_and_shrunk(fault: str, oracle: str, unit: str, tmp_path: Path) -> None:
+    items = probes()
+    stand = bench(fault, items)
+    with serve(fault) as url:
+        results = run_all(sender(Target("tei", url, "tei", "fake")), items, tmp_path, api=api_senders(url))
+    failing = findings(evaluate(results, items, stand.ref, stand.ref, WIDTH))[oracle]
+    one = finding(oracle, failing)
+    result = confirm(stand, [one])[one.id]
+    assert result["state"] == "confirmed"
+    with stand.open("tei", one.config, "hub") as served:
+        small = shrink(stand, one, served, result["steady"])
+    assert small["unit"] == unit, small
+    if unit == "batch":
+        assert len(small["neighbours"]) == 1
+    if unit == "history":
+        assert len(small["earlier"]) == 1
+
+
+def test_an_ignored_setting_is_confirmed_and_needs_no_shrinking() -> None:
+    # The fake server takes any setting and changes nothing, as TEI does with --pooling on ONNX
+    ignored = Config("tei", ("--pooling", "cls"), {}, "--pooling", "cls")
+    one = replace(finding("A-effect", ["--pooling"], path="setting:--pooling=cls"), config=ignored, kind="pooling")
+    stand = bench("clean", probes())
+    result = confirm(stand, [one])[one.id]
+    assert result["state"] == "confirmed" and result["steady"] == ["--pooling"]
+    with stand.open("tei", ignored, "hub") as served:
+        assert shrink(stand, one, served, result["steady"])["unit"] is None
+
+
+def test_a_concurrency_failure_shrinks_to_the_events_that_cause_it(tmp_path: Path) -> None:
+    items, stand = probes(), bench("cancel", probes())
+    with serve("cancel") as url:
+        send = route_sender(url, ROUTES["tei"][0], "fake", {})
+        solo = alone("alone", send, items, plan(items, 0)["alone"])
+        np.save(tmp_path / "alone.npy", solo.vectors)
+        search_traces(url, ROUTES["tei"][0], "fake", items, solo.vectors, tmp_path, {}, seeds=12, rounds=0)
+    one = replace(finding("C", ["t"]), source=str(tmp_path))
+    assert confirm(stand, [one])[one.id]["state"] == "confirmed"
+    with stand.open("tei", one.config, "hub") as served:
+        small = shrink(stand, one, served, ["t"])
+    kinds = sorted(event["kind"] for event in small["events"])
+    assert kinds == ["cancel", "send"], small
+
+
+def model_files(folder: Path, config: dict, pooling: str = "pooling_mode_lasttoken") -> Path:
+    (folder / "1_Pooling").mkdir(parents=True)
+    (folder / "config.json").write_text(json.dumps(config))
+    (folder / "1_Pooling" / "config.json").write_text(json.dumps({pooling: True}))
+    (folder / "modules.json").write_text(json.dumps([{"type": "sentence_transformers.models.Normalize"}]))
+    return folder
+
+
+def test_a_model_is_read_for_what_it_declares_and_where(tmp_path: Path) -> None:
+    in_config = declared(model_files(tmp_path / "gte", {"is_causal": False}))
+    assert (in_config["direction"], in_config["direction_stated_in"]) == ("both ways", "config.json")
+    stella = model_files(tmp_path / "stella", {}, "pooling_mode_mean_tokens")
+    (stella / "modeling_qwen.py").write_text("def forward(self, is_causal: Optional[bool] = False):")
+    only_code = declared(stella)
+    assert (only_code["direction"], only_code["direction_stated_in"]) == ("both ways", "modeling_qwen.py")
+    assert only_code["pooling"] == "mean" and only_code["normalise"]
+    silent = declared(model_files(tmp_path / "bert", {}))
+    assert silent["direction"] is None and silent["pooling"] == "last"
+
+
+def test_an_engine_that_reports_another_pooling_than_the_model_fails() -> None:
+    says = {"pooling": "mean"}
+    tei = {"info": {"model_type": {"embedding": {"pooling": "cls"}}}}
+    assert declaration(says, tei).failing == ("pooling",)
+    assert declaration(says, {"config": {"pooling_type": "MEAN"}}).failing == ()
+    assert "not_reported" in declaration(says, {"model_info": {}}).detail
+
+
+def test_last_digit_noise_is_not_charged_to_the_encoding() -> None:
+    rng, ids = np.random.default_rng(0), [str(i) for i in range(50)]
+    first = np.stack([base(i) for i in ids]).astype(np.float32)
+    jitter = [first + rng.uniform(-3e-8, 3e-8, first.shape).astype(np.float32) for _ in range(2)]
+    assert encoding(first, jitter[0], jitter[1], ids).failing == ()
+    # An exact engine is still held to the last bit, and a noisy one to ten times its own noise
+    assert encoding(first, jitter[0], first, ids).failing != ()
+    assert len(encoding(first, np.round(first, 3), jitter[1], ids).failing) == 50
+
+
+def test_findings_on_one_server_share_one_replay(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[list[str]] = []
+    real = prove_bench.replay
+
+    def counted(bench_, finding_, served, names, chosen):
+        asked.append(sorted(names))
+        return real(bench_, finding_, served, names, chosen)
+
+    monkeypatch.setattr(prove_bench, "replay", counted)
+    items = probes()
+    ids = [p.id for p in items if p.text.startswith("natural 5")]
+    together = [finding("R", ids), finding("S7/served", ids), finding("S1", ids)]
+    states = {one.oracle: confirm(bench("reference", items), together)[one.id]["state"] for one in together[:1]}
+    assert states == {"R": "confirmed"}
+    # Three findings, three attempts: one replay of the union each time, not one per finding
+    assert asked == [["alone", "served", "shuffled"]] * 3
+
+
+def test_a_clean_engine_confirms_nothing() -> None:
+    one = finding("R", ["natural-01", "natural-02"])
+    assert confirm(bench("clean", probes()), [one])[one.id]["state"] == "not seen again"
+
+
+def test_localise_names_the_route_that_separates_pass_from_fail() -> None:
+    specs = [PathSpec("default", "default", Config("tei"), ROUTES["tei"][0])]
+    specs.append(PathSpec("route", "/v1/embeddings", Config("tei"), ROUTES["tei"][1]))
+    one = finding("R", ["natural-01"], "/v1/embeddings", "route:/v1/embeddings")
+    found = localise(bench("route", probes(), specs), {one.id: (one, "natural 1 words")})[one.id]
+    assert [row["fails"] for row in found["table"]] == [False, True]
+    assert found["separates"] == ["route=/v1/embeddings"]
+
+
+def test_no_factor_is_named_when_every_path_fails() -> None:
+    row = {"engine": "sglang", "route": "/encode", "setting": "default", "files": "hub", "fails": True}
+    assert factors([row, {**row, "route": "/v1/embeddings"}]) == []
+
+
+def write_runs(root: Path) -> None:
+    where = root / "runs" / "laptop" / "m" / "tei"
+    for name, config, found in (
+        ("default", Config("tei"), {"R": ["edge-tab", "natural-01"], "E": ["natural-01"]}),
+        (
+            "dtype=float16",
+            Config("tei", ("--dtype", "float16"), {}, "--dtype", "float16"),
+            {"R": ["natural-01", "b-2"]},
+        ),
+    ):
+        (where / name).mkdir(parents=True)
+        record = {"config": asdict(config), "status": "ok", "findings": found}
+        (where / name / "run.json").write_text(json.dumps(record))
+    applied = root / "applied" / "laptop" / "m" / "tei"
+    applied.mkdir(parents=True)
+    found = {"A-effect/pooling:--pooling=cls": ["--pooling"], "A-effect/normalisation:normalize=off": ["normalize"]}
+    (applied / "run.json").write_text(json.dumps({"findings": found}))
+
+
+def test_the_ledger_groups_charges_the_default_once_and_dismisses_disputed_inputs(tmp_path: Path) -> None:
+    write_runs(tmp_path)
+    families = {"edge-tab": "edge", "natural-01": "natural", "b-2": "natural"}
+    kept, dismissed = collect("m", "tei", "laptop", families, {"edge-tab"}, tmp_path)
+    assert {(f.oracle, f.path, f.failing) for f in kept} == {
+        ("R", "default:default", ("natural-01",)),
+        ("E", "default:default", ("natural-01",)),
+        ("R", "setting:--dtype=float16", ("b-2",)),
+        ("A-effect", "setting:--pooling=cls", ("--pooling",)),
+        ("A-effect", "setting:normalize=off", ("normalize",)),
+    }
+    assert [(f.oracle, f.failing) for f in dismissed] == [("R", ("edge-tab",))]
+    pooling = next(f for f in kept if f.path == "setting:--pooling=cls")
+    assert pooling.config.args == ("--pooling", "cls") and pooling.kind == "pooling"
+    assert next(f for f in kept if f.path == "setting:normalize=off").request == {"normalize": False}
+
+
+def test_the_same_noise_under_another_setting_is_one_finding(tmp_path: Path) -> None:
+    where = tmp_path / "runs" / "laptop" / "m" / "tei"
+    workers = Config("tei", ("--w", "1"), {}, "--w", "1")
+    for name, config, ids in (("default", Config("tei"), ["a"]), ("w=1", workers, ["b", "c"])):
+        (where / name).mkdir(parents=True)
+        record = {"config": asdict(config), "status": "ok", "findings": {"E": ids, "S1": ids}}
+        (where / name / "run.json").write_text(json.dumps(record))
+    kept, _ = collect("m", "tei", "laptop", {}, set(), tmp_path)
+    # S1 fails on given inputs, so other inputs are another finding; E fails on whichever were sent
+    assert {(f.oracle, f.path) for f in kept} == {
+        ("E", "default:default"),
+        ("S1", "default:default"),
+        ("S1", "setting:--w=1"),
+    }
+
+
+def test_one_wrong_width_is_one_finding_however_many_passes_show_it(tmp_path: Path) -> None:
+    where = tmp_path / "runs" / "laptop" / "m" / "tei" / "default"
+    where.mkdir(parents=True)
+    found = {"S7/served": ["a", "b"], "S7/alone": ["a", "b", "c"], "S7/repeat": ["a", "b"], "S7/dimensions": ["a"]}
+    (where / "run.json").write_text(json.dumps({"config": asdict(Config("tei")), "status": "ok", "findings": found}))
+    kept, _ = collect("m", "tei", "laptop", {}, set(), tmp_path)
+    assert [(f.oracle, f.failing) for f in kept] == [
+        ("S7/served", ("a", "b")),
+        ("S7/alone", ("c",)),
+        ("S7/dimensions", ("a",)),
+    ]
+
+
+def test_a_fault_only_the_search_reaches_is_proven_too(tiny_model_dir: Path, tmp_path: Path) -> None:
+    items = probes()
+    tokenizer = AutoTokenizer.from_pretrained(str(tiny_model_dir))
+
+    def reference(texts):
+        rows = np.stack([base(t) for t in texts])
+        return rows, rows
+
+    with serve("tab") as url:
+        send = sender(Target("tei", url, "tei", "fake"))
+        ref = np.stack([base(p.text) for p in items])
+        oracles = evaluate(run_all(send, items, tmp_path / "main"), items, ref, ref, WIDTH)
+        assert findings(oracles) == {}
+        natural = [p.text for p in items if p.family == "natural"]
+        run_rounds(send, items, oracles, reference, WIDTH, tokenizer, natural, tmp_path, rounds=1)
+    kept, _ = collect_round(tmp_path / "round-1", "m", "tei", "laptop", set())
+    one = next(f for f in kept if f.oracle == "R")
+    assert one.path == "default:default round-1" and one.family == "mutant"
+    saved = json.loads((tmp_path / "round-1" / "mutants.json").read_text(encoding="utf-8"))
+    stand = bench("tab", [Probe(p["id"], p["family"], p["text"], p["meta"]) for p in saved])
+    result = confirm(stand, [one])[one.id]
+    assert result["state"] == "confirmed"
+    with stand.open("tei", one.config, "hub") as served:
+        assert shrink(stand, one, served, result["steady"])["text"] == "\t"
+
+
+def test_the_ledger_keeps_every_line_and_folds_to_the_latest_state(tmp_path: Path) -> None:
+    path, one = tmp_path / "ledger.jsonl", finding("R", ["x"])
+    append(path, one.id, "found", **asdict(one))
+    append(path, one.id, "confirmed", confirm={"state": "confirmed"})
+    assert len(path.read_text().splitlines()) == 2
+    folded = latest(path)[one.id]
+    assert folded["state"] == "confirmed" and folded["path"] == "default:default"
+
+
+def test_disputed_inputs_leave_reference_oracles_only() -> None:
+    result = OracleResult("R", ("a", "b"), np.zeros(2), {}, ("a", "b"))
+    out = undispute({"R": result, "S1": result, "R/route:/x": result}, {"a"})
+    assert out["R"].failing == ("b",) and out["R"].detail == {"disputed": ["a"]}
+    assert out["S1"].failing == ("a", "b") and out["R/route:/x"].failing == ("b",)
+
+
+def test_the_new_routes_read_their_own_reply_shape(monkeypatch: pytest.MonkeyPatch) -> None:
+    row = [0.6, 0.8]
+    for route, payload in (
+        (Route("vllm", "/v2/embed"), {"embeddings": {"float": [row, row]}}),
+        (Route("vllm", "/pooling"), {"data": [{"index": 1, "data": row}, {"index": 0, "data": row}]}),
+        (Route("sglang", "/encode"), [{"embedding": row, "meta_info": {}}, {"embedding": row, "meta_info": {}}]),
+    ):
+        sent = canned(monkeypatch, [(200, payload)])
+        reply = embed_route("http://x", route, "m", ["a", "b"])
+        assert reply.status == 200 and reply.vectors.tolist() == [row, row], route
+        assert ["a", "b"] in sent[0]["body"].values()
+    assert all(engine in client.ROUTES for engine in ("tei", "vllm", "sglang", "ollama", "llamacpp"))
+
+
+def test_vllm_settings_are_read_from_its_startup_line() -> None:
+    line = "with config: model='org/m', dtype=torch.float16, max_seq_len=512, pooler_config=P(pooling_type='CLS'), x=1"
+    pairs = startup_pairs([line])
+    assert pairs["dtype"] == "torch.float16" and pairs["pooling_type"] == "CLS" and pairs["max_seq_len"] == "512"
+
+
+def test_reproduction_scripts_judge_saved_replies(tmp_path: Path) -> None:
+    entry = {"name": "org/m", "revision": "r"}
+    cases = [
+        ("setting", [[[1.0, 0.0]], [[1.0, 0.0]]], 0, True),
+        ("setting", [[[1.0, 0.0]], [[0.0, 1.0]]], 0, False),
+        ("batch", [[[1.0, 0.0], [0.0, 1.0]], [[1.0, 0.0]]], 1, True),
+        ("batch", [[[1.0, 0.0], [0.0, 1.0]], [[1.0, 0.0]]], 0, False),
+    ]
+    for number, (kind, replies, position, shown) in enumerate(cases):
+        out = tmp_path / str(number)
+        repro.write(out, kind, [(["true"], "http://x/embed", [{"inputs": ["a"]}])], ["a"], entry, 0.9999, False, None,
+                    position)  # fmt: skip
+        for index, reply in enumerate(replies):
+            (out / f"reply-{index}.json").write_text(json.dumps(reply))
+        done = subprocess.run([sys.executable, str(out / "check.py")], capture_output=True, text=True)
+        assert (done.returncode == 0) == shown, done.stdout + done.stderr
+        assert subprocess.run(["bash", "-n", str(out / "repro.sh")]).returncode == 0
+
+
+def test_a_refused_request_shows_nothing_and_an_empty_vector_is_a_wrong_one(tmp_path: Path) -> None:
+    entry = {"name": "org/m", "revision": "r"}
+    steps = [(["true"], "http://x/embed", [{"inputs": ["a"]}])]
+    repro.write(tmp_path, "setting", steps, ["a"], entry, 0.9999, False)
+    (tmp_path / "reply-0.json").write_text(json.dumps({"error": {"code": 400, "message": "too long"}}))
+    refused = subprocess.run([sys.executable, str(tmp_path / "check.py")], capture_output=True, text=True)
+    assert refused.returncode == 1 and "refused the request" in refused.stderr
+    # The reference side is stood in for, so the check runs without a model
+    (tmp_path / "sentence_transformers.py").write_text(
+        "import numpy as np\n\n\nclass SentenceTransformer:\n"
+        "    def __init__(self, *args, **kwargs):\n        pass\n\n"
+        "    def encode(self, texts, prompt):\n        return np.ones((len(texts), 2))\n"
+    )
+    repro.write(tmp_path, "reference", steps, [""], entry, 0.9999, False)
+    (tmp_path / "reply-0.json").write_text(json.dumps({"embedding": []}))
+    empty = subprocess.run([sys.executable, str(tmp_path / "check.py")], capture_output=True, text=True)
+    assert empty.returncode == 0 and "width served: 0 expected: 2" in empty.stdout, empty.stderr
+
+
+def test_the_reproduction_repeats_the_served_container_and_hides_local_paths() -> None:
+    cache = str(repro.engines.DATA)
+    first = ["run", "-d", "--name", "a", "-p", "127.0.0.1:5:8080", "-v", f"{cache}/llamacpp:/models:ro", "img", "x y"]
+    convert = ["run", "--rm", "-v", f"{cache}/llamacpp:/out", "convert"]
+    lines = repro.server_lines("llamacpp", [convert, first, [*first, "-ub"]], "http://127.0.0.1:5", None)
+    assert len([line for line in lines if line.startswith("docker run -d")]) == 1 and "-ub" in lines[1]
+    assert cache not in "\n".join(lines) and '"$CACHE/llamacpp:/models:ro"' in lines[1] and "'x y'" in lines[1]
+
+
+def rows(*titles: str) -> list[dict]:
+    return [
+        {"number": i, "title": t, "state": "open", "createdAt": "2026-01-01", "url": f"u/{i}", "body": ""}
+        for i, t in enumerate(titles, 1)
+    ]
+
+
+def test_the_filter_needs_a_working_control_and_ranks_by_the_findings_own_words(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("embedparity.hunt.triage.tracker.PAUSE_S", 0)
+    monkeypatch.setattr(verify, "PAUSE_S", 0)
+    cause = {"cause": {"direction": ["both ways", "left to right"]}}
+    record = {**asdict(finding("R", ["x"])), "imitate": cause}
+    with pytest.raises(RuntimeError, match="control"):
+        verify.verify(record, "Qwen2ForCausalLM", "org/gte", lambda args: [], lambda repo, n: [])
+    asked: list[str] = []
+
+    def run(args):
+        asked.append(args[2])
+        return rows("docs typo", "is_causal ignored for Qwen2")
+
+    result = verify.verify(record, "Qwen2ForCausalLM", "org/gte", run, lambda repo, n: [])
+    assert "is_causal embedding" in asked and asked[0] == "embedding"
+    assert result["candidates"][0]["title"] == "is_causal ignored for Qwen2"
+
+
+def test_the_second_opinion_never_batches_what_would_not_fit() -> None:
+    lengths, asked = [0, 3, 512, 513, 4096, 4097, 32768], []
+
+    def encode(texts, batch):
+        asked.append((texts, batch))
+        return np.full((len(texts), 2), batch, dtype=np.float32)
+
+    out = encode_floor(encode, [str(n) for n in lengths], lengths, np.zeros((7, 2), dtype=np.float32))
+    assert asked == [(["0", "3", "512"], 32), (["513", "4096"], 4)]
+    assert out[:, 0].tolist() == [32, 32, 32, 4, 4, 0, 0]
+
+
+def test_a_half_finished_stage_is_kept_aside_and_run_again(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(hunt_base, "ROOT", tmp_path)
+    stage = tmp_path / "paths" / "laptop" / "m" / "tei"
+    assert hunt_base.unfinished(stage, stage / "run.json")
+    stage.mkdir(parents=True)
+    (stage / "served.npy").write_text("half")
+    assert hunt_base.unfinished(stage, stage / "run.json")
+    assert not stage.exists()
+    kept = list((tmp_path / "interrupted").glob("*/paths/laptop/m/tei/served.npy"))
+    assert [path.read_text() for path in kept] == ["half"]
+    stage.mkdir(parents=True)
+    (stage / "run.json").write_text("{}")
+    assert not hunt_base.unfinished(stage, stage / "run.json") and stage.exists()
+
+
+def test_the_search_never_starts_from_a_very_long_text() -> None:
+    items = [Probe("long", "length", "x" * 4001), Probe("short", "natural", "y")]
+    result = OracleResult("R", (), np.asarray([0.99, 0.999]), {}, ("long", "short"))
+    assert [p.id for p in parents(items, {"R": result})] == ["short"]
+
+
+def test_a_model_that_ships_code_runs_without_network(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = {"auto_map": {"AutoModel": "modeling_x.Model"}, "transformers_version": "4.39.3"}
+    (tmp_path / "config.json").write_text(json.dumps(config))
+    assert own_code.ships_code(tmp_path) and own_code.transformers_version(tmp_path) == "4.41.2"
+    monkeypatch.setattr(own_code, "image", lambda version, gpu: f"own:{version}")
+    command = own_code.container(tmp_path, tmp_path / "work", ("--memory", "8g"), False, {})
+    assert command[command.index("--network") + 1] == "none" and command[-1] == "own:4.41.2"
+    assert f"{tmp_path}:/model:ro" in command and "--user" in command
+
+
+def test_models_are_read_from_the_files_about_embeddings(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "embedding_models.mdx").write_text("Use `Alibaba-NLP/gte-Qwen2-7B-instruct` or docs/x/y.")
+    (tmp_path / "docs" / "chat.mdx").write_text("Use `org/chat-model`.")
+    assert list(mentioned(tmp_path)) == ["Alibaba-NLP/gte-Qwen2-7B-instruct"]
