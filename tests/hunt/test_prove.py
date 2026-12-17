@@ -38,7 +38,7 @@ from embedparity.hunt.judge.own_reference import encode_floor
 from embedparity.hunt.ledger import Finding, append, collect, collect_round, latest
 from embedparity.hunt.models import mentioned
 from embedparity.hunt.prove import bench as prove_bench
-from embedparity.hunt.prove import repro
+from embedparity.hunt.prove import harm, repro
 from embedparity.hunt.prove.bench import Bench
 from embedparity.hunt.prove.confirm import confirm
 from embedparity.hunt.prove.imitate import Twin, explain, find_truth
@@ -617,6 +617,25 @@ def test_only_the_laptop_searches_trackers_and_both_measure_harm(
     hunt_main.run_auto("m", "sglang", where, "cpu", ["SciFact"])
     assert ("run_verify" in calls) is searched
     assert calls[-2:] == ["run_harm", "show"]
+
+
+def test_a_wrong_length_costs_nothing_by_cosine_and_is_measured_by_dot_product(tiny_scifact, tmp_path: Path) -> None:
+    def right(texts):
+        rows = np.abs(np.stack([base(text) for text in texts]))
+        return (rows / np.linalg.norm(rows, axis=1, keepdims=True)).astype(np.float32)
+
+    def stretched(texts):
+        # One document is far too long, so a dot product puts it first for every query
+        return right(texts) * np.asarray([[50.0 if "delta" in text else 1.0] for text in texts], dtype=np.float32)
+
+    none = {"query": "", "document": ""}
+    result = harm.measure("SciFact", right, stretched, none, tmp_path / "a", tmp_path / "ref.npz")
+    assert result["mean_change"] == 0 and result["wrong_texts"] == 0
+    assert result["dot_product"]["mean_change"] < 0 and result["dot_product"]["lengths"][1] > 49
+    assert "dot_product" not in harm.measure("SciFact", right, right, none, tmp_path / "b", tmp_path / "ref.npz")
+    # An engine that returns raw vectors never promised unit length
+    raw = harm.measure("SciFact", right, lambda texts: 20 * right(texts), none, tmp_path / "c", tmp_path / "ref.npz")
+    assert "dot_product" not in raw
 
 
 def test_the_search_never_starts_from_a_very_long_text() -> None:

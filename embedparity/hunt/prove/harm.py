@@ -8,16 +8,19 @@ from typing import Any
 import mteb
 import numpy as np
 from mteb.types import PromptType
+from sentence_transformers import SimilarityFunction
 from transformers import AutoTokenizer
 
 from embedparity.core.encoders import _batch_texts, _prompt_type_value, _VectorEncoder
 from embedparity.core.engines import API, EXTRA_BODY, Served, client_cut, embed, llamacpp_count
 from embedparity.core.gate import TAU
-from embedparity.core.scoring import bootstrap_interval, compare, score, sign_flip_p
-from embedparity.hunt.judge.oracles import row_cosines
+from embedparity.core.scoring import TaskScore, bootstrap_interval, compare, score, sign_flip_p
+from embedparity.hunt.judge.oracles import NORM_TOL, row_cosines
 
 SEED = 0
 CONFIRMATORY = "SciFact"
+# An engine whose vectors are this close to unit length means them to be unit length
+NEAR_UNIT = 0.05
 Encode = Callable[[Sequence[str]], np.ndarray]
 
 
@@ -32,8 +35,9 @@ def prompts(name: str, snapshot: Path) -> dict[str, str]:
 
 
 class LiveEncoder(_VectorEncoder):
-    def __init__(self, encode: Encode, prefix: Mapping[str, str], name: str) -> None:
+    def __init__(self, encode: Encode, prefix: Mapping[str, str], name: str, similarity: str = "cosine") -> None:
         super().__init__(name)
+        self._similarity = SimilarityFunction.to_similarity_fn(similarity)
         self._encode, self._prefix = encode, prefix
         self.vectors: dict[str, np.ndarray] = {}
 
@@ -87,6 +91,7 @@ def measure(
     right = np.stack([truth.vectors[t] for t in texts]).astype(np.float64)
     wrong = int(np.count_nonzero(row_cosines(left, right) < TAU)) if left.shape == right.shape else len(texts)
     return {
+        **dot_product(task, live, prefix, expected, out),
         "task": task,
         "reference": expected.main_score,
         "served": got.main_score,
@@ -97,4 +102,27 @@ def measure(
         "texts": len(texts),
         "wrong_texts": wrong,
         "confirmatory": task == CONFIRMATORY,
+    }
+
+
+def dot_product(
+    task: str, live: LiveEncoder, prefix: Mapping[str, str], expected: TaskScore, out: Path
+) -> dict[str, Any]:
+    norms = np.linalg.norm(np.stack(list(live.vectors.values())).astype(np.float64), axis=1)
+    error = np.abs(norms - 1)
+    if np.median(error) > NEAR_UNIT or error.max() <= NORM_TOL:
+        return {}
+    # Cosine hides a wrong length. On unit vectors the two scores are one, so the reference's score stands for both
+    dotted = LiveEncoder(live._encode, prefix, "embedparity/served-dot", "dot")
+    dotted.vectors = live.vectors
+    got = score(dotted, task, out / f"served-dot-{task}")
+    difference = compare(expected, got)
+    return {
+        "dot_product": {
+            "lengths": [float(norms.min()), float(norms.max())],
+            "served": got.main_score,
+            "mean_change": difference.mean_delta,
+            "interval": bootstrap_interval(difference.delta, SEED),
+            "p": sign_flip_p(difference.delta, SEED),
+        }
     }
