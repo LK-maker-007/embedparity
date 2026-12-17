@@ -186,6 +186,23 @@ def test_a_dropped_dense_layer_is_named_from_the_wrong_width(tmp_path: Path) -> 
     assert prove_command.imitate(session, stand, one)["cause"] == {"dense": ["kept", "dropped"]}
 
 
+def test_a_16_bit_row_is_charged_only_past_what_the_reference_itself_loses(tmp_path: Path) -> None:
+    twin, ids = twin_of(decoder(tmp_path, False))
+    ref = twin.encode(twin.plain, ids)
+    served = twin.encode(twin.plain, ids, dtype="bfloat16")
+    assert (served != ref).any() and twin.base[0].auto_model.dtype == torch.float32
+    served[2] = twin.encode({**twin.plain, "pooling": "mean"}, ids)[2]
+    np.save(tmp_path / "served.npy", served)
+    np.save(tmp_path / "served-status.npy", np.full(len(ids), 200))
+    items = [Probe(str(i), "natural", text) for i, text in enumerate(TEXTS)]
+    stand = replace(bench("clean", items), ref_ids=ids, ref=ref)
+    session = SimpleNamespace(twin=twin, truth=twin.plain, engine="tei")
+    config = Config("tei", ("--dtype", "bfloat16"), {}, "--dtype", "bfloat16")
+    one = replace(finding("R", ["0", "2", "3"]), config=config, source=str(tmp_path))
+    kept, losses = prove_command.beyond_rounding(session, stand, one)
+    assert kept == ["2"] and losses[1][0] > 1e-3 > losses[1][1]
+
+
 def test_vectors_no_change_explains_stay_unexplained(tmp_path: Path) -> None:
     twin, ids = twin_of(decoder(tmp_path, False))
     noise = np.random.default_rng(0).standard_normal((len(ids), 16)).astype(np.float32)

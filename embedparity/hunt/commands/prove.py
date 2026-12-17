@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +19,7 @@ from embedparity.hunt.base import ROOT, code_record, config_id, folder, load_pas
 from embedparity.hunt.commands.report import show
 from embedparity.hunt.judge import own_code
 from embedparity.hunt.judge.disputes import raw_ids
+from embedparity.hunt.judge.oracles import row_cosines
 from embedparity.hunt.ledger import LEDGER, Finding, append, collect, collect_round, latest
 from embedparity.hunt.prove import harm, repro
 from embedparity.hunt.prove.bench import Bench, by_server, sample
@@ -29,6 +30,8 @@ from embedparity.hunt.prove.session import Session
 from embedparity.hunt.prove.shrink import shrink
 
 IMITABLE = ("R", "N", "P", "S7")
+# Two kernels round one text differently, so a 16-bit row is a fault only past this many times the reference's loss
+ROUNDING_RATIO = 3
 
 
 def imitate(session: Session, bench: Bench, finding: Finding) -> dict[str, Any]:
@@ -49,6 +52,18 @@ def imitate(session: Session, bench: Bench, finding: Finding) -> dict[str, Any]:
     ids = [bench.ref_ids[i] for i in picked]
     raw = raw_ids(session.snapshot, texts)
     return explain(session.twin, session.truth, ids, vectors[picked], raw, finding.oracle == "N", finding.tau)
+
+
+def beyond_rounding(session: Session, bench: Bench, finding: Finding) -> tuple[list[str], list[list[float]]]:
+    # DESIGN-HUNT 4: the same texts through the reference at the engine's own type show what rounding alone costs
+    index = [bench.index[pid] for pid in finding.failing]
+    ref = bench.ref[index].astype(np.float64)
+    served = load_pass(Path(finding.source), "served")[0][index].astype(np.float64)
+    ids = [bench.ref_ids[i] for i in index]
+    own = session.twin.encode(session.truth, ids, dtype=finding.config.value).astype(np.float64)
+    losses = np.stack([1 - row_cosines(served, ref), 1 - row_cosines(own, ref)], axis=1)
+    kept = [pid for pid, (a, b) in zip(finding.failing, losses, strict=True) if not a <= ROUNDING_RATIO * b]
+    return kept, losses.tolist()
 
 
 def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str, Any] | None) -> dict[str, Any]:
@@ -120,9 +135,24 @@ def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: l
         if name not in known:
             reason = "the reference tokenizer disagrees with the model's own tokenizer.json"
             append(ledger, name, "dismissed", reason=reason, **asdict(finding))
+    charged = []
     for finding in found:
         if finding.id not in known:
+            if (
+                finding.oracle == "R"
+                and finding.config.changed == "--dtype"
+                and str(finding.config.value).endswith("16")
+            ):
+                kept, losses = beyond_rounding(session, bench, finding)
+                if not kept:
+                    if (name := f"{finding.id}-rounding") not in known:
+                        reason = "the reference loses as much on these texts when it runs at this type"
+                        append(ledger, name, "dismissed", reason=reason, **asdict(finding), losses=losses)
+                    continue
+                finding = replace(finding, failing=tuple(kept))
             append(ledger, finding.id, "found", **asdict(finding), code=code_record())
+        charged.append(finding)
+    found = charged
 
     def waiting(stage: str, only: bool = True) -> list[Finding]:
         now = latest(ledger)

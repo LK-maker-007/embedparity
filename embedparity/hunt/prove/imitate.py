@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 from collections.abc import Sequence
 from pathlib import Path
@@ -118,9 +119,15 @@ class Twin:
         return [*prefix, *content[:room], *suffix] or list(full[:1])
 
     def encode(
-        self, settings: Settings, full_ids: Sequence[Sequence[int]], raw: Sequence[Sequence[int]] | None = None
+        self,
+        settings: Settings,
+        full_ids: Sequence[Sequence[int]],
+        raw: Sequence[Sequence[int]] | None = None,
+        dtype: str | None = None,
     ) -> np.ndarray:
         model = self._model(settings)
+        if dtype is not None:
+            model = copy.deepcopy(model).to(getattr(torch, dtype))
         after = list(model)[[isinstance(module, Pooling) for module in model].index(True) + 1 :]
         rows = []
         with torch.inference_mode():

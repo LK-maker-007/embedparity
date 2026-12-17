@@ -39,7 +39,8 @@ def match(name: str, keys: Sequence[str]) -> str | None:
 
 
 def _same(requested: str, reported: Any) -> bool:
-    text = str(reported).lower()
+    # vLLM reports a type as torch names it
+    text = str(reported).lower().removeprefix("torch.")
     asked = requested.lower()
     if asked in _TRUE | _FALSE and text in _TRUE | _FALSE:
         return (asked in _TRUE) == (text in _TRUE)
