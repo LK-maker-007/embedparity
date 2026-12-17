@@ -1,0 +1,78 @@
+{
+ "code": {
+  "embedparity/engines.py": "1ee48a9ecc2417b855cce12ee911f6909197d10992edbe3c2f4e18ba18035f56",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "eddbf88bdd5f6b67c497cd2b9986455db97a230d7317184580f32992d3a8db58",
+  "embedparity/hunt/applied.py": "132ad561f6b697362742d4cddf4bebd058ccb8de3c534371ec9aa3ca6dafe2d1",
+  "embedparity/hunt/base.py": "028382d1844391ed86bcb3f5a9fd2ff4340aa074cbcb51b6100678a95dc60132",
+  "embedparity/hunt/client.py": "e7b31ff99d78c2e58a83dfd0dbe2390fc5bfaa4011b0c4757b9867a6b273ac20",
+  "embedparity/hunt/evaluate.py": "ab95b847af2434f2869109a973f72653bf7a70b4c787e0c2dd4a32ea47c5d0a3",
+  "embedparity/hunt/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/harm.py": "b06d2817abedb30d9b1fd4e828b86f8b951501d261bef22629f2157b62655d56",
+  "embedparity/hunt/imitate.py": "a85084c2cb5c45ce1313240ffac758d5ab9fc31c00da25d2503fcd7be6e517f1",
+  "embedparity/hunt/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/ledger.py": "307645498d145b7695ee5b3684cc1411e88692060dac969bb541712b48266e73",
+  "embedparity/hunt/models.py": "8b34890b2489333e175c736568d9f390e5d38d7c50e8907cfea4ea639b041fc6",
+  "embedparity/hunt/mutate.py": "466036c950d11d09631e85533dd573ffe4af05c77596d14ac0ade90fe744385e",
+  "embedparity/hunt/oracles.py": "42a80ada4a8144b18bdf265ab0726305490ab52eeafda3dfb3314471c0d6685d",
+  "embedparity/hunt/own_code.py": "fe6025c335465eda21871fab86d0391a677716d04d65afeb3078c42a85462a41",
+  "embedparity/hunt/own_reference.py": "71ae4968cf62b632a9f03f5482f6aba6ad263fdfa0b670abd3605aea599eb5f9",
+  "embedparity/hunt/passes.py": "b2ed355a207f323e6e31c646261c71523942374eeb1276ea8eb4440483c07b92",
+  "embedparity/hunt/paths.py": "2ae8cafe253566f2cfbe39ae3570d2767d26564b6b88f7f7b75ace5e0bd9936c",
+  "embedparity/hunt/prove.py": "940479b6e7f59c04c7c757bc35cc6039bbfc08f315ea1dd1d99473c2fef2ce75",
+  "embedparity/hunt/repro.py": "d3a6e89835841e1ae5f4766507ae17e9e545a792278dcb094700c6475cd47142",
+  "embedparity/hunt/shrink.py": "f09c4cdc4b12df15bcc18364a403a2858bfba58ac4d960e4b5ba1f54df55f401",
+  "embedparity/hunt/traces.py": "990bee9d73ec24bd896d3bf80f931b7e3e4e1b243aa1efdfff184ace3a6aa2c2",
+  "embedparity/hunt/triage.py": "4772851c610b97feb8ccbf6ea8eea38901c04a79225201c327a2b18e2a986e5b",
+  "embedparity/hunt/verify.py": "86f291c814110abbf68e2ec6f7475cbd526827f44229b8c82fb5b882a64cf628",
+  "embedparity/reference.py": "4164972ae45f2938460e31c70524c942c0bf0e32ba5404356b02b2aff755410a"
+ },
+ "config": {
+  "args": [
+   "--tokenization-workers",
+   "1"
+  ],
+  "changed": "--tokenization-workers",
+  "engine": "tei",
+  "env": {},
+  "value": "1"
+ },
+ "confirm": {
+  "attempts": [
+   [],
+   [],
+   [
+    "natural-0452",
+    "natural-0466"
+   ]
+  ],
+  "state": "dismissed",
+  "steady": []
+ },
+ "engine": "tei",
+ "failing": [
+  "natural-0115",
+  "natural-0120",
+  "natural-0121",
+  "natural-0190",
+  "natural-0211",
+  "natural-0320",
+  "natural-0452",
+  "natural-0463",
+  "natural-0466"
+ ],
+ "family": "natural",
+ "files": "hub",
+ "id": "c659e4068e24",
+ "kind": "",
+ "model": "minilm-l6",
+ "oracle": "E",
+ "path": "setting:--tokenization-workers=1",
+ "reason": "noise, not a fault: two float replies of the same texts differ as often as a float and a base64 reply (for example 24 and 22 of 500 rows), by at most 4.5e-8 in float32 and 4.1e-4 in float16; the check now measures the engine's own noise first",
+ "request": {},
+ "route": "/embed",
+ "source": "results/hunt/runs/laptop/minilm-l6/tei/tokenization-workers=1/passes",
+ "state": "dismissed",
+ "time": "2026-12-17T13:43:59Z",
+ "where": "laptop"
+}

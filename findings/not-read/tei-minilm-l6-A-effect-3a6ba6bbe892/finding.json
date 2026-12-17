@@ -1,0 +1,159 @@
+{
+ "code": {
+  "embedparity/engines.py": "1ee48a9ecc2417b855cce12ee911f6909197d10992edbe3c2f4e18ba18035f56",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "eddbf88bdd5f6b67c497cd2b9986455db97a230d7317184580f32992d3a8db58",
+  "embedparity/hunt/applied.py": "132ad561f6b697362742d4cddf4bebd058ccb8de3c534371ec9aa3ca6dafe2d1",
+  "embedparity/hunt/base.py": "028382d1844391ed86bcb3f5a9fd2ff4340aa074cbcb51b6100678a95dc60132",
+  "embedparity/hunt/client.py": "e7b31ff99d78c2e58a83dfd0dbe2390fc5bfaa4011b0c4757b9867a6b273ac20",
+  "embedparity/hunt/evaluate.py": "ab95b847af2434f2869109a973f72653bf7a70b4c787e0c2dd4a32ea47c5d0a3",
+  "embedparity/hunt/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/harm.py": "b06d2817abedb30d9b1fd4e828b86f8b951501d261bef22629f2157b62655d56",
+  "embedparity/hunt/imitate.py": "a85084c2cb5c45ce1313240ffac758d5ab9fc31c00da25d2503fcd7be6e517f1",
+  "embedparity/hunt/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/ledger.py": "307645498d145b7695ee5b3684cc1411e88692060dac969bb541712b48266e73",
+  "embedparity/hunt/models.py": "8b34890b2489333e175c736568d9f390e5d38d7c50e8907cfea4ea639b041fc6",
+  "embedparity/hunt/mutate.py": "466036c950d11d09631e85533dd573ffe4af05c77596d14ac0ade90fe744385e",
+  "embedparity/hunt/oracles.py": "42a80ada4a8144b18bdf265ab0726305490ab52eeafda3dfb3314471c0d6685d",
+  "embedparity/hunt/own_code.py": "fe6025c335465eda21871fab86d0391a677716d04d65afeb3078c42a85462a41",
+  "embedparity/hunt/own_reference.py": "71ae4968cf62b632a9f03f5482f6aba6ad263fdfa0b670abd3605aea599eb5f9",
+  "embedparity/hunt/passes.py": "b2ed355a207f323e6e31c646261c71523942374eeb1276ea8eb4440483c07b92",
+  "embedparity/hunt/paths.py": "2ae8cafe253566f2cfbe39ae3570d2767d26564b6b88f7f7b75ace5e0bd9936c",
+  "embedparity/hunt/prove.py": "940479b6e7f59c04c7c757bc35cc6039bbfc08f315ea1dd1d99473c2fef2ce75",
+  "embedparity/hunt/repro.py": "d3a6e89835841e1ae5f4766507ae17e9e545a792278dcb094700c6475cd47142",
+  "embedparity/hunt/shrink.py": "f09c4cdc4b12df15bcc18364a403a2858bfba58ac4d960e4b5ba1f54df55f401",
+  "embedparity/hunt/traces.py": "990bee9d73ec24bd896d3bf80f931b7e3e4e1b243aa1efdfff184ace3a6aa2c2",
+  "embedparity/hunt/triage.py": "4772851c610b97feb8ccbf6ea8eea38901c04a79225201c327a2b18e2a986e5b",
+  "embedparity/hunt/verify.py": "86f291c814110abbf68e2ec6f7475cbd526827f44229b8c82fb5b882a64cf628",
+  "embedparity/reference.py": "4164972ae45f2938460e31c70524c942c0bf0e32ba5404356b02b2aff755410a"
+ },
+ "config": {
+  "args": [
+   "--pooling",
+   "cls"
+  ],
+  "changed": "--pooling",
+  "engine": "tei",
+  "env": {},
+  "value": "cls"
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "--pooling"
+   ],
+   [
+    "--pooling"
+   ],
+   [
+    "--pooling"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "--pooling"
+  ]
+ },
+ "engine": "tei",
+ "failing": [
+  "--pooling"
+ ],
+ "family": "",
+ "files": "hub",
+ "id": "3a6ba6bbe892",
+ "kind": "pooling",
+ "localise": {
+  "separates": [
+   "files=hub"
+  ],
+  "table": [
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "hub",
+    "route": "/embed",
+    "setting": ""
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "without-exports",
+    "route": "/embed",
+    "setting": ""
+   }
+  ]
+ },
+ "model": "minilm-l6",
+ "oracle": "A-effect",
+ "path": "setting:--pooling=cls",
+ "reproduce": {
+  "detail": "with and without the setting, cosine: [1.0, 1.0, 1.0000000000000002] difference in length: [np.float64(0.0), np.float64(0.0), np.float64(0.0)]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/minilm-l6/tei/repro/3a6ba6bbe892",
+  "kind": "setting",
+  "shown": true
+ },
+ "request": {},
+ "route": "/embed",
+ "shrink": {
+  "reason": "a setting that is ignored or misreported is already the smallest case",
+  "unit": null
+ },
+ "source": "results/hunt/applied/laptop/minilm-l6/tei",
+ "state": "searched",
+ "time": "2026-12-17T21:51:36Z",
+ "verify": {
+  "file": "results/hunt/verify/3a6ba6bbe892.json",
+  "match": "every word, best passage",
+  "nearest": [
+   {
+    "number": 459,
+    "passage": "kozistr 2025-03-31T00:33:30Z: > I have differences with all models under tests, how do you check the model outputs ?\r\n> \r\n> We've migrated to candle 0.8 on main, rebasing should be ok, but I can help with that.\r\n\r\nhi. Sorry for the confusion. I made a mistake while refactoring the rotary embedding part [dc3aa0a](https://github.com/huggingface/text-embeddings-inference/pull/459/commits/dc3aa0a77a30578f7b1cd8874033aca3157495e2), so I've fixed the bug.\r\n\r\nAnd I finally checked the output looks correct [43f2322](https://github.com/huggingface/text-embeddings-inference/pull/459/commits/43f2322f5667",
+    "score": 6.44,
+    "state": "merged",
+    "title": "Implement the `ModernBert` model",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/459"
+   },
+   {
+    "number": 141,
+    "passage": "SpongeRobert 2026-07-16T11:58:31Z: ### Offering to contribute BGE-M3 `sparse` (lexical_weights) support\n\nWe run BGE-M3 hybrid retrieval and, like others here, need the **sparse** output that TEI doesn't produce today (README: *\"BAAI/bge-m3, no sparse\"*). Before opening a PR I'd like to align with maintainers on the approach, since we've already prototyped it and validated parity.\n\n**Why `--pooling splade` doesn't cover BGE-M3.** SPLADE pooling reuses the model's **MaskedLM head** (`max_tok log(1+relu(logits))`). BGE-M3's sparse output is a **separately trained** `sparse_linear` layer (`Linear(",
+    "score": 6.44,
+    "state": "open",
+    "title": "Support for BAAI/bge-m3 model",
+    "url": "https://github.com/huggingface/text-embeddings-inference/issues/141"
+   },
+   {
+    "number": 897,
+    "passage": "hotchpotch 2026-07-11T08:12:06Z: ## Benchmark details\n\nThis comment contains the benchmark methodology and full measurement details\nfor the result summarized in the PR description.\n\n**Headline result (`Alibaba-NLP/gte-modernbert-base`):** 3,318.7 → 3,814.9\ntexts/s median (**1.15x**, +14.95%).\n\n<details>\n<summary>Environment and measurement procedure</summary>\n\n### Environment\n\n| Item | Value |\n| --- | --- |\n| GPU | NVIDIA GeForce RTX 5090, physical GPU 1 |\n| Compute capability | 12.0 (`sm_120`) |\n| NVIDIA driver | 580.126.09 |\n| Driver-reported CUDA version | 13.0 (`nvidia-smi`) |\n| CUDA toolk",
+    "score": 5.613,
+    "state": "merged",
+    "title": "Speed up ModernBERT CUDA projections",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/897"
+   },
+   {
+    "number": 424,
+    "passage": "snowch 2026-08-24T13:41:39Z: <!-- DRAFT for huggingface/text-embeddings-inference#424. chsnow posts this; repo1 drafted it.\n     Deliberately contains NO reference to our platform, registry, operator or workload —\n     it stands or falls on TEI's own behaviour. Do not add one when posting. -->\n\nWe hit this panic in production and have a **deterministic reproduction** on the stock image, plus what we believe is the mechanism. Posting both since the issue has been open a while without a repro.\n\n```\nthread 'tokio-runtime-worker' panicked at backends/src/lib.rs:176:14:\nNo backend receiver. This is",
+    "score": 4.474,
+    "state": "closed",
+    "title": "thread 'tokio-runtime-worker' panicked at /usr/src/backends/src/lib.rs:176:14",
+    "url": "https://github.com/huggingface/text-embeddings-inference/issues/424"
+   },
+   {
+    "number": 467,
+    "passage": "Copilot 2026-06-04T10:35:29Z: The new `batch_counter` parameter is accepted by `predict_inner` but ignored (underscored) and `infer.predict(..., None)` is always used. This prevents the batch-notify optimization from being applied to HTTP predict batching. Pass the received `batch_counter` through to `infer.predict` and remove the underscore so the optimization is effective.",
+    "score": 4.099,
+    "state": "closed",
+    "title": "add Jetson Orin support",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/467"
+   }
+  ],
+  "terms": [
+   "setting ignored embedding",
+   "pooling ignored",
+   "config not applied embedding",
+   "pooling embedding",
+   "BertModel embedding wrong",
+   "all-MiniLM-L6-v2"
+  ]
+ },
+ "where": "laptop"
+}
