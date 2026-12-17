@@ -94,7 +94,8 @@ def search(
     fields = "number,title,state,createdAt,url,body"
     for term in terms:
         for kind in ("issues", "prs"):
-            rows = run(["search", kind, term, "--repo", repo, "--limit", str(SEARCH_LIMIT), "--json", fields])
+            # gh quotes an argument that holds spaces, which finds only that exact phrase, so each word goes alone
+            rows = run(["search", kind, *term.split(), "--repo", repo, "--limit", str(SEARCH_LIMIT), "--json", fields])
             for row in rows:
                 key = (kind, int(row["number"]))
                 found.setdefault(

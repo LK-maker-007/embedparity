@@ -539,7 +539,7 @@ def test_the_filter_needs_a_working_control_and_ranks_by_the_findings_own_words(
     asked: list[str] = []
 
     def run(args):
-        asked.append(args[2])
+        asked.append(" ".join(args[2 : args.index("--repo")]))
         return rows("docs typo", "is_causal ignored for Qwen2")
 
     result = verify.verify(record, "Qwen2ForCausalLM", "org/gte", run, lambda repo, n: [])

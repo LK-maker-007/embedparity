@@ -36,12 +36,19 @@ def run_verify(key: str, engine: str, where: str) -> None:
     architecture = (config.get("architectures") or [None])[0]
     for finding_id, line in latest(ledger).items():
         here = (line.get("model"), line.get("engine"), line.get("where")) == (key, engine, where)
-        if not here or line.get("confirm", {}).get("state") != "confirmed" or "verify" in line:
+        # A search made before words were sent apart matched exact phrases only, so it is made again
+        searched = (line.get("verify") or {}).get("match") == verify.MATCH
+        if not here or line.get("confirm", {}).get("state") != "confirmed" or searched:
             continue
         result = verify.verify(line, architecture, entry["name"])
         path = ROOT / "verify" / f"{finding_id}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         write_json(path, result)
         top = [{k: c[k] for k in ("number", "title", "state", "url", "words_found")} for c in result["candidates"][:5]]
-        append(ledger, finding_id, "searched", verify={"file": str(path), "terms": result["terms"], "nearest": top})
+        append(
+            ledger,
+            finding_id,
+            "searched",
+            verify={"file": str(path), "match": result["match"], "terms": result["terms"], "nearest": top},
+        )
         print(json.dumps({"finding": finding_id, "candidates": len(result["candidates"]), "nearest": top}), flush=True)

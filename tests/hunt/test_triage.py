@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+from embedparity.hunt.commands import report
+from embedparity.hunt.ledger import LEDGER, append
 from embedparity.hunt.triage import tracker as triage
 from embedparity.hunt.triage.tracker import Signature, queries, search
 
@@ -34,6 +36,37 @@ def test_search_runs_every_query_on_issues_and_prs_and_dedupes(monkeypatch):
     assert [c[1] for c in calls] == ["issues", "prs", "issues", "prs"]
     assert all("--repo" in c and "org/repo" in c for c in calls)
     assert [(c.kind, c.number, c.query) for c in found] == [("issues", 7, "a"), ("prs", 7, "a")]
+
+
+def test_each_word_is_its_own_argument_because_gh_quotes_phrases(monkeypatch):
+    monkeypatch.setattr(triage, "PAUSE_S", 0.0)
+    calls = []
+    search("org/repo", ["pooling ignored cls"], run=lambda args: calls.append(list(args)) or [])
+    assert [call[:6] for call in calls] == [
+        ["search", kind, "pooling", "ignored", "cls", "--repo"] for kind in ("issues", "prs")
+    ]
+
+
+def test_a_search_made_as_phrases_is_made_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    monkeypatch.setattr(report, "hunt_pins", lambda: {"models": [{"key": "m", "name": "org/m", "revision": "r"}]})
+    monkeypatch.setattr(report, "fetch_snapshot", lambda name, revision: tmp_path)
+    (tmp_path / "config.json").write_text("{}")
+    asked = []
+
+    def verified(line, architecture, name):
+        asked.append(line["id"])
+        return {"match": report.verify.MATCH, "terms": [], "candidates": []}
+
+    monkeypatch.setattr(report.verify, "verify", verified)
+    for finding in ("a", "b"):
+        where = {"model": "m", "engine": "tei", "where": "laptop", "confirm": {"state": "confirmed"}}
+        append(tmp_path / LEDGER, finding, "confirmed", **where)
+    append(tmp_path / LEDGER, "a", "searched", verify={"file": "x", "terms": [], "nearest": []})
+    append(tmp_path / LEDGER, "b", "searched", verify={"file": "x", "match": "every word"})
+    report.run_verify("m", "tei", "laptop")
+    report.run_verify("m", "tei", "laptop")
+    assert asked == ["a"]
 
 
 def test_a_dropped_connection_is_tried_again_and_never_read_as_no_report(monkeypatch):

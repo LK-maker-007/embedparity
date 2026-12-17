@@ -11,6 +11,7 @@ from embedparity.hunt.triage.tracker import PAUSE_S, REPOS, Candidate, Signature
 
 CONTROL = "embedding"
 READ_COMMENTS = 20
+MATCH = "every word"
 VERDICTS = ("known", "by design", "false alarm", "no report found")
 # What a user would call each change the cause finder can name
 PLAIN_WORDS = {
@@ -77,6 +78,7 @@ def verify(
     return {
         "repo": repo,
         "searched": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "match": MATCH,
         "terms": searched,
         "words": sorted(sought),
         "candidates": saved,
