@@ -246,12 +246,13 @@ def test_a_16_bit_path_is_not_charged_for_rounding_but_is_for_a_fault() -> None:
     assert len(judged(stretched, ref, "precision")[f"N/{name}"].failing) > 150
 
 
-def test_the_box_hunts_at_full_precision_and_16_bits_are_paths(
+def test_the_box_hunts_at_its_finest_type_and_the_others_are_paths(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     flag = Flag("sglang", "--dtype", "choice", ("auto", "float16", "bfloat16", "float32"), "auto", "data type")
     keys = [spec.key for spec in discover("sglang", [flag], [], base_dtype("box", "sglang"))]
-    assert "precision:--dtype=bfloat16" in keys and "precision:--dtype=float32" not in keys
+    assert "precision:--dtype=bfloat16" in keys and "precision:--dtype=float16" not in keys
+    assert base_dtype("box", "vllm") == "float32"
     assert base_dtype("laptop", "tei") is None and base_dtype("box", "llamacpp") is None
     sent = []
 
@@ -268,4 +269,4 @@ def test_the_box_hunts_at_full_precision_and_16_bits_are_paths(
         with hunt_base.served_engine(pins, entry, "sglang", "box", tmp_path, config):
             pass
     # Both engines read the last of a repeated flag, so a path's own type wins over the baseline's
-    assert sent[0][-2:] == ("--dtype", "float32") and sent[1][-2:] == ("--dtype", "bfloat16")
+    assert sent[0][-2:] == ("--dtype", "float16") and sent[1][-2:] == ("--dtype", "bfloat16")

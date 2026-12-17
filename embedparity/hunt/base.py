@@ -30,9 +30,10 @@ WHERE = ("laptop", "box")
 LAPTOP_LIMITS = ("--cpuset-cpus", "0-3", "--memory", "8g")
 # Both engines claim most of the GPU for their cache pool; the reference needs room beside them for two copies
 BOX_ROOM = {"vllm": ("--gpu-memory-utilization", "0.55"), "sglang": ("--mem-fraction-static", "0.55")}
-# On a GPU these default to 16 bits, whose rounding sits at tau itself (FINDINGS P15). The hunt runs at the
-# reference's precision, where tau separates a fault from rounding, and the 16-bit types are paths of their own
-BOX_DTYPE = {"tei": "float32", "vllm": "float32", "sglang": "float32"}
+# bfloat16, the GPU default, rounds by as much as tau allows (FINDINGS P15). The hunt runs at the finest type each
+# engine serves, where tau separates a fault from rounding, and the other types are paths of their own. SGLang's
+# default attention has no float32 kernel; its float16 stays within tau
+BOX_DTYPE = {"tei": "float32", "vllm": "float32", "sglang": "float16"}
 
 
 def hunt_pins() -> dict[str, Any]:
