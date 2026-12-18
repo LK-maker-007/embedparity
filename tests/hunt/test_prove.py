@@ -848,6 +848,17 @@ def test_a_wrong_length_costs_nothing_by_cosine_and_is_measured_by_dot_product(t
     assert "dot_product" not in raw
 
 
+def test_a_model_mteb_does_not_list_keeps_its_own_prompts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    prompts = {"query": "task: search result | query: ", "document": "title: none | text: "}
+    (tmp_path / "config_sentence_transformers.json").write_text(json.dumps({"prompts": prompts}))
+
+    def unknown(name):
+        raise KeyError(f"Model {name!r} not found in MTEB registry.")
+
+    monkeypatch.setattr(harm.mteb, "get_model_meta", unknown)
+    assert harm.prompts("someone/mirror", tmp_path) == prompts
+
+
 def test_the_search_never_starts_from_a_very_long_text() -> None:
     items = [Probe("long", "length", "x" * 4001), Probe("short", "natural", "y")]
     result = OracleResult("R", (), np.asarray([0.99, 0.999]), {}, ("long", "short"))

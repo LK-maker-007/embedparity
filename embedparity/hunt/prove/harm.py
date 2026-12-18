@@ -29,8 +29,13 @@ def prompts(name: str, snapshot: Path) -> dict[str, str]:
     found = dict(json.loads(path.read_text(encoding="utf-8")).get("prompts") or {}) if path.exists() else {}
     if "passage" in found:
         found.setdefault("document", found["passage"])
+    try:
+        meta = mteb.get_model_meta(name)
+    except KeyError:
+        # A model MTEB does not list, such as an ungated mirror, keeps the prompts its own card declares
+        meta = None
     # MTEB's own prompts win, because its published scores were made with them
-    found.update(mteb.get_model_meta(name).loader_kwargs.get("model_prompts") or {})
+    found.update((meta.loader_kwargs.get("model_prompts") if meta else None) or {})
     return {kind: found.get(kind) or "" for kind in ("query", "document")}
 
 
