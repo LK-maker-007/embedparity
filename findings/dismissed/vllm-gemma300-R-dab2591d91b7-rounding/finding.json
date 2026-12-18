@@ -1,0 +1,37 @@
+{
+ "config": {
+  "args": [
+   "--dtype",
+   "bfloat16"
+  ],
+  "changed": "--dtype",
+  "engine": "vllm",
+  "env": {},
+  "value": "bfloat16"
+ },
+ "engine": "vllm",
+ "failing": [
+  "natural-0470"
+ ],
+ "family": "natural",
+ "files": "hub",
+ "id": "dab2591d91b7-rounding",
+ "kind": "",
+ "losses": [
+  [
+   0.0006324203280659857,
+   0.0002887777098509181
+  ]
+ ],
+ "model": "gemma300",
+ "oracle": "R",
+ "path": "precision:--dtype=bfloat16",
+ "reason": "the reference loses as much on these texts when it runs at this type",
+ "request": {},
+ "route": "/v1/embeddings",
+ "source": "results/hunt/paths/box/gemma300/vllm/precision_--dtype=bfloat16",
+ "state": "dismissed",
+ "tau": 0.9994354478782516,
+ "time": "2026-12-17T23:06:52Z",
+ "where": "box"
+}

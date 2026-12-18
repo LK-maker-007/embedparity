@@ -111,8 +111,8 @@
   "unit": null
  },
  "source": "results/hunt/applied/laptop/minilm-l6/llamacpp",
- "state": "read",
- "time": "2026-12-17T22:05:04Z",
+ "state": "searched",
+ "time": "2026-12-17T22:58:50Z",
  "verdict": {
   "link": null,
   "reader": "first reader",
@@ -121,42 +121,47 @@
  },
  "verify": {
   "file": "results/hunt/verify/b12a0d698cab.json",
-  "match": "every word",
+  "match": "every word, best passage",
   "nearest": [
    {
-    "number": 23952,
-    "state": "open",
-    "title": "server: merge custom preset aliases into existing HF cached model entries",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/23952",
-    "words_found": 6
+    "number": 17450,
+    "passage": "mtcl 2025-12-16T04:35:52Z: Thank youy so much! After every long conversation my responses were getting slow as well. I came to this thread and have now applied this:\n```bash\nmukul@jarvis:~/dev-ai/llama.cpp$ CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=\"1\" ./build/bin/llama-server \\\n        --model /media/mukul/data/models/unsloth/GLM-4.6-GGUF/UD-Q6_K_XL/GLM-4.6-UD-Q6_K_XL-00001-of-00006.gguf \\\n        --alias unsloth/GLM-4.6 \\\n        --ctx-size 131072 \\\n        -fa on \\\n        -np 1 -kvu \\\n        --temp 0.6 \\\n        --top-p 0.95 \\\n        --top-k 40 \\\n        -b 4096 -ub 4096 \\\n      ",
+    "score": 6.522,
+    "state": "closed",
+    "title": "Misc. bug: kv_unified    = true despite not setting --kv-unified",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/17450"
    },
    {
     "number": 22817,
+    "passage": "load_backend: loaded Vulkan backend from /app/libggml-vulkan.so\nload_backend: loaded CPU backend from /app/libggml-cpu-haswell.so\nbuild_info: b9049-2496f9c14\nsystem_info: n_threads = 24 (n_threads_batch = 24) / 24 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | \nRunning without SSL\ninit: using 23 threads for HTTP server\nsrv   load_models: Loaded 8 cached model presets\nsrv   load_models: Loaded 0 local model presets from /models\nsrv   load_models: Loaded 8 custom model presets from /app/models.ini\nsrv    operator(): A",
+    "score": 6.064,
     "state": "closed",
     "title": "Eval bug: [Vulkan] Tensor Split Assert: Split State Failed",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/22817",
-    "words_found": 6
+    "url": "https://github.com/ggml-org/llama.cpp/issues/22817"
    },
    {
-    "number": 33945,
-    "state": "closed",
-    "title": "Performance: Qwen4-35B-A3B decode falls to ~12 t/s at 100-190K context on CUDA (QSA indexer uses plain ops with 4 heads)",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/33945",
-    "words_found": 5
+    "number": 9308,
+    "passage": "slaren 2024-09-07T13:17:41Z: Yeah this (compile time) is pretty bad. 18 seconds to compile on 13900k.\r\n\r\nI suspect that the reason is the `std::function`, but it is not easy to test. Considering that all the handlers capture only params/sparams, it could be passed by argument and the `std::function` replaced with function pointers.\r\n\r\nThis reduces the build time substantially, but it is still quite slow (but for me only 2s slower than master):\r\n<details>\r\n\r\n```diff\r\ndiff --git a/common/common.cpp b/common/common.cpp\r\nindex 3694c127..012dd1ad 100644\r\n--- a/common/common.cpp\r\n+++ b/common/common",
+    "score": 6.064,
+    "state": "merged",
+    "title": "common : refactor arg parser",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/9308"
    },
    {
-    "number": 27579,
+    "number": 18317,
+    "passage": "engrtipusultan 2025-12-25T04:41:44Z: > I haven't been able to reproduce this. I wonder if this is hitting the \"multibuffer\" case where you can't get a pointer to the buffer.\n> \n> [@engrtipusultan](https://github.com/engrtipusultan) can you try this change:\n\n\nHello Jeff. I applied the patch the following is output when I try to load the Qwen3 A3B Coder in llama-server.  \n\nSteps performed to build. \n\n```\nsource /opt/vulkansdk/setup-env.sh\n git fetch --tags\n git checkout b7531 -f\n rm -rf ./build\n cmake -B build -DGGML_VULKAN=1 -DBUILD_SHARED_LIBS=OFF -DGGML_SCHED_NO_REALLOC=ON -DLLAMA_CURL=OFF -D",
+    "score": 5.855,
     "state": "closed",
-    "title": "HIP/ROCm backend produces corrupted output on gfx1151: two dense architectures fail, Vulkan is correct with byte-identical flags",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/27579",
-    "words_found": 5
+    "title": "Misc. bug: Vulkan Backend llama-server and llama-bench Cannot Run Model with mmap = 0",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/18317"
    },
    {
-    "number": 21608,
+    "number": 17316,
+    "passage": "alejrobinson 2026-01-18T11:54:39Z: It's kind of intermittent on my end, it apparently only happens for generations that take longer and It seems to recalculate everything from scratch multiple times kind of failing at the end.\nI tried multiple models (Qwen and GPT-OSS), clean Visual Studio Code install, over SHH/VPN, multiple versions of Roo Code (3 months ago, current, nigthly) and the lastest (as of yesterday) llama-server and the same problem occurs.\n \nI'll trigger the problem again and give you the logs, but unfortunately I can't spend more time on this. Thanks anyway for your time, hope t",
+    "score": 5.737,
     "state": "closed",
-    "title": "Vulkan backend crashes when reasoning is disabled with Qwen3.5-35B-A3B",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/21608",
-    "words_found": 5
+    "title": "Misc. bug: llama server returns HTTP error code 500",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/17316"
    }
   ],
   "terms": [
@@ -164,6 +169,7 @@
    "pooling ignored",
    "config not applied embedding",
    "ctx-size embedding",
+   "ctx size embedding",
    "BertModel embedding wrong",
    "all-MiniLM-L6-v2"
   ]

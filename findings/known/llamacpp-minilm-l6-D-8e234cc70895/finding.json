@@ -759,8 +759,8 @@
   "words": 1
  },
  "source": "results/hunt/runs/laptop/minilm-l6/llamacpp/default/passes",
- "state": "read",
- "time": "2026-12-17T22:05:04Z",
+ "state": "searched",
+ "time": "2026-12-17T22:53:09Z",
  "verdict": {
   "link": "https://github.com/ggml-org/llama.cpp/issues/25210",
   "reader": "first reader",
@@ -769,42 +769,47 @@
  },
  "verify": {
   "file": "results/hunt/verify/8e234cc70895.json",
-  "match": "every word",
+  "match": "every word, best passage",
   "nearest": [
    {
-    "number": 29058,
+    "number": 24898,
+    "passage": "This PR introduces support for previously silently ignored `dimensions` parameter of the `/embeddings` and `/v1/embeddings` endpoints.\r\nIt is relying on MRL (Matryoshka Representational Learning, [arxiv](https://arxiv.org/pdf/2205.13147), [sbert.net](https://sbert.net/examples/sentence_transformer/training/matryoshka/README.html)) approach and use already implemented Euclidean/L2 (and other) normalization methods in the llama.cpp.",
+    "score": 3.805,
     "state": "open",
-    "title": "Feature Request: Support Prism PQ2_0 (GGML type 142) and PTQ1_0 (type 143) used by Ternary-Bonsai-2",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/29058",
-    "words_found": 3
+    "title": "server : support \"dimensions\" parameter in embeddings endpoint",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/24898"
    },
    {
-    "number": 27868,
+    "number": 25210,
+    "passage": "There are many embedding models which supports different embedding dimensionality using, for example, MRL approach (Matryoshka Representational Learning, [arxiv](https://arxiv.org/pdf/2205.13147), [sbert.net / sentence_transformer](https://sbert.net/examples/sentence_transformer/training/matryoshka/README.html)), for example:\n* OpenAI `text-embedding-3-large` and `small`\n* Nomic `nomic-embed-text-v1.5`\n* Jina AI `jina-embeddings-v3`, `v4` and `v5`\n* Mixedbread `mxbai-embed-large-v1`\n* Google `embeddinggemma-300b`, `embeddinggemma-2`\n* Snowflake `snowflake-arctic-embed-m-v1.5`",
+    "score": 3.574,
+    "state": "open",
+    "title": "Misc. bug: (OpenAI compat) unsupported \"dimensions\" parameter in embeddings endpoint",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/25210"
+   },
+   {
+    "number": 5423,
+    "passage": "cebtenzzre 2024-02-12T20:21:13Z: @iamlemec I think this PR was merged prematurely - have you tested the output? I am just trying to generate embedding for the sentence \"The quick brown fox jumps over the lazy dog.\" using all-MiniLM-L6-v2 without any quantization (32-bit floating point).\r\n\r\nI am comparing to this sentence-transformers example:\r\n```python\r\nfrom sentence_transformers import SentenceTransformer\r\nmodel = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')\r\nsentences = ['The quick brown fox jumps over the lazy dog.']\r\nembeddings = model.encode(sentences, normalize_embeddin",
+    "score": 3.423,
     "state": "merged",
-    "title": "[Model] Support for Spark2_5ForCausalLM  implementation",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/27868",
-    "words_found": 3
+    "title": "Add support for BERT embedding models",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/5423"
    },
    {
-    "number": 24020,
+    "number": 6494,
+    "passage": "PaulCapestany 2024-04-04T21:17:49Z: > Do you have a particular dimensionality reduction algorithm in mind?\r\n\r\nWell, I'm pretty new to ML, so short answer would be \"not yet\" 😅\r\n\r\nI'm aware of PCA/tSNE/UMAP/PaCMAP, but, those wouldn't be useful(?) afaict for this scenario where we'd be independently generating a reduced dimension embedding based off a sample size of 1.\r\n\r\nThe [Matryoshka](https://blog.nomic.ai/posts/nomic-embed-matryoshka) approach for reducing vector size looks interesting, however, it seems to come into play further upstream during actual training, which afaict llama.cpp isn't",
+    "score": 3.343,
     "state": "closed",
-    "title": "[WIP Integration] LocateAnything-3B (MoonViT-SO-400M + Eagle MLP + Qwen2.5-3B): spatial localization failure and token count mismatch in clip.cpp / mtmd",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/24020",
-    "words_found": 3
+    "title": "Possible to reduce vector dimensionality for embeddings?",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/6494"
    },
    {
-    "number": 21038,
-    "state": "merged",
-    "title": "llama : rotate activations for better quantization",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/21038",
-    "words_found": 3
-   },
-   {
-    "number": 12049,
+    "number": 14029,
+    "passage": "CISC 2025-06-05T13:09:25Z: See `BertModel` for how they are set:\r\nhttps://github.com/ggml-org/llama.cpp/blob/5e1c3aed4074480f63e914d6c44c93536ed1452a/convert_hf_to_gguf.py#L3700-L3713",
+    "score": 2.644,
     "state": "closed",
-    "title": "PR: Refine ggml-qnn backend(QNN, Qualcomm Neural Network,aka Qualcomm AI Engine Direct) for latest ggml,whisper.cpp,llama.cpp",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/12049",
-    "words_found": 3
+    "title": "llama : support qwen3 rerank and embeddings",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/14029"
    }
   ],
   "terms": [

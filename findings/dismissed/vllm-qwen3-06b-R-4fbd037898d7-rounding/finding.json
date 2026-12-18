@@ -1,0 +1,37 @@
+{
+ "config": {
+  "args": [
+   "--dtype",
+   "bfloat16"
+  ],
+  "changed": "--dtype",
+  "engine": "vllm",
+  "env": {},
+  "value": "bfloat16"
+ },
+ "engine": "vllm",
+ "failing": [
+  "length-16384-08"
+ ],
+ "family": "length",
+ "files": "hub",
+ "id": "4fbd037898d7-rounding",
+ "kind": "",
+ "losses": [
+  [
+   0.0006954267041325846,
+   0.0029462949910240566
+  ]
+ ],
+ "model": "qwen3-06b",
+ "oracle": "R",
+ "path": "precision:--dtype=bfloat16",
+ "reason": "the reference loses as much on these texts when it runs at this type",
+ "request": {},
+ "route": "/v1/embeddings",
+ "source": "results/hunt/paths/box/qwen3-06b/vllm/precision_--dtype=bfloat16",
+ "state": "dismissed",
+ "tau": 0.9993392923219643,
+ "time": "2026-12-17T22:36:08Z",
+ "where": "box"
+}

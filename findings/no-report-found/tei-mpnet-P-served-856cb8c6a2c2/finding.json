@@ -1,0 +1,176 @@
+{
+ "code": {
+  "embedparity/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/core/encoders.py": "eaedd809728d8de92ce35c275dd1bc985e2567cae311a9f6e0f428155306b2d2",
+  "embedparity/core/engines.py": "2fa6fd0bede1fdfc599ac68b515e4571c67eee73252b202aa8674daf4011687d",
+  "embedparity/core/gate.py": "7d1391414e6c37bc71705acae24c7c67079a70927a700cb2bdb9f777a572276d",
+  "embedparity/core/held_out.py": "ec0c4aaf687bc2daac4d87485cd09a98389651188d04f9bb17e2d81a6371d2cd",
+  "embedparity/core/machine.py": "39bc756de58a9a326dfcaa791b59db58819596afdb31da00ecd73a5d7c53efb2",
+  "embedparity/core/reference.py": "d1c2df93d3fd0a584f89b421b5febcc8837526aa13c8dd920624277597827c13",
+  "embedparity/core/scoring.py": "40d152c4522c0b5b609e36eb24145577a106b8ac4bdb3d6b762fd04d47f058bd",
+  "embedparity/core/tei.py": "5861836800fab6f74a166c57cbe2ff0be097927c69aa8ca3d2c037fab8651efc",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "0ee788eeb3986200c966ab67cd95c041368a83aed85e5dd6b195908c56574493",
+  "embedparity/hunt/attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/attack/applied.py": "3aed37568c76534cf604b128be8874b61c5eddc126b85dc17767f9fab64749b6",
+  "embedparity/hunt/attack/client.py": "3a65383a3799557c8dab294f5207e55bfdd0b75842b1177521f8fdce708ecd83",
+  "embedparity/hunt/attack/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/attack/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/attack/mutate.py": "55a1f817c851fe08ccf7138c34923d12ea57c0eaec9d6c42250f3e8688067432",
+  "embedparity/hunt/attack/passes.py": "585d88e44c2d8c73ede96b116b5a2d5d3c8e53b758cdecc778aad76a6f59a976",
+  "embedparity/hunt/attack/paths.py": "f45385748fbe65dc3f3b6555f6c30a7b180552074ffdd9f54a4edd23c841ac71",
+  "embedparity/hunt/attack/traces.py": "e8118d0ed7a517b05c8bf4f88e5c2e6204b6370b219c005437c19c74a00db661",
+  "embedparity/hunt/base.py": "988d49ef9179b0985a800c1ea18e3ed8991d67753be902e96e1d90b963cb4b26",
+  "embedparity/hunt/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/commands/attack.py": "f3c1c2883db6ee5a5756b34dfd1e0ec336e1d89383ba6aea245cb2d9d4890c15",
+  "embedparity/hunt/commands/prepare.py": "14401e0a0d8245cbba04b7a8475eac72a3d1ca084c71e8fe43ef0fc726808d9f",
+  "embedparity/hunt/commands/prove.py": "cd428cd93c1accba50f44b5152bbc87be0c910bf78fbb7391d8d6f079151f8ed",
+  "embedparity/hunt/commands/report.py": "d046e44140fb1e2443adca656dcda489c2477200c6a6e9ba768161cac9eb44c7",
+  "embedparity/hunt/judge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/judge/declared.py": "df390437681ef27fed9d903350a8e4c34c0691bd7f564d23820c91ed4f657c70",
+  "embedparity/hunt/judge/disputes.py": "d47f47f45fdf72125ba66886293ee161ce9994dda968ae77bcaeac9f0fdef81a",
+  "embedparity/hunt/judge/evaluate.py": "f32643c7b1f3592cfb6d72286f3c8958966e76fa55a3f102456ab6f017fbf545",
+  "embedparity/hunt/judge/oracles.py": "9d05aa0b755d68684e6648e4afc11b71a768163d1b58262531def1abcb338955",
+  "embedparity/hunt/judge/own_code.py": "f4676b3b90cb8507255f135dca9417f26d056ed18058394b19918d0cac0d0658",
+  "embedparity/hunt/judge/own_reference.py": "a92d034b51399c5b258c53ca0a14b1e05881e859c42979613cf8e8982a5fcbbf",
+  "embedparity/hunt/ledger.py": "811ddf60fcd359bb9d8b4ba8120715e2839ae65e8ce8fe40b6d8bd0e3b9a974b",
+  "embedparity/hunt/models.py": "1b868541ede1ead30ee7e5805f4ba36129598f042c915409d1b4a94e73479ba3",
+  "embedparity/hunt/prove/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/prove/bench.py": "a1194a54cc26bb6e6cba0e69266b671cee57ff4733a7817b59813f957273245b",
+  "embedparity/hunt/prove/confirm.py": "07a0df7fe8bc3288ad3ba1f633f00570a9e12ab465d3821d26239b94de460e75",
+  "embedparity/hunt/prove/harm.py": "29b0066b97e2a646a77fcc12e2e51a0278f8075b88ea2353e47b286a297f18cc",
+  "embedparity/hunt/prove/imitate.py": "cdc43b14eda72d4060f4936e0b8f5c9b465b976604fa51a87a01d78252f598cc",
+  "embedparity/hunt/prove/localise.py": "a839b74ddb71cf9a705e9075fdf8050528f5065f6fcea6bb6745c73d864f4af0",
+  "embedparity/hunt/prove/repro.py": "96c7f72598814f5302b9bc09e4e7e11bcaa8bcc7b554eb4ee60eadbf4a2f6678",
+  "embedparity/hunt/prove/session.py": "9cd0eca6adb29d1e24f0ea6073fd1d8d200dd7fcfa7b9bbb15e096c1d56f13b2",
+  "embedparity/hunt/prove/shrink.py": "7b929a08a66940ec8b2e355dc661c7ff6d6d35f8ba7cdb1bcf8de3e881a9e544",
+  "embedparity/hunt/triage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/triage/tracker.py": "653622909cbe967a41df0cb9be3a475bb53899db2e21512bb3f66c00135aaf90",
+  "embedparity/hunt/triage/verify.py": "4c5cf6d527ac5b30c83f9fe2f98bb347ae9a4c1d8c66ac0978bd679c0f45d8c6"
+ },
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "special-01-alone",
+    "special-03-alone",
+    "special-03-inside"
+   ],
+   [
+    "special-01-alone",
+    "special-03-alone",
+    "special-03-inside"
+   ],
+   [
+    "special-01-alone",
+    "special-03-alone",
+    "special-03-inside"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "special-01-alone",
+   "special-03-alone",
+   "special-03-inside"
+  ]
+ },
+ "engine": "tei",
+ "failing": [
+  "special-01-alone",
+  "special-03-alone",
+  "special-03-inside"
+ ],
+ "family": "special",
+ "files": "without-exports",
+ "id": "856cb8c6a2c2",
+ "kind": "",
+ "model": "mpnet",
+ "oracle": "P/served",
+ "path": "files:without onnx openvino",
+ "request": {},
+ "route": "/embed",
+ "shrink": {
+  "characters": 4,
+  "detail": {
+   "characters": {
+    "budget": 400,
+    "calls": 11,
+    "minimal": true
+   }
+  },
+  "from": "special-01-alone",
+  "text": "</s>",
+  "unit": "input",
+  "words": 1
+ },
+ "source": "results/hunt/paths/laptop/mpnet/tei/files_without_onnx_openvino",
+ "state": "read",
+ "time": "2026-12-17T23:27:10Z",
+ "verdict": {
+  "link": null,
+  "reader": "first reader",
+  "reason": "The same flaw as 00a9d1c911c6 seen as two TEI paths disagreeing: on all-mpnet-base-v2 the Candle path (no ONNX files) differs from the ONNX path on </s> alone and on <pad>, shrunk to '</s>'. First 40 of 37 read: none names special tokens typed as text; #649 and #278 are other inconsistencies.",
+  "verdict": "no report found"
+ },
+ "verify": {
+  "file": "results/hunt/verify/856cb8c6a2c2.json",
+  "match": "every word, best passage",
+  "nearest": [
+   {
+    "number": 424,
+    "passage": "snowch 2026-08-24T13:41:39Z: <!-- DRAFT for huggingface/text-embeddings-inference#424. chsnow posts this; repo1 drafted it.\n     Deliberately contains NO reference to our platform, registry, operator or workload —\n     it stands or falls on TEI's own behaviour. Do not add one when posting. -->\n\nWe hit this panic in production and have a **deterministic reproduction** on the stock image, plus what we believe is the mechanism. Posting both since the issue has been open a while without a repro.\n\n```\nthread 'tokio-runtime-worker' panicked at backends/src/lib.rs:176:14:\nNo backend receiver. This is",
+    "score": 5.963,
+    "state": "closed",
+    "title": "thread 'tokio-runtime-worker' panicked at /usr/src/backends/src/lib.rs:176:14",
+    "url": "https://github.com/huggingface/text-embeddings-inference/issues/424"
+   },
+   {
+    "number": 363,
+    "passage": "kozistr 2024-09-22T06:44:39Z: @ramipellumbi I just made a commit to fix that Metal issue! -> https://github.com/huggingface/text-embeddings-inference/pull/363/commits/9b58292703e0e814c0442410d89fef61b7675990\r\n\r\n@OlivierDehaene I guess this PR is ready to review\r\n\r\n```\r\n-> % ./target/release/text-embeddings-router --model-id sentence-transformers/all-mpnet-base-v2 --dtype float32 --pooling mean --port 8080\r\n2024-09-22T06:38:19.976274Z  INFO text_embeddings_router: router/src/main.rs:175: Args { model_id: \"sen*****-************/***-*****-***e-v2\", revision: None, tokenization_workers: None, dtyp",
+    "score": 3.866,
+    "state": "merged",
+    "title": "Implement MPNet model",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/363"
+   },
+   {
+    "number": 250,
+    "passage": "kozistr 2024-08-03T12:35:40Z: checked working on the GPU (Colab T4) thanks for your helps :) @sigridjineth @NewBornRustacean \r\n\r\n```\r\n/content/text-embeddings-inference# ./target/release/text-embeddings-router --model-id sentence-transformers/all-mpnet-base-v2 --port 12345 --dtype float32\r\n2024-08-03T12:27:23.840941Z  INFO text_embeddings_router: router/src/main.rs:175: Args { model_id: \"sen*****-************/***-*****-***e-v2\", revision: None, tokenization_workers: None, dtype: Some(Float32), pooling: None, max_concurrent_requests: 512, max_batch_tokens: 16384, max_batch_requests: None, max_c",
+    "score": 3.866,
+    "state": "closed",
+    "title": "sbert based mpnet model(related issue #33)",
+    "url": "https://github.com/huggingface/text-embeddings-inference/issues/250"
+   },
+   {
+    "number": 883,
+    "passage": "omerha2802 2026-10-29T16:51:28Z: Another production report, this time on **CUDA**: the Turing image hits this too, because Flash Attention is off there by default.\n\n**Setup**\n- Image: `ghcr.io/huggingface/text-embeddings-inference:turing-1.8`, default settings (`--model-id Qwen/Qwen3-Embedding-4B --auto-truncate`, nothing else)\n- GPU: NVIDIA T4\n- The Turing image sets `USE_FLASH_ATTENTION=False`, so Qwen3 falls back to the padded `Qwen3Model` path rather than `FlashQwen3Model`. The startup log confirms it:\n  ```\n  backends/candle/src/lib.rs:503: Starting Qwen3 model on Cuda(CudaDevice(DeviceId",
+    "score": 3.817,
+    "state": "merged",
+    "title": "Fix Qwen3 causal masking for equal-length batches",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/883"
+   },
+   {
+    "number": 754,
+    "passage": "Kablys 2025-11-10T20:08:47Z: Also ran spec through https://github.com/stoplightio/spectral with openAPI ruleset and got this back:\n```text\nspectral lint https://huggingface.github.io/text-embeddings-inference/openapi.json\n\nhttps://huggingface.github.io/text-embeddings-inference/openapi.json\n   1:1    warning  oas3-api-servers           OpenAPI \"servers\" must be present and non-empty array.\n  17:14   warning  operation-description      Operation \"description\" must be present and non-empty string.                                                                                                    ",
+    "score": 3.524,
+    "state": "closed",
+    "title": "OpenAPI spec has wrong examples",
+    "url": "https://github.com/huggingface/text-embeddings-inference/issues/754"
+   }
+  ],
+  "terms": [
+   "embedding different endpoint",
+   "embedding backend different results",
+   "embedding cache on off different",
+   "MPNetForMaskedLM embedding wrong",
+   "all-mpnet-base-v2",
+   "embedding special"
+  ]
+ },
+ "where": "laptop"
+}

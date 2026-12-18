@@ -149,8 +149,8 @@
   "words": 0
  },
  "source": "results/hunt/paths/laptop/minilm-l6/ollama/route__api_embeddings",
- "state": "read",
- "time": "2026-12-17T22:05:04Z",
+ "state": "searched",
+ "time": "2026-12-17T23:07:53Z",
  "verdict": {
   "link": "https://github.com/ollama/ollama/pull/2326",
   "reader": "first reader",
@@ -159,42 +159,47 @@
  },
  "verify": {
   "file": "results/hunt/verify/325fffc4d1cb.json",
-  "match": "every word",
+  "match": "every word, best passage",
   "nearest": [
    {
-    "number": 16076,
+    "number": 6230,
+    "passage": "afrianluthfan 2026-07-28T07:21:29Z: i'd like to pick this up, but before writing any code i want to check the design first since the contributing markdown asks for that on non-trivial changes.\n\nspent some time tracing the embedding path to see what this would actually take. sharing it here because it turns up a few questions only maintainers can answer.\n\n---\n\n### **the problem**\n\nbge-m3 produces both dense and sparse output. ollama only exposes the dense one, so anyone doing hybrid retrieval has to run a second stack (like fastembed, sentence-transformers, or a custom service) just to get the ",
+    "score": 6.15,
     "state": "open",
-    "title": "First-class embedding & reranker support for Qwen3-Embedding, nomic-embed-text-v2-moe & multimodal embedders (Safetensors → MLX path)",
-    "url": "https://github.com/ollama/ollama/issues/16076",
-    "words_found": 5
-   },
-   {
-    "number": 15950,
-    "state": "open",
-    "title": "[0.20.5] Runner accepts TCP connection but request never reaches work loop — same shape as resolved-in-0.20.2 #15258",
-    "url": "https://github.com/ollama/ollama/issues/15950",
-    "words_found": 5
+    "title": "Add Generate Embedding for Sparse vector",
+    "url": "https://github.com/ollama/ollama/issues/6230"
    },
    {
     "number": 17878,
+    "passage": "jomei64 2026-09-09T19:06:29Z: Thanks for running this — a negative result with the method spelled out is worth more than most confirmations, and your note about the clamp is what made me go and check.\n\n**The premise doesn't hold on this machine, though: our model is not trained at 8192.**\n\n```\n$ ollama show qwen3-embedding:8b-q8_0\n    context length      40960\n    embedding length    4096\n    quantization        Q8_0\n\nserver log: n_ctx_train = 40960   (37 runner starts, always the same value)\n            \"requested context size too large\" warnings: 0\n```\n\nWe request `num_ctx=8192` and sit far ",
+    "score": 5.792,
     "state": "open",
     "title": "Embeddings silently return all-zero vectors under sustained load: HTTP 200, plausible usage, and no log line distinguishes success from failure",
-    "url": "https://github.com/ollama/ollama/issues/17878",
-    "words_found": 4
+    "url": "https://github.com/ollama/ollama/issues/17878"
    },
    {
-    "number": 17566,
+    "number": 16687,
+    "passage": "stigrunar 2026-07-21T22:10:30Z: Independent confirmation that this regression still reproduces on a newer release:\n\n- Ollama `0.31.2`\n- macOS / Apple Silicon\n- `qwen3-embedding:0.6b`\n- short document and query embeddings succeed\n- 2,000 synthetic CJK characters (~5,966 UTF-8 bytes before request framing) passed repeatedly\n- 2,500 and 3,000-character CJK inputs caused the runner to terminate and the client to receive EOF\n\nThe same runtime correctly honors `dimensions: 768` on `/v1/embeddings`, returning a normalized 768d vector, so this is input-size/physical-batch related rather than a general",
+    "score": 3.982,
     "state": "open",
-    "title": "api: bound thinking with a token budget, per request or per model",
-    "url": "https://github.com/ollama/ollama/pull/17566",
-    "words_found": 4
+    "title": "server: truncate embedding inputs to the physical batch size",
+    "url": "https://github.com/ollama/ollama/pull/16687"
    },
    {
-    "number": 17889,
-    "state": "closed",
-    "title": "Same server, no num_ctx: some models return HTTP 400 naming 4096, others return 200 with prompt_eval_count 2050",
-    "url": "https://github.com/ollama/ollama/issues/17889",
-    "words_found": 3
+    "number": 15582,
+    "passage": "hl-yazidabughoush 2026-08-05T13:52:16Z: Confirming @jaredtrobinson-dotcom's **GPU-specific** finding, and adding three data points that I think are new to the thread.\n\n**1. It reproduces on ARM64, so it is not CUDA-on-x86 specific.**\n\n| | GPU (default) | `num_gpu: 0` (CPU) |\n|---|---|---|\n| x86_64, RTX 4060, ollama **0.18.2** | **500** `unsupported value: NaN` | **200**, dim 1024, **0 NaNs** |\n| **aarch64, NVIDIA GB10**, ollama **0.23.2** | **500** `unsupported value: NaN` | **200**, dim 1024, **0 NaNs** |\n\nSame input, two architectures, two versions. Forcing CPU fixes it in both cases and the",
+    "score": 3.498,
+    "state": "open",
+    "title": "`bge-m3` returns HTTP 500 with `json: unsupported value: NaN` when embedding certain markdown files.",
+    "url": "https://github.com/ollama/ollama/issues/15582"
+   },
+   {
+    "number": 16076,
+    "passage": "`ollama show` reports `architecture nomic_bert`, `parameters 475.21M`, `quantization float32`, `Capabilities: completion` (note: no `embedding`). The Safetensors importer accepts `NomicBertModel` and writes a manifest with the correct internal `nomic_bert` arch, but:",
+    "score": 3.351,
+    "state": "open",
+    "title": "First-class embedding & reranker support for Qwen3-Embedding, nomic-embed-text-v2-moe & multimodal embedders (Safetensors → MLX path)",
+    "url": "https://github.com/ollama/ollama/issues/16076"
    }
   ],
   "terms": [

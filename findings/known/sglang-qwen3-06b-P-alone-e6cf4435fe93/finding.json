@@ -177,6 +177,36 @@
  ],
  "family": "natural",
  "files": "hub",
+ "harm": [
+  {
+   "confirmatory": true,
+   "dot_product": {
+    "interval": [
+     -0.002890648263178879,
+     0.0
+    ],
+    "lengths": [
+     0.9996371159689985,
+     1.0003669792800745
+    ],
+    "mean_change": -0.0009635494210596263,
+    "p": 0.5,
+    "served": 0.7005
+   },
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "mean_change": 0.0,
+   "p": 1.0,
+   "queries": 300,
+   "reference": 0.70146,
+   "served": 0.70146,
+   "task": "SciFact",
+   "texts": 5483,
+   "wrong_texts": 0
+  }
+ ],
  "id": "e6cf4435fe93",
  "imitate": {
   "candidates": [],
@@ -295,6 +325,13 @@
  "model": "qwen3-06b",
  "oracle": "P/alone",
  "path": "switch:--enable-hierarchical-cache=on",
+ "reproduce": {
+  "detail": "65 texts sent twice to one server, 13 came back with another vector\ncosine 0.2528  'cells. BCL-2 activation antagonizes the apoptotic effects of c-Myc. Interleukin-'\ncosine 0.4276  'sensitivity to high iron conditions. In the UK, drowning affects boys and girls '\ncosine 0.4347  'encoding proteins 23, 15, and 216 kD. HIV trans-activator protein (TAT) effectiv'\ncosine 0.4476  'DMS3 protein enables Pol V transcription in vivo. Anthrax spores remain deadly u'\ncosine 0.5670  'events in Okazaki fragments are dictated by initiation patterns. DUSP4 increases'\ncosine 0.8738  'to the culture system. 90% of sudden infant death syndrome (SIDS) deaths happen '\ncosine 0.9026  'sensitivity to high iron conditions. In the UK, drowning affects boys and girls '\ncosine 0.9133  'ineffective treatment for insomnia BLM gene encodes RecQ-class DNA helicase. KRT'\ncosine 0.9323  'play a major role in apoptosis. In British Men, haplogroup I decreases risk of c'\ncosine 0.9610  'reduces expression of fibronectin type-III domain-containing protein 5 mRNA in m'\nSHOWN\n",
+  "files": "results/hunt/prove/box/qwen3-06b/sglang/repro/35c1b6751ae9",
+  "kind": "sequence",
+  "same_script_for": "e6cf4435fe93",
+  "shown": true
+ },
  "request": {},
  "route": "/v1/embeddings",
  "shrink": {
@@ -519,9 +556,9 @@
   "unit": "sequence"
  },
  "source": "results/hunt/paths/box/qwen3-06b/sglang/switch_--enable-hierarchical-cache=on",
- "state": "compared",
+ "state": "measured",
  "tau": 0.9999,
- "time": "2026-12-17T22:14:56Z",
+ "time": "2026-12-17T22:35:46Z",
  "verdict": {
   "link": "https://github.com/sgl-project/sglang/pull/52221#discussion_r4960772852",
   "reader": "first reader",

@@ -92,11 +92,161 @@
  ],
  "family": "unicode",
  "files": "hub",
+ "harm": [
+  {
+   "confirmatory": true,
+   "dot_product": {
+    "interval": [
+     -0.002890648263178879,
+     0.0
+    ],
+    "lengths": [
+     0.9996371159689985,
+     1.0003669792800745
+    ],
+    "mean_change": -0.0009635494210596263,
+    "p": 0.5,
+    "served": 0.7005
+   },
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "mean_change": 0.0,
+   "p": 1.0,
+   "queries": 300,
+   "reference": 0.70146,
+   "served": 0.70146,
+   "task": "SciFact",
+   "texts": 5483,
+   "wrong_texts": 0
+  }
+ ],
  "id": "9f478e87056d",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 24,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.04926569681423379,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "direction": [
+      "left to right",
+      "both ways"
+     ]
+    },
+    "lowest_cosine": 0.11386319685352103,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "lasttoken",
+      "cls"
+     ]
+    },
+    "lowest_cosine": -0.08798029332770016,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.009487047574114695,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "positions": [
+      "the model's own",
+      "straight from 0"
+     ]
+    },
+    "lowest_cosine": 0.04926569681423379,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last missing"
+     ]
+    },
+    "lowest_cosine": 0.0976306317148184,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last twice"
+     ]
+    },
+    "lowest_cosine": 0.047151149383176404,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last three times"
+     ]
+    },
+    "lowest_cosine": 0.04226950686434505,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "tokenizer.json alone"
+     ]
+    },
+    "lowest_cosine": 0.04926569681423379,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "limit": [
+      32768,
+      512
+     ]
+    },
+    "lowest_cosine": 0.04926569681423379,
+    "visible": true
+   }
+  ]
+ },
  "kind": "",
  "model": "qwen3-06b",
  "oracle": "P/alone",
  "path": "switch:--enable-hierarchical-cache=on",
+ "reproduce": {
+  "detail": "65 texts sent twice to one server, 13 came back with another vector\ncosine 0.2528  'cells. BCL-2 activation antagonizes the apoptotic effects of c-Myc. Interleukin-'\ncosine 0.4276  'sensitivity to high iron conditions. In the UK, drowning affects boys and girls '\ncosine 0.4347  'encoding proteins 23, 15, and 216 kD. HIV trans-activator protein (TAT) effectiv'\ncosine 0.4476  'DMS3 protein enables Pol V transcription in vivo. Anthrax spores remain deadly u'\ncosine 0.5670  'events in Okazaki fragments are dictated by initiation patterns. DUSP4 increases'\ncosine 0.8738  'to the culture system. 90% of sudden infant death syndrome (SIDS) deaths happen '\ncosine 0.9026  'sensitivity to high iron conditions. In the UK, drowning affects boys and girls '\ncosine 0.9133  'ineffective treatment for insomnia BLM gene encodes RecQ-class DNA helicase. KRT'\ncosine 0.9323  'play a major role in apoptosis. In British Men, haplogroup I decreases risk of c'\ncosine 0.9610  'reduces expression of fibronectin type-III domain-containing protein 5 mRNA in m'\nSHOWN\n",
+  "files": "results/hunt/prove/box/qwen3-06b/sglang/repro/35c1b6751ae9",
+  "kind": "sequence",
+  "same_script_for": "9f478e87056d",
+  "shown": true
+ },
  "request": {},
  "route": "/v1/embeddings",
  "shrink": {
@@ -321,9 +471,9 @@
   "unit": "sequence"
  },
  "source": "results/hunt/paths/box/qwen3-06b/sglang/switch_--enable-hierarchical-cache=on",
- "state": "shrunk",
+ "state": "measured",
  "tau": 0.9999,
- "time": "2026-12-17T22:08:32Z",
+ "time": "2026-12-17T22:35:46Z",
  "verdict": {
   "link": "https://github.com/sgl-project/sglang/pull/52221#discussion_r4960772852",
   "reader": "first reader",

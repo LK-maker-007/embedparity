@@ -1,0 +1,7 @@
+width served: 768 expected: 768
+engine against sentence-transformers, cosine: [0.9999995608342459]
+vector length, engine and sentence-transformers: [(2.5298619706134082, 2.531128406524658)]
+SHOWN
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10721.47it/s]

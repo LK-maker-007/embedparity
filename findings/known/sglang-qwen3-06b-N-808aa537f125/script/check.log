@@ -1,0 +1,9 @@
+width served: 1024 expected: 1024
+engine against sentence-transformers, cosine: [0.9999356169436615]
+vector length, engine and sentence-transformers: [(1.000364611075349, 0.9995734095573425)]
+SHOWN
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]
+Loading weights:  55%|█████▍    | 169/310 [00:00<00:00, 1685.90it/s]
+Loading weights: 100%|██████████| 310/310 [00:00<00:00, 1765.56it/s]
