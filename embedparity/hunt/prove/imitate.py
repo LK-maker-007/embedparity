@@ -50,6 +50,7 @@ class Twin:
             raise ValueError(f"{snapshot} pools by {mode!r}; the twin knows {POOLINGS}")
         self.config = json.loads((snapshot / "config.json").read_text(encoding="utf-8"))
         self.numberings = self._numberings()
+        self.own_first = next((f for f in self.numberings.values() if f is not None and self._counts_from(f)), 0)
         self.plain: Settings = {
             "direction": self._direction(self.base),
             "pooling": mode,
@@ -76,6 +77,12 @@ class Twin:
                 if first + int(self.base.max_seq_length) <= room:
                     found[f"straight from {first}"] = first
         return found
+
+    def _counts_from(self, first: int) -> bool:
+        ids = self.ids("a b c")
+        with torch.inference_mode():
+            own, straight = (self._token_rows(self.base, ids, f)["token_embeddings"] for f in (None, first))
+        return bool((own - straight).abs().max() <= 1e-6)
 
     def _token_rows(self, model: Any, ids: Sequence[int], first: int | None = None) -> dict[str, torch.Tensor]:
         row = torch.tensor([list(ids)], dtype=torch.long, device=model.device)
@@ -183,8 +190,13 @@ class Twin:
         choices["tokens"] += ["first missing", "first twice"] if self.prefix else []
         choices["tokens"] += ["last missing", "last twice", "last three times"] if self.suffix else []
         choices["tokens"] += ["tokenizer.json alone"] if raw else []
-        limits = {self.config.get("max_position_embeddings"), self.tokenizer.model_max_length, 512}
-        choices["limit"] = sorted(n for n in limits if n and (n < longest or start["limit"] < longest))
+        room = self.config.get("max_position_embeddings")
+        limits = {room, self.tokenizer.model_max_length, 512}
+        first = self.numberings[start["positions"]]
+        first = self.own_first if first is None else first
+        # RoBERTa numbers from 2 in a table of 514, so its table's size is not a length it can take
+        fits = [n for n in limits if n and (room is None or n + first <= room)]
+        choices["limit"] = sorted(n for n in fits if n < longest or start["limit"] < longest)
         return [{**start, name: v} for name, options in choices.items() for v in options if v != start[name]]
 
 

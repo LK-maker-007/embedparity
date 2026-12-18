@@ -176,7 +176,7 @@ def test_a_model_with_no_left_to_right_form_is_never_asked_for_one(tmp_path: Pat
     assert find_truth(twin, ids, np.random.default_rng(0).standard_normal((len(ids), 16))) is None
 
 
-def test_positions_counted_past_a_padding_token_are_named(tmp_path: Path) -> None:
+def tiny_roberta(tmp_path: Path) -> Path:
     torch.manual_seed(0)
     inner = build_tiny_bert(tmp_path / "inner")
     tokenizer = AutoTokenizer.from_pretrained(inner)
@@ -193,15 +193,34 @@ def test_positions_counted_past_a_padding_token_are_named(tmp_path: Path) -> Non
     RobertaModel(config, add_pooling_layer=False).save_pretrained(inner)
     modules = [Transformer(str(inner)), Pooling(16, "mean"), Normalize()]
     SentenceTransformer(modules=modules, device="cpu").save(str(tmp_path / "roberta"))
+    return tmp_path / "roberta"
+
+
+def test_positions_counted_past_a_padding_token_are_named(tmp_path: Path) -> None:
+    directory = tiny_roberta(tmp_path)
+    tokenizer = AutoTokenizer.from_pretrained(directory)
     ids = [list(tokenizer(text)["input_ids"]) for text in [*TEXTS, "alpha [PAD] beta gamma"]]
     assert tokenizer.pad_token_id in ids[-1]
-    twin = Twin(tmp_path / "roberta", TEXTS[0], ids[0])
+    twin = Twin(directory, TEXTS[0], ids[0])
     straight = f"straight from {tokenizer.pad_token_id + 1}"
     served = twin.encode({**twin.plain, "positions": straight}, ids)
     # Only the text that spells the padding token tells the two numberings apart
     np.testing.assert_allclose(served[:-1], twin.encode(twin.plain, ids)[:-1], atol=1e-6)
     assert explain(twin, twin.plain, ids, served)["cause"] == {"positions": ["the model's own", straight]}
     assert explain(twin, twin.plain, ids[:-1], served[:-1])["cause"] is None
+
+
+def test_a_limit_is_offered_only_where_the_model_has_positions_for_it(tmp_path: Path) -> None:
+    directory = tiny_roberta(tmp_path)
+    tokenizer = AutoTokenizer.from_pretrained(directory)
+    # RoBERTa counts from the padding id plus one, so its table of 40 holds fewer than 40 tokens
+    long = [tokenizer.cls_token_id, *[tokenizer.convert_tokens_to_ids("alpha")] * 50, tokenizer.sep_token_id]
+    ids = [list(tokenizer(text)["input_ids"]) for text in TEXTS] + [long]
+    twin = Twin(directory, TEXTS[0], ids[0])
+    assert twin.own_first == tokenizer.pad_token_id + 1
+    for settings in twin.single_changes(twin.plain, len(long), False, True):
+        twin.encode(settings, [long])
+    explain(twin, twin.plain, ids, twin.encode(twin.plain, ids))
 
 
 def test_the_type_a_vector_was_normalised_in_is_read_from_its_lengths(tmp_path: Path) -> None:
