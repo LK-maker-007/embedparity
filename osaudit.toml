@@ -145,3 +145,7 @@ line = 17
 [[numbers.allow]]
 value = "7389"
 reason = "a pull request number of llama.cpp"
+
+[[numbers.allow]]
+value = "32693"
+reason = "a pull request number of llama.cpp"

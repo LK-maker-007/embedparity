@@ -100,12 +100,20 @@
  },
  "source": "results/hunt/runs/laptop/minilm-l6/ollama/default/passes",
  "state": "read",
- "time": "2026-12-17T23:20:30Z",
+ "time": "2026-12-20T23:35:13Z",
  "verdict": {
-  "link": null,
+  "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
   "reader": "first reader",
-  "reason": "Ollama 0.40.22 builds llama.cpp b13085 (LLAMA_CPP_VERSION) whose WPM loop has no 100-character cap, so a long word becomes pieces where the model's WordPiece gives [UNK]: the llama.cpp cause, N3. First 40 of 124 and 128 Ollama reports read: none names it; nearest #15684 and #15620 (SentencePiece in Ollama's former Go engine) and #20191 (NFC).",
-  "verdict": "no report found"
+  "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body. Ollama 0.40.22 builds llama.cpp b13085, whose WordPiece loop lacks the limit, so the same fix covers it.",
+  "verdict": "known"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
+   "reader": "first reader",
+   "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body. Ollama 0.40.22 builds llama.cpp b13085, whose WordPiece loop lacks the limit, so the same fix covers it.",
+   "verdict": "known"
+  }
  },
  "verify": {
   "file": "results/hunt/verify/18653bc4482d.json",

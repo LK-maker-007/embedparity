@@ -157,19 +157,19 @@
  "source": "results/hunt/runs/box-cpu/nomic-embed-text-v1-5/llamacpp/default/passes",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T23:16:35Z",
+ "time": "2026-12-20T23:35:28Z",
  "verdict": {
-  "link": null,
+  "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
   "reader": "first reader",
-  "reason": "The failing inputs are words over 100 characters (edge-long-word, edge-repeat): llama.cpp's WordPiece loop splits them where the model's tokenizer maps them to [UNK], the defect of FINDINGS N3, here on nomic-embed-text-v1.5 (cosine 0.387); N3's searches found no report.",
-  "verdict": "no report found"
+  "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+  "verdict": "known"
  },
  "verdicts": {
   "first reader": {
-   "link": null,
+   "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
    "reader": "first reader",
-   "reason": "The failing inputs are words over 100 characters (edge-long-word, edge-repeat): llama.cpp's WordPiece loop splits them where the model's tokenizer maps them to [UNK], the defect of FINDINGS N3, here on nomic-embed-text-v1.5 (cosine 0.387); N3's searches found no report.",
-   "verdict": "no report found"
+   "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+   "verdict": "known"
   }
  },
  "where": "box-cpu"

@@ -60,27 +60,22 @@
  "confirm": {
   "attempts": [
    [
-    "edge-long-word",
     "edge-repeat"
    ],
    [
-    "edge-long-word",
     "edge-repeat"
    ],
    [
-    "edge-long-word",
     "edge-repeat"
    ]
   ],
   "state": "confirmed",
   "steady": [
-   "edge-long-word",
    "edge-repeat"
   ]
  },
  "engine": "llamacpp",
  "failing": [
-  "edge-long-word",
   "edge-repeat"
  ],
  "family": "edge",
@@ -102,7 +97,153 @@
    "wrong_texts": 0
   }
  ],
- "id": "9d639ef892c2",
+ "id": "d0d60796ba46",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 21,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.619661002303296,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "direction": [
+      "both ways",
+      "left to right"
+     ]
+    },
+    "lowest_cosine": 0.37079436509938435,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.560026787497918,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.6196649458821505,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "positions": [
+      "the model's own",
+      "straight from 0"
+     ]
+    },
+    "lowest_cosine": 0.619661002303296,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "none"
+     ]
+    },
+    "lowest_cosine": 0.5872198063772581,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first missing"
+     ]
+    },
+    "lowest_cosine": 0.5872037021399136,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first twice"
+     ]
+    },
+    "lowest_cosine": 0.6300396454825165,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last missing"
+     ]
+    },
+    "lowest_cosine": 0.619297991619751,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last twice"
+     ]
+    },
+    "lowest_cosine": 0.6198847395767908,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last three times"
+     ]
+    },
+    "lowest_cosine": 0.620872662020689,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "tokenizer.json alone"
+     ]
+    },
+    "lowest_cosine": 0.619661002303296,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "activation": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.6195820930531271,
+    "visible": false
+   }
+  ]
+ },
  "kind": "",
  "localise": {
   "separates": [
@@ -154,11 +295,13 @@
   ]
  },
  "model": "bge-small",
- "oracle": "T",
+ "oracle": "R",
  "path": "default:default",
  "reproduce": {
-  "detail": "no script is written for a T finding",
-  "shown": null
+  "detail": "width served: 384 expected: 384\nengine against sentence-transformers, cosine: [0.6987508141466815]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/bge-small/llamacpp/repro/d0d60796ba46",
+  "kind": "reference",
+  "shown": true
  },
  "request": {},
  "route": "/v1/embeddings",
@@ -179,69 +322,70 @@
  "source": "results/hunt/runs/laptop/bge-small/llamacpp/default/passes",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T17:36:18Z",
+ "time": "2026-12-20T23:34:21Z",
  "verdict": {
-  "link": null,
+  "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
   "reader": "first reader",
-  "reason": "The failing input shrinks to a 101-character word: llama.cpp's WordPiece loop splits words over 100 characters where the model's tokenizer maps them to [UNK], the cause named for all-MiniLM-L6-v2 (FINDINGS N3); the first 5 reports ranked for this finding describe other things (#34146 GTE support, #11196 a quantize segfault, #22716 granite support), and N3's own searches (40 ranked reports read, 6 hand query strings, 14 more on 2026-12-20) found no report",
-  "verdict": "no report found"
+  "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+  "verdict": "known"
  },
  "verdicts": {
   "first reader": {
-   "link": null,
+   "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
    "reader": "first reader",
-   "reason": "The failing input shrinks to a 101-character word: llama.cpp's WordPiece loop splits words over 100 characters where the model's tokenizer maps them to [UNK], the cause named for all-MiniLM-L6-v2 (FINDINGS N3); the first 5 reports ranked for this finding describe other things (#34146 GTE support, #11196 a quantize segfault, #22716 granite support), and N3's own searches (40 ranked reports read, 6 hand query strings, 14 more on 2026-12-20) found no report",
-   "verdict": "no report found"
+   "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+   "verdict": "known"
   }
  },
  "verify": {
-  "file": "results/hunt/verify/9d639ef892c2.json",
+  "file": "results/hunt/verify/d0d60796ba46.json",
   "match": "every word, best passage",
   "nearest": [
    {
     "number": 34146,
     "passage": "The converter splits the fused `up_gate_proj` tensor into `ffn_up` and `ffn_gate`, and picks the WordPiece or Unigram vocabulary from `tokenizer.json`, as `NomicBertModel` does. The second commit handles older checkpoints that still use the remote-code `NewModel` config: their NTK rope scaling becomes linear scaling with a rescaled base, the same rewrite transformers made when it added `gte`. A checkpoint with a sentence-transformers Dense head (such as stella_en_400M_v5) stops with an error instead of silently losing that layer.",
-    "score": 4.658,
+    "score": 6.051,
     "state": "open",
     "title": "model : add GTE embedding models",
     "url": "https://github.com/ggml-org/llama.cpp/pull/34146"
    },
    {
-    "number": 23252,
-    "passage": "erm14254 2026-05-18T08:53:03Z: > > The HF folder/tokenizer files appear to be fixed before conversion, but the GGUF produced by `convert_hf_to_gguf.py` still tokenizes as if the old/incorrect regex behavior is being used. So it looks like the Gemma4 GGUF tokenizer path is not preserving or reproducing the corrected Transformers tokenizer behavior.\n> \n> The GGUF does not preserve the regex, but rather distills it and other settings into a name via hashing. That name is used to reproduce the correct behavior internally.\n\nThanks, that clarification helps. I may have worded it imprecisely, I don’t",
-    "score": 4.024,
-    "state": "closed",
-    "title": "Eval bug: Gemma4 GGUF tokenizer mismatch with fixed Transformers tokenizer / fix_mistral_regex behavior",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/23252"
-   },
-   {
     "number": 11196,
     "passage": "just try to quantize a model and you'll get the segfault\r\n```shell\r\n❯ docker run --rm -it \\                                    \r\n  -v ./models:/models \\\r\n  ghcr.io/ggerganov/llama.cpp:full \\\r\n  --quantize /models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-f32.gguf /models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-Q4_K_M.gguf Q4_K_M\r\nmain: build = 4460 (ba8a1f9c)\r\nmain: built with cc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0 for x86_64-linux-gnu\r\nmain: quantizing '/models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-f32.gguf' to '/models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-Q4_K_M.gguf' as Q4_K_M\r\nlla",
-    "score": 3.793,
+    "score": 5.052,
     "state": "closed",
     "title": "Misc. bug: Docker Image llama-quantize Segmentation fault",
     "url": "https://github.com/ggml-org/llama.cpp/issues/11196"
    },
    {
-    "number": 9899,
-    "passage": "robbiemu 2024-10-17T21:18:28Z: Just in case it is the tokenizer (which is SentencePiece/BPE but still has tokenizer.model and tokenizer.json) I modified the update script as below and have a GGUF for it now. How do I add it to llama.cpp to test it locally?\r\n\r\n```\r\n#!/usr/bin/env python3\r\n# -*- coding: utf-8 -*-\r\n\r\n# This script downloads the tokenizer models of the specified models from Huggingface and\r\n# generates the get_vocab_base_pre() function for convert_hf_to_gguf.py\r\n#\r\n# This is necessary in order to analyze the type of pre-tokenizer used by the model and\r\n# provide the necessary info",
-    "score": 3.793,
-    "state": "closed",
-    "title": "Bug: imatrix crash - nan detected in blk.1.attn_output.weight",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/9899"
+    "number": 22716,
+    "passage": "gabe-l-hart 2026-05-05T19:10:08Z: I've confirmed that the inference is working as intended. Here was my process:\r\n\r\n## Conversion\r\n\r\n```sh\r\n(cd ~/models && hf download ibm-granite/granite-embedding-97m-multilingual-r2 --local-dir ibm-granite/granite-embedding-97m-multilingual-r2)\r\npython convert_hf_to_gguf.py ~/models/ibm-granite/granite-embedding-97m-multilingual-r2/\r\n```\r\n\r\n## Baseline w/ Sentence Transformers\r\n\r\nI used this script to compare the results of running with `sentence-transformers`\r\n\r\n<details>\r\n<summary>granite_embed.py</summary>\r\n\r\n```py\r\nfrom sentence_transformers import Sente",
+    "score": 3.914,
+    "state": "merged",
+    "title": "Adding support for the granite multilingual embeddings R2 (ibm-granite/granite-embedding-{97,311}m-multilingual-r2 models)",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/22716"
    },
    {
-    "number": 7122,
-    "passage": "ggerganov 2024-05-08T10:32:22Z: The reference HF tokenizer model is listed in the `convert-hf-to-gguf-update.py` script:\r\n\r\nhttps://github.com/ggerganov/llama.cpp/blob/acdce3cdef6fc2f0b7b5623231fd7762c0884d1c/convert-hf-to-gguf-update.py#L56-L71\r\n\r\nFor the BERT model \"bert-bge\", the link is: https://huggingface.co/BAAI/bge-small-en-v1.5/tree/main\r\n\r\nYou can clone that repository and write a Python script that imports `AutoTokenizer` from the `transformers` package and loads the tokenizer model from that repository. This is the reference tokenization that we try to match in `llama.cpp`\r\n\r\nThe `",
-    "score": 3.64,
+    "number": 5423,
+    "passage": "cebtenzzre 2024-02-19T21:42:33Z: > Just tried google bert uncased and raised `NotImplementedError: Architecture \"BertForMaskedLM\" not supported!` I probably miss something here.\r\n> \r\n> another model `NotImplementedError: Architecture \"BertForSequenceClassification\" not supported!`\r\n\r\nThese are BERT models that have been pretrained to create embeddings for individual words, but this PR is for BERT models that have been trained to generate embeddings for entire sentences and paragraphs, and those will not produce good results here.\r\n\r\nThe keyword you are looking for is \"SBert\", or Sentence Trans",
+    "score": 3.914,
+    "state": "merged",
+    "title": "Add support for BERT embedding models",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/5423"
+   },
+   {
+    "number": 14029,
+    "passage": "CISC 2025-06-05T13:09:25Z: See `BertModel` for how they are set:\r\nhttps://github.com/ggml-org/llama.cpp/blob/5e1c3aed4074480f63e914d6c44c93536ed1452a/convert_hf_to_gguf.py#L3700-L3713",
+    "score": 3.854,
     "state": "closed",
-    "title": "Fix NFD computation",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/7122"
+    "title": "llama : support qwen3 rerank and embeddings",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/14029"
    }
   ],
   "terms": [
-   "tokenizer mismatch embedding",
-   "tokenize different transformers",
+   "embedding different sentence-transformers",
+   "embedding wrong results",
+   "embeddings mismatch",
    "BertModel embedding wrong",
    "bge-small-en-v1.5",
    "embedding edge"

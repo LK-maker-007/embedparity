@@ -58,27 +58,22 @@
  "confirm": {
   "attempts": [
    [
-    "edge-long-word",
     "edge-repeat"
    ],
    [
-    "edge-long-word",
     "edge-repeat"
    ],
    [
-    "edge-long-word",
     "edge-repeat"
    ]
   ],
   "state": "confirmed",
   "steady": [
-   "edge-long-word",
    "edge-repeat"
   ]
  },
  "engine": "llamacpp",
  "failing": [
-  "edge-long-word",
   "edge-repeat"
  ],
  "family": "edge",
@@ -100,7 +95,142 @@
    "wrong_texts": 3680
   }
  ],
- "id": "8e3a0390da81",
+ "id": "55d41b02e9ce",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 21,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.16091018285727365,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "direction": [
+      "both ways",
+      "left to right"
+     ]
+    },
+    "lowest_cosine": 0.1739254989798895,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "mean",
+      "cls"
+     ]
+    },
+    "lowest_cosine": 0.1205939637946384,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.10827176336923089,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "none"
+     ]
+    },
+    "lowest_cosine": 0.10456902177012276,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first missing"
+     ]
+    },
+    "lowest_cosine": 0.1232862922232997,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first twice"
+     ]
+    },
+    "lowest_cosine": 0.16766016814761694,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last missing"
+     ]
+    },
+    "lowest_cosine": 0.13306967640092598,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last twice"
+     ]
+    },
+    "lowest_cosine": 0.14755435553033552,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last three times"
+     ]
+    },
+    "lowest_cosine": 0.1351443703594266,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "tokenizer.json alone"
+     ]
+    },
+    "lowest_cosine": 0.16091018285727365,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "activation": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.16089021296649814,
+    "visible": false
+   }
+  ]
+ },
  "kind": "",
  "localise": {
   "separates": [],
@@ -157,11 +287,13 @@
   ]
  },
  "model": "minilm-l6",
- "oracle": "T",
+ "oracle": "R",
  "path": "default:default",
  "reproduce": {
-  "detail": "no script is written for a T finding",
-  "shown": null
+  "detail": "width served: 384 expected: 384\nengine against sentence-transformers, cosine: [0.22883749647473162]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/minilm-l6/llamacpp/repro/55d41b02e9ce",
+  "kind": "reference",
+  "shown": true
  },
  "request": {},
  "route": "/v1/embeddings",
@@ -181,61 +313,70 @@
  },
  "source": "results/hunt/runs/laptop/minilm-l6/llamacpp/default/passes",
  "state": "read",
- "time": "2026-12-17T22:54:54Z",
+ "time": "2026-12-20T23:34:44Z",
  "verdict": {
-  "link": null,
+  "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
   "reader": "first reader",
-  "reason": "llama.cpp splits a word over 100 characters into pieces where the model's WordPiece maps it to [UNK]; the WPM loop has no length cap at v1.2.0 nor at master 80ca635 (2026-12-17T22:02Z). First 40 of 169 to 186 reports read for each oracle: none names it. Closest #32684 (combining marks under strip_accents) and #8029 (speed of a long run of 'a').",
-  "verdict": "no report found"
+  "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+  "verdict": "known"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
+   "reader": "first reader",
+   "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+   "verdict": "known"
+  }
  },
  "verify": {
-  "file": "results/hunt/verify/8e3a0390da81.json",
+  "file": "results/hunt/verify/55d41b02e9ce.json",
   "match": "every word, best passage",
   "nearest": [
    {
-    "number": 7130,
-    "passage": "Adriankhl 2024-05-13T05:04:53Z: Let me summarize the investigation so far\r\n\r\n1. `malloc` 0 size issue:\r\n\r\nWith my OS and PC setting, embedding computation always try to first allocate buffer with 0 size here:\r\n\r\nhttps://github.com/ggerganov/llama.cpp/blob/b6aa6702030320a3d5fbc2508307af0d7c947e40/llama.cpp#L11222\r\n\r\nBecause of `size += TENSOR_ALIGNMENT`, size is always bigger than 0 for cpu backend (not sure if this is the correct behaviour though). So cpu backend can always allocate a buffer successsfully.\r\n\r\nhttps://github.com/ggerganov/llama.cpp/blob/b228aba91ac2cd9eb90e9d423ba1d0d20e0117e2/",
-    "score": 5.053,
-    "state": "closed",
-    "title": "Embedding fails to run on vulkan backend",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/7130"
-   },
-   {
     "number": 5423,
     "passage": "cebtenzzre 2024-02-12T20:21:13Z: @iamlemec I think this PR was merged prematurely - have you tested the output? I am just trying to generate embedding for the sentence \"The quick brown fox jumps over the lazy dog.\" using all-MiniLM-L6-v2 without any quantization (32-bit floating point).\r\n\r\nI am comparing to this sentence-transformers example:\r\n```python\r\nfrom sentence_transformers import SentenceTransformer\r\nmodel = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')\r\nsentences = ['The quick brown fox jumps over the lazy dog.']\r\nembeddings = model.encode(sentences, normalize_embeddin",
-    "score": 4.571,
+    "score": 6.574,
     "state": "merged",
     "title": "Add support for BERT embedding models",
     "url": "https://github.com/ggml-org/llama.cpp/pull/5423"
    },
    {
-    "number": 16474,
-    "passage": "Currently, the embedding example has a very complete flow that works really well with `sentence-transformers/all-MiniLM-L6-v2` and other small models. Unfortunately, it does not work very well with models that are not of the DistilBERT architecture. For example: `all-mpnet-base-v2` performs badly when compared with the Python implementation.",
-    "score": 4.345,
+    "number": 5801,
+    "passage": "model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')\r\nembeddings = model.encode(sentences)\r\nprint(embeddings)\r\n```",
+    "score": 5.989,
     "state": "closed",
-    "title": "Feature Request: Modular tokenizer for embedding",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/16474"
+    "title": "Inconsistent Bert Embedding output from embedding.cpp vs llama.cpp server",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/5801"
    },
    {
     "number": 5403,
     "passage": "../convert-hf-to-gguf.py ../models/sentence-transformers_paraphrase-multilingual-MiniLM-L12-v2/ \r\nNotImplementedError: Architecture \"BertModel\" not supported!",
-    "score": 3.778,
+    "score": 5.908,
     "state": "closed",
     "title": "convert models to gguf: explain how to implement additional model architecture ",
     "url": "https://github.com/ggml-org/llama.cpp/issues/5403"
    },
    {
-    "number": 23252,
-    "passage": "erm14254 2026-05-18T08:53:03Z: > > The HF folder/tokenizer files appear to be fixed before conversion, but the GGUF produced by `convert_hf_to_gguf.py` still tokenizes as if the old/incorrect regex behavior is being used. So it looks like the Gemma4 GGUF tokenizer path is not preserving or reproducing the corrected Transformers tokenizer behavior.\n> \n> The GGUF does not preserve the regex, but rather distills it and other settings into a name via hashing. That name is used to reproduce the correct behavior internally.\n\nThanks, that clarification helps. I may have worded it imprecisely, I don’t",
-    "score": 3.759,
+    "number": 16474,
+    "passage": "Currently, the embedding example has a very complete flow that works really well with `sentence-transformers/all-MiniLM-L6-v2` and other small models. Unfortunately, it does not work very well with models that are not of the DistilBERT architecture. For example: `all-mpnet-base-v2` performs badly when compared with the Python implementation.",
+    "score": 5.489,
     "state": "closed",
-    "title": "Eval bug: Gemma4 GGUF tokenizer mismatch with fixed Transformers tokenizer / fix_mistral_regex behavior",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/23252"
+    "title": "Feature Request: Modular tokenizer for embedding",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/16474"
+   },
+   {
+    "number": 7130,
+    "passage": "Adriankhl 2024-05-13T05:04:53Z: Let me summarize the investigation so far\r\n\r\n1. `malloc` 0 size issue:\r\n\r\nWith my OS and PC setting, embedding computation always try to first allocate buffer with 0 size here:\r\n\r\nhttps://github.com/ggerganov/llama.cpp/blob/b6aa6702030320a3d5fbc2508307af0d7c947e40/llama.cpp#L11222\r\n\r\nBecause of `size += TENSOR_ALIGNMENT`, size is always bigger than 0 for cpu backend (not sure if this is the correct behaviour though). So cpu backend can always allocate a buffer successsfully.\r\n\r\nhttps://github.com/ggerganov/llama.cpp/blob/b228aba91ac2cd9eb90e9d423ba1d0d20e0117e2/",
+    "score": 4.264,
+    "state": "closed",
+    "title": "Embedding fails to run on vulkan backend",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/7130"
    }
   ],
   "terms": [
-   "tokenizer mismatch embedding",
-   "tokenize different transformers",
+   "embedding different sentence-transformers",
+   "embedding wrong results",
+   "embeddings mismatch",
    "BertModel embedding wrong",
    "all-MiniLM-L6-v2",
    "embedding edge"

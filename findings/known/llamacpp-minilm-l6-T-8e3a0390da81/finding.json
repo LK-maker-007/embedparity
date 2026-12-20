@@ -58,22 +58,27 @@
  "confirm": {
   "attempts": [
    [
+    "edge-long-word",
     "edge-repeat"
    ],
    [
+    "edge-long-word",
     "edge-repeat"
    ],
    [
+    "edge-long-word",
     "edge-repeat"
    ]
   ],
   "state": "confirmed",
   "steady": [
+   "edge-long-word",
    "edge-repeat"
   ]
  },
  "engine": "llamacpp",
  "failing": [
+  "edge-long-word",
   "edge-repeat"
  ],
  "family": "edge",
@@ -95,78 +100,150 @@
    "wrong_texts": 3680
   }
  ],
- "id": "e638f4e2262c",
+ "id": "8e3a0390da81",
  "kind": "",
+ "localise": {
+  "separates": [],
+  "table": [
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/embedding",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "--cache-idle-slots=off"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "--cache-prompt=off"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "ollama",
+    "fails": true,
+    "files": "hub",
+    "route": "/api/embed",
+    "setting": "default"
+   }
+  ]
+ },
  "model": "minilm-l6",
- "oracle": "U",
+ "oracle": "T",
  "path": "default:default",
  "reproduce": {
-  "detail": "no script is written for a U finding",
+  "detail": "no script is written for a T finding",
   "shown": null
  },
  "request": {},
  "route": "/v1/embeddings",
  "shrink": {
-  "reason": "U has no smaller case that fails by itself",
-  "unit": null
+  "characters": 102,
+  "detail": {
+   "characters": {
+    "budget": 200,
+    "calls": 200,
+    "minimal": false
+   }
+  },
+  "from": "edge-repeat",
+  "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": "input",
+  "words": 1
  },
  "source": "results/hunt/runs/laptop/minilm-l6/llamacpp/default/passes",
  "state": "read",
- "time": "2026-12-17T22:54:54Z",
+ "time": "2026-12-20T23:34:51Z",
  "verdict": {
-  "link": null,
+  "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
   "reader": "first reader",
-  "reason": "llama.cpp splits a word over 100 characters into pieces where the model's WordPiece maps it to [UNK]; the WPM loop has no length cap at v1.2.0 nor at master 80ca635 (2026-12-17T22:02Z). First 40 of 169 to 186 reports read for each oracle: none names it. Closest #32684 (combining marks under strip_accents) and #8029 (speed of a long run of 'a').",
-  "verdict": "no report found"
+  "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+  "verdict": "known"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": "https://github.com/ggml-org/llama.cpp/pull/32693",
+   "reader": "first reader",
+   "reason": "Re-read 2026-12-21: llama.cpp PR #32693 (open, created 2026-11-20), which fixes issue #32684, 'introduces ... a 100 character word limit to match hf-tokenizers behaviour' in the WordPiece tokenizer. It predates our finding; our searches of 2026-12-17 and 18 missed it because its title is about Hangul and Bengali and the limit is named only in its body.",
+   "verdict": "known"
+  }
  },
  "verify": {
-  "file": "results/hunt/verify/e638f4e2262c.json",
+  "file": "results/hunt/verify/8e3a0390da81.json",
   "match": "every word, best passage",
   "nearest": [
    {
-    "number": 14543,
-    "passage": "ghost 2025-07-09T18:06:43Z: It is not just Qwen, every model I tried same story. Now all-minilm-l6-v2 etc.. It is embedding that is buggy. \nShould return ONE vector, but returns many.\n\ncat ./server-emb\n#!/bin/bash\nLLAMA_BIN=\"llama-cpp-server/build/bin/llama-server\"\nLLAMA_MODEL=\"all-MiniLM-L6-v2.Q4_K_M.gguf\"\nLLAMA_MODEL_PATH=\"/GGUF/emb\"\nLLAMA_OPTS=\"-ngl 0 -c 1024 --mlock --port 8081 --embedding --pooling mean\"\n${LLAMA_BIN} ${LLAMA_OPTS} -m ${LLAMA_MODEL_PATH}/${LLAMA_MODEL} ${@}\n\ncat test-embedding.sh\ncurl -s -X POST http://localhost:8081/embedding \\\n  -H \"Content-Type: application/json\" \\\n  -d",
-    "score": 4.081,
+    "number": 7130,
+    "passage": "Adriankhl 2024-05-13T05:04:53Z: Let me summarize the investigation so far\r\n\r\n1. `malloc` 0 size issue:\r\n\r\nWith my OS and PC setting, embedding computation always try to first allocate buffer with 0 size here:\r\n\r\nhttps://github.com/ggerganov/llama.cpp/blob/b6aa6702030320a3d5fbc2508307af0d7c947e40/llama.cpp#L11222\r\n\r\nBecause of `size += TENSOR_ALIGNMENT`, size is always bigger than 0 for cpu backend (not sure if this is the correct behaviour though). So cpu backend can always allocate a buffer successsfully.\r\n\r\nhttps://github.com/ggerganov/llama.cpp/blob/b228aba91ac2cd9eb90e9d423ba1d0d20e0117e2/",
+    "score": 5.053,
     "state": "closed",
-    "title": "Misc. bug: Embedding/pooling: I receive 10xvector not 1xvector",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/14543"
+    "title": "Embedding fails to run on vulkan backend",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/7130"
    },
    {
     "number": 5423,
     "passage": "cebtenzzre 2024-02-12T20:21:13Z: @iamlemec I think this PR was merged prematurely - have you tested the output? I am just trying to generate embedding for the sentence \"The quick brown fox jumps over the lazy dog.\" using all-MiniLM-L6-v2 without any quantization (32-bit floating point).\r\n\r\nI am comparing to this sentence-transformers example:\r\n```python\r\nfrom sentence_transformers import SentenceTransformer\r\nmodel = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')\r\nsentences = ['The quick brown fox jumps over the lazy dog.']\r\nembeddings = model.encode(sentences, normalize_embeddin",
-    "score": 3.794,
+    "score": 4.571,
     "state": "merged",
     "title": "Add support for BERT embedding models",
     "url": "https://github.com/ggml-org/llama.cpp/pull/5423"
    },
    {
-    "number": 15181,
-    "passage": "victorb 2025-08-09T09:05:42Z: Hmm, seems to still be breaking sometimes, tried to understand why but to no avail. Most of the time, it works perfectly fine, but seems some edge-case breaks it. Running [da67163](https://github.com/ggml-org/llama.cpp/pull/15181/commits/da671637bacecb6ab12336d834f1e57f5488bf3a) right now.\r\n\r\nIf I repeatably use the same weather example maybe 10 times, I end up getting a badly parsed (on llama.cpp's side) maybe once.\r\n\r\nGood run looks like this:\r\n\r\n```rust\r\nChatCompletionResponse {\r\n    choices: [\r\n        Choice {\r\n            message: ResponseMessage {\r\n        ",
-    "score": 3.545,
-    "state": "merged",
-    "title": "gpt-oss: implement harmony parsing",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/15181"
+    "number": 16474,
+    "passage": "Currently, the embedding example has a very complete flow that works really well with `sentence-transformers/all-MiniLM-L6-v2` and other small models. Unfortunately, it does not work very well with models that are not of the DistilBERT architecture. For example: `all-mpnet-base-v2` performs badly when compared with the Python implementation.",
+    "score": 4.345,
+    "state": "closed",
+    "title": "Feature Request: Modular tokenizer for embedding",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/16474"
    },
    {
-    "number": 14029,
-    "passage": "CISC 2025-06-05T13:09:25Z: See `BertModel` for how they are set:\r\nhttps://github.com/ggml-org/llama.cpp/blob/5e1c3aed4074480f63e914d6c44c93536ed1452a/convert_hf_to_gguf.py#L3700-L3713",
-    "score": 3.35,
+    "number": 5403,
+    "passage": "../convert-hf-to-gguf.py ../models/sentence-transformers_paraphrase-multilingual-MiniLM-L12-v2/ \r\nNotImplementedError: Architecture \"BertModel\" not supported!",
+    "score": 3.778,
     "state": "closed",
-    "title": "llama : support qwen3 rerank and embeddings",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/14029"
+    "title": "convert models to gguf: explain how to implement additional model architecture ",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/5403"
    },
    {
-    "number": 7924,
-    "passage": "Finally, the bert-base-uncased `config.json` has its architecture set to `BertForMaskedLM`. But unless I change this to `BertModel` the script will return `ERROR:hf-to-gguf:Model BertForMaskedLM is not supported`.",
-    "score": 3.35,
+    "number": 23252,
+    "passage": "erm14254 2026-05-18T08:53:03Z: > > The HF folder/tokenizer files appear to be fixed before conversion, but the GGUF produced by `convert_hf_to_gguf.py` still tokenizes as if the old/incorrect regex behavior is being used. So it looks like the Gemma4 GGUF tokenizer path is not preserving or reproducing the corrected Transformers tokenizer behavior.\n> \n> The GGUF does not preserve the regex, but rather distills it and other settings into a name via hashing. That name is used to reproduce the correct behavior internally.\n\nThanks, that clarification helps. I may have worded it imprecisely, I don’t",
+    "score": 3.759,
     "state": "closed",
-    "title": "Bug: Error while converting BERT to GGUF: Can not map tensor 'bert.embeddings.LayerNorm.beta'",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/7924"
+    "title": "Eval bug: Gemma4 GGUF tokenizer mismatch with fixed Transformers tokenizer / fix_mistral_regex behavior",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/23252"
    }
   ],
   "terms": [
-   "prompt_tokens usage embedding",
-   "token count embedding",
+   "tokenizer mismatch embedding",
+   "tokenize different transformers",
    "BertModel embedding wrong",
    "all-MiniLM-L6-v2",
    "embedding edge"
