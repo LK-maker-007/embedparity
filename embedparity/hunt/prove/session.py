@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gc
 import json
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -7,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+import torch
 
 from embedparity.core import engines
 from embedparity.core.engines import Served
@@ -93,6 +95,10 @@ class Session:
     def open(self, engine: str, config: Config, files: str) -> Iterator[Served]:
         local = local_copy(self.key, self.snapshot) if files != "hub" else None
         out = self.out / "servers" / folder(f"{engine}-{config_id(config)}-{files}")
+        if self.device.startswith("cuda"):
+            # Blocks the twins freed stay reserved by this process; on a 24 GB card the engine then cannot start
+            gc.collect()
+            torch.cuda.empty_cache()
         before = len(engines.LAUNCHED)
         with served_engine(self.pins, self.entry, engine, self.where, out, config, model_dir=local) as served:
             self.started[repr((engine, config, files))] = (served, engines.LAUNCHED[before:])

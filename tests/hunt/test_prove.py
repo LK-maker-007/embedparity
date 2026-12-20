@@ -1117,3 +1117,24 @@ def test_a_box_hunts_its_share_of_the_models_and_its_cpu_engines_take_half_its_p
     monkeypatch.setattr(hunt_base, "PINS", tmp_path / "hunt.json")
     (tmp_path / "hunt.json").write_text(json.dumps(stored))
     assert hunt_base.hunt_pins()["where"]["box-cpu"] == stored["where"]["laptop"]
+
+
+@pytest.mark.parametrize(("device", "freed"), [("cuda", 1), ("cpu", 0)])
+def test_session_open_frees_cached_gpu_memory_before_an_engine_starts(monkeypatch, tmp_path, device, freed):
+    from embedparity.hunt.prove import session as session_module
+
+    calls = []
+    monkeypatch.setattr(session_module.torch.cuda, "empty_cache", lambda: calls.append("freed"))
+
+    @contextmanager
+    def fake_engine(*args, **kwargs):
+        calls.append("started")
+        yield SimpleNamespace(port=1)
+
+    monkeypatch.setattr(session_module, "served_engine", fake_engine)
+    session = object.__new__(session_module.Session)
+    session.key, session.device, session.out, session.started = "m", device, tmp_path, {}
+    session.pins, session.entry, session.where, session.snapshot = {}, {}, "box", tmp_path
+    with session.open("tei", Config("tei"), "hub"):
+        pass
+    assert calls == ["freed"] * freed + ["started"]
