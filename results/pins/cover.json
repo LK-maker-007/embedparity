@@ -1,0 +1,125 @@
+{
+ "listing": "results/hunt/cover/listing-2026-12-20.json",
+ "built": "2026-12-20",
+ "gpu_bytes": 48305799168.0,
+ "dense_downloads": 421714473,
+ "covered": 0.9564945924917307,
+ "groups": [
+  {
+   "architectures": "BertModel",
+   "downloads": 267996521,
+   "share": 0.6354928231263242,
+   "cumulative": 0.6354928231263242,
+   "pick": {
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "downloads": 143863993,
+    "parameters": 22713728
+   },
+   "dropped": {},
+   "already_pinned": true
+  },
+  {
+   "architectures": "XLMRobertaModel",
+   "downloads": 66005519,
+   "share": 0.15651708259014388,
+   "cumulative": 0.792009905716468,
+   "pick": {
+    "name": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "downloads": 32193313,
+    "parameters": 1135572915.0
+   },
+   "dropped": {},
+   "already_pinned": true
+  },
+  {
+   "architectures": "MPNetForMaskedLM",
+   "downloads": 17475778,
+   "share": 0.04143983457736344,
+   "cumulative": 0.8334497402938315,
+   "pick": {
+    "name": "sentence-transformers/all-mpnet-base-v2",
+    "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+    "downloads": 16202829,
+    "parameters": 109486978
+   },
+   "dropped": {},
+   "already_pinned": true
+  },
+  {
+   "architectures": "GteModel/GteForTokenClassification",
+   "downloads": 16035418,
+   "share": 0.03802434828932229,
+   "cumulative": 0.8714740885831538,
+   "pick": {
+    "name": "Alibaba-NLP/gte-multilingual-base",
+    "revision": "6dde5e2ebcac02a5459a3cf310346901fa1dc8ff",
+    "downloads": 16035418,
+    "parameters": 305369089
+   },
+   "dropped": {},
+   "already_pinned": true
+  },
+  {
+   "architectures": "ModernBertModel",
+   "downloads": 12254981,
+   "share": 0.029059901389725366,
+   "cumulative": 0.9005339899728791,
+   "pick": {
+    "name": "ibm-granite/granite-embedding-small-english-r2",
+    "revision": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+    "downloads": 9484839,
+    "parameters": 47662464
+   },
+   "dropped": {},
+   "already_pinned": true
+  },
+  {
+   "architectures": "NomicBertModel",
+   "downloads": 10444234,
+   "share": 0.024766126535097598,
+   "cumulative": 0.9253001165079767,
+   "pick": {
+    "name": "nomic-ai/nomic-embed-text-v1.5",
+    "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+    "downloads": 8437131,
+    "parameters": 136731648
+   },
+   "dropped": {},
+   "already_pinned": false
+  },
+  {
+   "architectures": "Qwen3ForCausalLM",
+   "downloads": 8592533,
+   "share": 0.020375238579966877,
+   "cumulative": 0.9456753550879435,
+   "pick": {
+    "name": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "downloads": 4773674,
+    "parameters": 595776512
+   },
+   "dropped": {},
+   "already_pinned": true
+  },
+  {
+   "architectures": "GteModel",
+   "downloads": 4562629,
+   "share": 0.010819237403787183,
+   "cumulative": 0.9564945924917307,
+   "pick": {
+    "name": "Alibaba-NLP/gte-large-en-v1.5",
+    "revision": "64398e609b86432f369a09219c102a3eaa1d3c9e",
+    "downloads": 3871362,
+    "parameters": 434139136
+   },
+   "dropped": {},
+   "already_pinned": false
+  }
+ ],
+ "added": [
+  "nomic-embed-text-v1-5",
+  "gte-large-en-v1-5"
+ ]
+}

@@ -169,6 +169,20 @@
    "revision": "bfa3c846ac738e62aa61806ef9112d34acb1dc5a",
    "token_limit": 2048,
    "why": "untested model type among the most downloaded embedding models, 2026-12-17"
+  },
+  {
+   "key": "nomic-embed-text-v1-5",
+   "name": "nomic-ai/nomic-embed-text-v1.5",
+   "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+   "token_limit": 8192,
+   "why": "cover rank 6 of 8, 2026-12-20"
+  },
+  {
+   "key": "gte-large-en-v1-5",
+   "name": "Alibaba-NLP/gte-large-en-v1.5",
+   "revision": "64398e609b86432f369a09219c102a3eaa1d3c9e",
+   "token_limit": 8192,
+   "why": "cover rank 8 of 8, 2026-12-20"
   }
  ],
  "where": {
@@ -259,6 +273,46 @@
     "images": {
      "serve": "ghcr.io/ggml-org/llama.cpp:server-cuda-v1.2.0@sha256:e9f4537d3414ae273e082ca8c75fef8f317d741d4e81a86dc43316c1b2110e33",
      "convert": "ghcr.io/ggml-org/llama.cpp:full-cuda-v1.2.0@sha256:fd6b85f07d65e4b370d543d4ff30417a53bb414f09362eded622a71ab3ba06d5"
+    }
+   }
+  },
+  "box-cpu": {
+   "tei": {
+    "images": {
+     "serve": "ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f"
+    }
+   },
+   "ollama": {
+    "images": {
+     "serve": "docker.io/ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06"
+    },
+    "library": {
+     "minilm-l6": {
+      "name": "all-minilm",
+      "model_layer": "sha256:797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662"
+     },
+     "bge-m3": {
+      "name": "bge-m3",
+      "model_layer": "sha256:daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c"
+     },
+     "bge-large": {
+      "name": "bge-large",
+      "model_layer": "sha256:92b37e50807d951e27ead73c059cf9c3b14941498e37dfde57271e19e6d411df"
+     },
+     "pmpnet": {
+      "name": "paraphrase-multilingual",
+      "model_layer": "sha256:aa99ebfc77f41e752c215353c08bdb22a75d7858a629934fa04f587d3cdee165"
+     },
+     "arctic-l2": {
+      "name": "snowflake-arctic-embed2",
+      "model_layer": "sha256:8c625c9569c3c799f5f9595b5a141f91d224233055608189d66746347c14e613"
+     }
+    }
+   },
+   "llamacpp": {
+    "images": {
+     "serve": "ghcr.io/ggml-org/llama.cpp:server-v1.2.0@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca",
+     "convert": "ghcr.io/ggml-org/llama.cpp:full-v1.2.0@sha256:e3db2e54fd94373e50a1a2b225a6b910a34006e5f670b37ab509bc90944ce1a7"
     }
    }
   }
