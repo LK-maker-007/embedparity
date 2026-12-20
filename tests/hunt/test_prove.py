@@ -1105,7 +1105,8 @@ def test_a_box_hunts_its_share_of_the_models_and_its_cpu_engines_take_half_its_p
     assert ran == ["b", "d"]
     monkeypatch.setattr(hunt_base.os, "cpu_count", lambda: 32)
     assert hunt_base.run_limits(False, "box-cpu") == ("--cpuset-cpus", "0-15")
-    assert hunt_base.run_limits(False) == hunt_base.LAPTOP_LIMITS and hunt_base.run_limits(True) == ("--gpus", "all")
+    assert hunt_base.run_limits(False) == hunt_base.LAPTOP_LIMITS
+    assert hunt_base.run_limits(True) == ("--gpus", "all", "-e", "NVIDIA_DISABLE_REQUIRE=1")
     stored = {"where": {"laptop": {"tei": {"images": {"serve": "x@sha256:1"}}}}, "models": []}
     monkeypatch.setattr(hunt_base, "PINS", tmp_path / "hunt.json")
     (tmp_path / "hunt.json").write_text(json.dumps(stored))

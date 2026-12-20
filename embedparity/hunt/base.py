@@ -161,7 +161,7 @@ def cpu_limits(where: str) -> tuple[str, ...]:
 
 
 def run_limits(gpu: bool, where: str = "laptop") -> tuple[str, ...]:
-    return ("--gpus", "all") if gpu else cpu_limits(where)
+    return engines.GPU_ARGS if gpu else cpu_limits(where)
 
 
 def save_oracles(path: Path, oracles: dict[str, Any]) -> None:

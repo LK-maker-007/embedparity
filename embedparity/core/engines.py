@@ -31,7 +31,10 @@ HEALTH = {"tei": "/health", "vllm": "/health", "sglang": "/health", "ollama": "/
 # The one change each engine needs to return a vector for every SciFact input (DESIGN-PHASE3 section 4)
 EXTRA_BODY: dict[str, dict[str, Any]] = {"vllm": {"truncate_prompt_tokens": -1}}
 # The box runs every container on its GPU without limits; the laptop's CPU run (step S5) sets these instead
-RUN_ARGS: tuple[str, ...] = ("--gpus", "all")
+# The 4090 hosts' container runtime refuses vLLM v0.35.0's "cuda>=13.2" label on their CUDA 13.0 driver, which the
+# L40S hosts with the same driver do not check; this switches off only that label check (FINDINGS P21)
+GPU_ARGS: tuple[str, ...] = ("--gpus", "all", "-e", "NVIDIA_DISABLE_REQUIRE=1")
+RUN_ARGS: tuple[str, ...] = GPU_ARGS
 LIMIT_ARGS: tuple[str, ...] = ()
 HEALTH_TIMEOUT_S = 1800.0
 # A server that answered once and then answers none of this many 10 s probes has hung, as SGLang did (FINDINGS M57)
