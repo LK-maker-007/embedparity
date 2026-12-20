@@ -101,7 +101,10 @@ def main() -> None:
         args.macros.write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()), encoding="utf-8")
     if args.tex:
         lines = [r"\begin{tabular}{l" + "r" * (len(shown) + 2) + "}", r"\toprule"]
-        lines.append("engine & " + " & ".join(v.replace("-", " ") for v in shown) + r" & all & proven \\")
+        # A finding read but left without a verdict is shown as such, not as unread
+        labels = {"not-read": "no verdict"}
+        header = " & ".join(labels.get(v, v.replace("-", " ")) for v in shown)
+        lines.append("engine & " + header + r" & all & proven \\")
         lines.append(r"\midrule")
         for engine in ENGINES:
             cells = [str(table[engine][v]) for v in shown]
