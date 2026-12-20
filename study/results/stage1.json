@@ -52,6 +52,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 5483,
+   "printed": {
+    "change": 0.0001,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0001460791694628381,
    "published": 0.64508,
    "share_lost": -0.00022645124552433512
@@ -63,6 +68,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 5483,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0,
    "published": 0.64508,
    "share_lost": -0.0
@@ -82,6 +92,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": -0.0004,
+    "p": 0.5,
+    "p_holm": 1.0
+   },
    "loss": 0.00044471845315065435,
    "published": 0.64508,
    "share_lost": 0.0006894004668423364
@@ -93,6 +108,11 @@
    "p_holm": 1.0,
    "below_tau": 3680,
    "texts": 5483,
+   "printed": {
+    "change": 0.0088,
+    "p": 0.907,
+    "p_holm": 1.0
+   },
    "loss": -0.008796728142883833,
    "published": 0.64508,
    "share_lost": -0.013636646838971653
@@ -104,6 +124,11 @@
    "p_holm": 1.0,
    "below_tau": 26,
    "texts": 10429,
+   "printed": {
+    "change": -0.0003,
+    "p": 0.125,
+    "p_holm": 1.0
+   },
    "loss": 0.00026791423640285325,
    "published": 0.64366,
    "share_lost": 0.0004162356467744667
@@ -115,6 +140,11 @@
    "p_holm": 1.0,
    "below_tau": 3,
    "texts": 5483,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0,
    "published": 0.64366,
    "share_lost": -0.0
@@ -134,6 +164,11 @@
    "p_holm": 1.0,
    "below_tau": 145,
    "texts": 10429,
+   "printed": {
+    "change": 0.0001,
+    "p": 0.535,
+    "p_holm": 1.0
+   },
    "loss": -5.461146011731736e-05,
    "published": 0.64366,
    "share_lost": -8.484519795748897e-05
@@ -152,7 +187,12 @@
    "p": 1.0,
    "p_holm": 1.0,
    "below_tau": 5,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   }
   },
   "mpnet/vllm": {
    "status": "refused",
@@ -184,7 +224,12 @@
    "p": 0.5,
    "p_holm": 1.0,
    "below_tau": 0,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0011,
+    "p": 0.5,
+    "p_holm": 1.0
+   }
   },
   "gte-ml/vllm": {
    "status": "refused",
@@ -217,6 +262,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 5483,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -1.3527030971849005e-05,
    "published": 0.75494,
    "share_lost": -1.7918021262416886e-05
@@ -228,6 +278,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 5483,
+   "printed": {
+    "change": -0.0034,
+    "p": 0.055,
+    "p_holm": 1.0
+   },
    "loss": 0.003421640991462364,
    "published": 0.75494,
    "share_lost": 0.004532335008692563
@@ -247,6 +302,11 @@
    "p_holm": 1.0,
    "below_tau": 1,
    "texts": 5483,
+   "printed": {
+    "change": 0.0005,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.00045024586201539206,
    "published": 0.75494,
    "share_lost": -0.0005963995311089517
@@ -257,7 +317,12 @@
    "p": 0.5,
    "p_holm": 1.0,
    "below_tau": 0,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0004,
+    "p": 0.5,
+    "p_holm": 1.0
+   }
   },
   "nomic-embed-text-v1-5/vllm": {
    "status": "served",
@@ -265,7 +330,12 @@
    "p": 0.5,
    "p_holm": 1.0,
    "below_tau": 0,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0004,
+    "p": 0.5,
+    "p_holm": 1.0
+   }
   },
   "nomic-embed-text-v1-5/sglang": {
    "status": "refused",
@@ -281,7 +351,12 @@
    "p": 0.5,
    "p_holm": 1.0,
    "below_tau": 0,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0,
+    "p": 0.5,
+    "p_holm": 1.0
+   }
   },
   "qwen3-06b/tei": {
    "status": "served",
@@ -289,7 +364,12 @@
    "p": 1.0,
    "p_holm": 1.0,
    "below_tau": 0,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   }
   },
   "qwen3-06b/vllm": {
    "status": "served",
@@ -297,7 +377,12 @@
    "p": 0.25,
    "p_holm": 1.0,
    "below_tau": 0,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0001,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   "qwen3-06b/sglang": {
    "status": "served",
@@ -305,7 +390,12 @@
    "p": 0.001953125,
    "p_holm": 0.078125,
    "below_tau": 0,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0037,
+    "p": 0.002,
+    "p_holm": 0.08
+   }
   },
   "qwen3-06b/llamacpp": {
    "status": "served",
@@ -313,7 +403,12 @@
    "p": 0.125,
    "p_holm": 1.0,
    "below_tau": 1,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0015,
+    "p": 0.125,
+    "p_holm": 1.0
+   }
   },
   "gte-large-en-v1-5/tei": {
    "status": "served",
@@ -321,7 +416,12 @@
    "p": 0.25,
    "p_holm": 1.0,
    "below_tau": 61,
-   "texts": 5483
+   "texts": 5483,
+   "printed": {
+    "change": -0.0003,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   "gte-large-en-v1-5/vllm": {
    "status": "refused",
@@ -354,6 +454,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0,
    "published": 0.71273,
    "share_lost": -0.0
@@ -365,6 +470,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0001,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0001460791694628381,
    "published": 0.71273,
    "share_lost": -0.00020495723410385153
@@ -384,6 +494,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 5483,
+   "printed": {
+    "change": -0.0,
+    "p": 0.5,
+    "p_holm": 1.0
+   },
    "loss": 4.8116270405825225e-05,
    "published": 0.71273,
    "share_lost": 6.750981494510576e-05
@@ -395,6 +510,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0022,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0021653421759280644,
    "published": 0.74345,
    "share_lost": -0.0029125592520385557
@@ -406,6 +526,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0,
    "published": 0.74345,
    "share_lost": -0.0
@@ -417,6 +542,11 @@
    "p_holm": 0.0004199958000419996,
    "below_tau": 10429,
    "texts": 10429,
+   "printed": {
+    "change": -0.3521,
+    "p": 0.0,
+    "p_holm": 0.0
+   },
    "loss": 0.3520548552297705,
    "published": 0.74345,
    "share_lost": 0.473542074422988
@@ -428,6 +558,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 5483,
+   "printed": {
+    "change": 0.0024,
+    "p": 0.969,
+    "p_holm": 1.0
+   },
    "loss": -0.002351510504636337,
    "published": 0.74345,
    "share_lost": -0.0031629706162301925
@@ -439,6 +574,11 @@
    "p_holm": 1.0,
    "below_tau": 8,
    "texts": 10429,
+   "printed": {
+    "change": 0.0001,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -5.95615218253485e-05,
    "published": 0.74644,
    "share_lost": -7.979411851635563e-05
@@ -450,6 +590,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0001,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -5.95615218253485e-05,
    "published": 0.74644,
    "share_lost": -7.979411851635563e-05
@@ -461,6 +606,11 @@
    "p_holm": 0.0004199958000419996,
    "below_tau": 10429,
    "texts": 10429,
+   "printed": {
+    "change": -0.4492,
+    "p": 0.0,
+    "p_holm": 0.0
+   },
    "loss": 0.4491961086167062,
    "published": 0.74644,
    "share_lost": 0.601784615798599
@@ -472,6 +622,11 @@
    "p_holm": 1.0,
    "below_tau": 7,
    "texts": 10429,
+   "printed": {
+    "change": -0.0002,
+    "p": 0.5,
+    "p_holm": 1.0
+   },
    "loss": 0.00017151661793000797,
    "published": 0.74644,
    "share_lost": 0.00022977951065056531
@@ -483,6 +638,11 @@
    "p_holm": 1.0,
    "below_tau": 2,
    "texts": 5483,
+   "printed": {
+    "change": 0.0001,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -5.95615218253485e-05,
    "published": 0.74644,
    "share_lost": -7.979411851635563e-05
@@ -494,6 +654,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0001,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0001369584265153717,
    "published": 0.67585,
    "share_lost": -0.0002026461885261104
@@ -505,6 +670,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -4.675013076559357e-05,
    "published": 0.67585,
    "share_lost": -6.917234706753507e-05
@@ -532,6 +702,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": -0.0002,
+    "p": 0.125,
+    "p_holm": 1.0
+   },
    "loss": 0.00018901345232330853,
    "published": 0.70196,
    "share_lost": 0.00026926527483518795
@@ -543,6 +718,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0,
    "published": 0.70196,
    "share_lost": -0.0
@@ -570,6 +750,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": -0.0017,
+    "p": 0.25,
+    "p_holm": 1.0
+   },
    "loss": 0.0017104930255997135,
    "published": 0.503,
    "share_lost": 0.0034005825558642414
@@ -581,6 +766,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": 0.0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
    "loss": -0.0,
    "published": 0.503,
    "share_lost": -0.0
@@ -600,6 +790,11 @@
    "p_holm": 1.0,
    "below_tau": 0,
    "texts": 10429,
+   "printed": {
+    "change": -0.0017,
+    "p": 0.25,
+    "p_holm": 1.0
+   },
    "loss": 0.0017104930255997135,
    "published": 0.503,
    "share_lost": 0.0034005825558642414
@@ -619,6 +814,11 @@
    "p_holm": 1.0,
    "below_tau": 57,
    "texts": 10429,
+   "printed": {
+    "change": -0.0,
+    "p": 0.5,
+    "p_holm": 1.0
+   },
    "loss": 4.6977487414599324e-05,
    "published": 0.70896,
    "share_lost": 6.626253584771965e-05
@@ -630,6 +830,11 @@
    "p_holm": 1.0,
    "below_tau": 14,
    "texts": 10429,
+   "printed": {
+    "change": -0.0001,
+    "p": 0.5,
+    "p_holm": 1.0
+   },
    "loss": 8.956803267764898e-05,
    "published": 0.70896,
    "share_lost": 0.00012633721603143896
@@ -649,6 +854,11 @@
    "p_holm": 1.0,
    "below_tau": 120,
    "texts": 10429,
+   "printed": {
+    "change": -0.001,
+    "p": 0.375,
+    "p_holm": 1.0
+   },
    "loss": 0.0009908492844691882,
    "published": 0.70896,
    "share_lost": 0.0013976095752499269
@@ -948,8 +1158,8 @@
     "sha256": "9b0c64ac85e958e68bab37c7852cb8dc43655c739ec86b83620deeba07694645"
    }
   ],
-  "commit": "84e5cf6c2095f1fa4d78e95c01a6401a4db0ae6d",
-  "now": "2026-12-20T22:49:00+00:00",
+  "commit": "19b16c030e05f9c663be762f13ee15afa1bd875d",
+  "now": "2026-12-20T22:50:20+00:00",
   "osaudit": "0.8.2"
  }
 }

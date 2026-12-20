@@ -21,6 +21,11 @@
   "llamacpp": 512,
   "scifact_change": 0.009063412876586015
  },
+ "printed": {
+  "coverage_share": 0.9565,
+  "length_change": 0.0091,
+  "pooling_p": 0.83
+ },
  "provenance": {
   "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
   "command": [
@@ -65,8 +70,8 @@
     "sha256": "358d7da72249f2d9315cf0abb4c00e3c75195fc3eb8f4cce2468fa06299b2f84"
    }
   ],
-  "commit": "84e5cf6c2095f1fa4d78e95c01a6401a4db0ae6d",
-  "now": "2026-12-20T22:49:13+00:00",
+  "commit": "19b16c030e05f9c663be762f13ee15afa1bd875d",
+  "now": "2026-12-20T22:50:33+00:00",
   "osaudit": "0.8.2"
  }
 }
