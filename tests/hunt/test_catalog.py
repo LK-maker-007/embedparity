@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from embedparity.hunt.ledger import LEDGER, append
+from embedparity.hunt.ledger import LEDGER, append, latest
 from embedparity.hunt.triage import catalog
 
 BASE = {"engine": "tei", "model": "m", "where": "laptop", "oracle": "R", "path": "default:default", "family": "edge"}
@@ -41,23 +41,51 @@ def test_every_finding_is_kept_once_and_sorted_by_its_verdict(tmp_path: Path) ->
     assert [p.name for p in copied.iterdir()] == ["repro.sh"]
     entry = json.loads((copied.parent / "finding.json").read_text())
     assert entry["reproduce"]["shown"] is True and entry["failing"] == ["w"]
-    # One reader's verdict signed later on the laptop moves the box's finding, but not yet to its verdict
+    # One reader's verdict, signed later on the laptop, files the box's finding under it
     first = {"verdict": "known", "reader": "r", "reason": "x", "link": "L"}
     append(laptop / LEDGER, "c1", "read", verdict=first)
     catalog.build([laptop, box], tmp_path / "again")
-    assert (tmp_path / "again" / "one-reader" / "sglang-m-P-alone-c1").is_dir()
+    moved = tmp_path / "again" / "known" / "sglang-m-P-alone-c1"
+    assert moved.is_dir() and not (tmp_path / "again" / "not-read" / "sglang-m-P-alone-c1").exists()
     assert "| r: L |" in (tmp_path / "again" / "README.md").read_text()
-    # A second reader who agrees makes it final; one who does not makes it disputed
-    second = {**first, "reader": "s"}
-    append(laptop / LEDGER, "c1", "read", verdict=second, verdicts={"r": first, "s": second})
-    catalog.build([laptop, box], tmp_path / "agreed")
-    moved = tmp_path / "agreed" / "known" / "sglang-m-P-alone-c1"
-    assert moved.is_dir() and not (tmp_path / "agreed" / "not-read" / "sglang-m-P-alone-c1").exists()
-    assert "| r, s: L |" in (tmp_path / "agreed" / "README.md").read_text()
-    other = {**second, "verdict": "no report found"}
+    # Two readers who differ make it disputed
+    other = {**first, "reader": "s", "verdict": "no report found"}
     append(laptop / LEDGER, "c1", "read", verdict=other, verdicts={"r": first, "s": other})
     catalog.build([laptop, box], tmp_path / "split")
     assert (tmp_path / "split" / "disputed" / "sglang-m-P-alone-c1").is_dir()
+
+
+def test_only_the_maintainers_answer_makes_a_finding_new(tmp_path: Path) -> None:
+    laptop, box = ledgers(tmp_path)
+    read = {"verdict": "no report found", "reader": "r", "reason": "x", "link": None}
+    append(laptop / LEDGER, "a1", "read", verdict=read)
+    catalog.build([laptop, box], tmp_path / "read")
+    assert (tmp_path / "read" / "no-report-found" / "tei-m-R-a1").is_dir()
+    steps = [
+        ("reported", None, "reported"),
+        ("confirmed", "Thanks, this is a bug.", "confirmed-new"),
+        ("duplicate", "Same as #12.", "known"),
+    ]
+    for state, quote, folder in steps:
+        append(laptop / LEDGER, "a1", "upstream", upstream={"state": state, "link": "https://x/1", "quote": quote})
+        catalog.build([laptop, box], tmp_path / state)
+        assert (tmp_path / state / folder / "tei-m-R-a1").is_dir(), state
+    shown = (tmp_path / "duplicate" / "README.md").read_text()
+    assert '| upstream duplicate: https://x/1 "Same as #12." |' in shown
+
+
+def test_the_upstream_command_needs_the_maintainers_words(tmp_path: Path, monkeypatch) -> None:
+    from embedparity.hunt import __main__ as hunt_main
+
+    monkeypatch.setattr(hunt_main, "ROOT", tmp_path)
+    append(tmp_path / LEDGER, "a1", "found", **BASE, failing=["x"])
+    with pytest.raises(SystemExit, match="needs --quote"):
+        hunt_main.main(["upstream", "a1", "confirmed", "--link", "https://x/1"])
+    with pytest.raises(SystemExit, match="not in the ledger"):
+        hunt_main.main(["upstream", "zz", "reported", "--link", "https://x/1"])
+    hunt_main.main(["upstream", "a1", "reported", "--link", "https://x/1"])
+    hunt_main.main(["upstream", "a1", "confirmed", "--link", "https://x/1", "--quote", "Confirmed."])
+    assert catalog.verdict_folder(latest(tmp_path / LEDGER)["a1"]) == "confirmed-new"
 
 
 def test_the_same_ledgers_give_the_same_files(tmp_path: Path) -> None:

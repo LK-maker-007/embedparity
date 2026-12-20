@@ -14,19 +14,26 @@ FOLDERS = {
     "by design": "by-design",
     "false alarm": "false-alarm",
 }
+# DESIGN-HUNT 14.18.3: the maintainers' answer outranks the reader, and only theirs makes a finding new
+UPSTREAM = {
+    "confirmed": "confirmed-new",
+    "reported": "reported",
+    "duplicate": "known",
+    "by design": "by-design",
+    "not a bug": "false-alarm",
+}
 ORDER = (
+    "confirmed-new",
+    "reported",
     "no-report-found",
     "known",
     "by-design",
     "false-alarm",
     "disputed",
-    "one-reader",
     "not-read",
     "not-confirmed",
     "dismissed",
 )
-# DESIGN-HUNT 14.18.3: a verdict is final when this many readers signed it and all said the same
-READERS = 2
 SCRIPT_LIMIT = 1 << 20
 
 
@@ -50,12 +57,12 @@ def readings(entry: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def verdict_folder(entry: Mapping[str, Any]) -> str:
-    said = readings(entry)
-    verdicts = {reading.get("verdict") for reading in said.values()}
+    answer = (entry.get("upstream") or {}).get("state")
+    if answer in UPSTREAM:
+        return UPSTREAM[answer]
+    verdicts = {reading.get("verdict") for reading in readings(entry).values()}
     if len(verdicts) > 1:
         return "disputed"
-    if said and len(said) < READERS:
-        return "one-reader"
     read = next(iter(verdicts), None)
     if read in FOLDERS:
         return FOLDERS[read]
@@ -101,6 +108,15 @@ def _row(name: str, folder: str, entry: Mapping[str, Any]) -> str:
     shown = (entry.get("reproduce") or {}).get("shown")
     read = entry.get("verdict") or {}
     readers = ", ".join(sorted(readings(entry)))
+    answer = entry.get("upstream")
+    if answer:
+        verdict = f"upstream {answer['state']}: {answer['link']}" + (
+            f' "{answer["quote"]}"' if answer.get("quote") else ""
+        )
+    else:
+        verdict = (f"{readers}: " if readers else "") + (
+            read.get("link") or read.get("reason") or entry.get("reason") or "-"
+        )
     cells = [
         f"[{name}]({folder}/{name}/)",
         f"{entry.get('engine')} {entry.get('model')} {entry.get('where')}",
@@ -110,8 +126,7 @@ def _row(name: str, folder: str, entry: Mapping[str, Any]) -> str:
         json.dumps(cause) if cause else ", ".join(separates or []) or "-",
         {True: "yes", False: "no"}.get(shown, "-"),
         _harm(entry),
-        (f"{readers}: " if readers else "")
-        + (read.get("link") or read.get("reason") or entry.get("reason") or "-").replace("|", "/"),
+        verdict.replace("|", "/"),
     ]
     return "| " + " | ".join(cells) + " |"
 

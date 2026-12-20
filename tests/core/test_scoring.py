@@ -161,3 +161,39 @@ def test_compare_rejects_mismatched_scores(tiny_scifact, tmp_path: Path) -> None
         compare(ref, shorter)
     with pytest.raises(ValueError, match="Per-query"):
         compare(ref, missing)
+
+
+def test_every_split_and_subset_is_scored_by_the_tasks_own_measure(monkeypatch, tmp_path: Path) -> None:
+    import mteb
+    from datasets import Dataset
+
+    task = mteb.get_task("StatcanDialogueDatasetRetrieval")
+    corpus = Dataset.from_dict({"id": ["d1", "d2", "d3"], "title": ["", "", ""], "text": ["alpha", "beta", "gamma"]})
+    queries = Dataset.from_dict({"id": ["q1", "q2"], "text": ["alpha y", "beta"]})
+    split = {"corpus": corpus, "queries": queries, "relevant_docs": {"q1": {"d1": 1}, "q2": {"d3": 1}}}
+    task.dataset = {
+        subset: {name: {**split, "top_ranked": None} for name in ("dev", "test")} for subset in task.hf_subsets
+    }
+    task.data_loaded = True
+    asked = []
+    monkeypatch.setattr(mteb, "get_task", lambda name, **kwargs: asked.append(kwargs) or task)
+    keys = [
+        ("query", "alpha y"),
+        ("query", "beta"),
+        ("document", "alpha"),
+        ("document", "beta"),
+        ("document", "gamma"),
+    ]
+    vectors = dict(zip(keys, unit_rows(np.random.default_rng(1), len(keys)), strict=True))
+    vectors[("query", "alpha y")] = vectors[("document", "alpha")]
+    vectors[("query", "beta")] = vectors[("document", "beta")]
+
+    got = score(
+        CachedEncoder(vectors, "embedparity/test"), "StatcanDialogueDatasetRetrieval", tmp_path / "s", ["english"]
+    )
+
+    assert asked == [{"hf_subsets": ["english"]}]
+    pairs = [f"{split}/{subset}" for split in ("dev", "test") for subset in task.hf_subsets]
+    assert set(got.per_query) == {f"{pair}/{qid}" for pair in pairs for qid in ("q1", "q2")}
+    # Recall at 10 of three documents finds every relevant one; nDCG would not be 1 for q2, whose match ranks low
+    assert all(value == 1.0 for value in got.per_query.values()) and got.main_score == 1.0

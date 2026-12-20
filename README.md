@@ -12,7 +12,7 @@ A silent bug returns HTTP 200 with a wrong vector. Nothing in a log shows it; se
 2. **Judge.** Oracles compare each vector with the reference, with the engine's own other answers for the same text, and with what the engine reports about its settings. The engine runs at the number type it picks by itself; how far that type rounds is measured on the default run and sets the pair's tolerance, so rounding is not reported as a bug.
 3. **Prove.** Each failure is replayed on three fresh servers, or as the whole sequence when the fault needs earlier requests. It is then shrunk to the smallest input or sequence that still fails, located among the engine's paths, and explained by changing the reference until it returns the engine's vectors: the changes tried come from the model's own files, the options sentence-transformers and transformers offer, and the values a thousand published models give each config field. Last, it is turned into a script that starts the server and shows the fault.
 4. **Measure harm.** nDCG@10 on SciFact against the reference, with a paired sign-flip test and a bootstrap interval, by cosine and, where vector lengths are off, by dot product.
-5. **Triage.** It searches the engine's issues, pull requests and review comments with words taken from the finding itself (the model, the cause's setting, the error line, the input), and ranks the reports by their best passage. Two people read them and each signs a verdict: known, by design, false alarm, or no report found. A verdict counts only when both agree.
+5. **Triage.** It searches the engine's issues, pull requests and review comments with words taken from the finding itself (the model, the cause's setting, the error line, the input), and ranks the reports by their best passage. A reader reads them and signs a verdict: known, by design, false alarm, or no report found. Every verdict keeps the search terms and the reports it read. A finding counts as new only when the engine's maintainers confirm it; their answer is recorded with `python -m embedparity.hunt upstream`.
 
 ## What is written by hand
 
@@ -25,7 +25,7 @@ The hunter's code holds no check written for a known bug, and no list of models 
 - each engine's adapter: its routes, reply shapes and the request field that turns normalisation off;
 - the thresholds: tau = 0.9999, the rounding margin, the request limits;
 - the first study's calibration (`embedparity/v1/`), which used TEI's tanh GELU as a known control;
-- the final verdict on each finding, signed by two people.
+- the verdict on each finding, signed by one reader; whether a finding is new is the maintainers' call.
 
 ## Layout
 
@@ -39,7 +39,7 @@ The hunter's code holds no check written for a known bug, and no list of models 
 | `embedparity/hunt/commands/` | one module per stage of the command line |
 | `embedparity/v1/` | the first study, kept as the baseline and for its controls |
 | `session/` | building, launching, pulling and watching a rented GPU machine |
-| `tests/` | the same split as the code; every oracle fires on a planted fault before it meets a real engine |
+| `tests/` | the same split as the code; a fake server walks our own code through every oracle and proof step, and is never evidence that the hunter finds bugs |
 | `findings/` | every finding the hunter has made, one folder each, sorted by verdict |
 
 ## Findings

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -18,6 +18,12 @@ if TYPE_CHECKING:
 MAIN_SCORE_TOLERANCE = 5e-6
 EXACT_SIGN_FLIP_LIMIT = 20
 _CHUNK_ROWS = 4096
+# The main scores of the retrieval tasks harm uses, as pytrec_eval measures and reports them
+METRICS = {
+    "ndcg_at_10": ("ndcg_cut.10", "ndcg_cut_10"),
+    "ndcg_at_1": ("ndcg_cut.1", "ndcg_cut_1"),
+    "recall_at_10": ("recall.10", "recall_10"),
+}
 
 
 @dataclass(frozen=True)
@@ -35,19 +41,24 @@ class Comparison:
     mean_delta: float
 
 
-def per_query_ndcg(
-    results: Mapping[str, Mapping[str, float]], qrels: Mapping[str, Mapping[str, int]]
+def per_query_metric(
+    results: Mapping[str, Mapping[str, float]], qrels: Mapping[str, Mapping[str, int]], main: str = "ndcg_at_10"
 ) -> dict[str, float]:
+    if main not in METRICS:
+        raise ValueError(f"No per-query measure for the main score {main}")
+    measure, key = METRICS[main]
     # The same pytrec_eval call MTEB makes, so the mean reproduces its main score before rounding
-    evaluator = pytrec_eval.RelevanceEvaluator({qid: dict(docs) for qid, docs in qrels.items()}, {"ndcg_cut.10"})
+    evaluator = pytrec_eval.RelevanceEvaluator({qid: dict(docs) for qid, docs in qrels.items()}, {measure})
     scores = evaluator.evaluate({qid: dict(docs) for qid, docs in results.items()})
-    return {qid: values["ndcg_cut_10"] for qid, values in scores.items()}
+    return {qid: values[key] for qid, values in scores.items()}
 
 
-def score(encoder: CachedEncoder | ReplayEncoder, task_name: str, out_dir: Path) -> TaskScore:
+def score(
+    encoder: CachedEncoder | ReplayEncoder, task_name: str, out_dir: Path, hf_subsets: Sequence[str] | None = None
+) -> TaskScore:
     if out_dir.exists():
         raise FileExistsError(f"Refusing to reuse {out_dir}")
-    task = mteb.get_task(task_name)
+    task = mteb.get_task(task_name) if hf_subsets is None else mteb.get_task(task_name, hf_subsets=list(hf_subsets))
     # Loaded here, not inside evaluate, so MTEB keeps the filtered relevant documents afterwards
     task.load_data()
     calls_before = encoder.calls
@@ -65,10 +76,15 @@ def score(encoder: CachedEncoder | ReplayEncoder, task_name: str, out_dir: Path)
         raise RuntimeError(f"{task_name} finished without calling encode")
     if len(result.task_results) != 1:
         raise RuntimeError(f"Expected one task result for {task_name}, got {len(result.task_results)}")
-    split_scores = result.task_results[0].scores["test"]
-    if len(split_scores) != 1:
-        raise RuntimeError(f"Expected one test subset for {task_name}, got {len(split_scores)}")
-    main_score = float(split_scores[0]["main_score"])
+    pairs = [
+        (split, str(entry["hf_subset"]), float(entry["main_score"]))
+        for split, entries in sorted(result.task_results[0].scores.items())
+        for entry in entries
+    ]
+    if not pairs:
+        raise RuntimeError(f"{task_name} returned no scores")
+    # Over several splits or subsets the task's score is their mean, as MTEB averages subsets
+    main_score = float(np.mean([main for _, _, main in pairs]))
 
     predictions_path = out_dir / f"{task_name}_predictions.json"
     if not predictions_path.exists() or predictions_path.stat().st_mtime_ns < started_ns:
@@ -76,14 +92,19 @@ def score(encoder: CachedEncoder | ReplayEncoder, task_name: str, out_dir: Path)
 
     per_query = None
     if isinstance(task, AbsTaskRetrieval):
-        results = json.loads(predictions_path.read_text(encoding="utf-8"))["default"]["test"]
-        qrels = task.dataset["default"]["test"]["relevant_docs"]
-        per_query = per_query_ndcg(results, qrels)
-        mean = sum(per_query.values()) / len(per_query)
-        if abs(mean - main_score) > MAIN_SCORE_TOLERANCE:
-            raise RuntimeError(
-                f"Per-query nDCG@10 mean {mean} differs from MTEB's main score {main_score} for {task_name}"
-            )
+        saved = json.loads(predictions_path.read_text(encoding="utf-8"))
+        per_query = {}
+        for split, subset, main in pairs:
+            qrels = task.dataset[subset][split]["relevant_docs"]
+            got = per_query_metric(saved[subset][split], qrels, task.metadata.main_score)
+            mean = sum(got.values()) / len(got)
+            if abs(mean - main) > MAIN_SCORE_TOLERANCE:
+                raise RuntimeError(
+                    f"Per-query {task.metadata.main_score} mean {mean} differs from MTEB's main score {main} "
+                    f"for {task_name} {subset} {split}"
+                )
+            prefix = f"{split}/{subset}/" if len(pairs) > 1 else ""
+            per_query.update({prefix + qid: value for qid, value in got.items()})
     return TaskScore(task_name, main_score, per_query, predictions_path)
 
 

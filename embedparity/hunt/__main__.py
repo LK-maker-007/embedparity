@@ -25,7 +25,6 @@ from embedparity.hunt.commands.prepare import (
 from embedparity.hunt.commands.prove import run_harm, run_prove
 from embedparity.hunt.commands.report import run_verify, show
 from embedparity.hunt.ledger import LEDGER, append, latest
-from embedparity.hunt.prove import harm
 from embedparity.hunt.triage import catalog, verify
 
 
@@ -135,6 +134,11 @@ def main(argv: list[str] | None = None) -> None:
     verdict.add_argument("--reader", required=True)
     verdict.add_argument("--reason", required=True)
     verdict.add_argument("--link", default=None)
+    upstream = commands.add_parser("upstream")
+    upstream.add_argument("finding")
+    upstream.add_argument("state", choices=list(catalog.UPSTREAM))
+    upstream.add_argument("--link", required=True)
+    upstream.add_argument("--quote", default=None)
     advertised = commands.add_parser("advertised")
     advertised.add_argument("engine", choices=ENGINES)
     advertised.add_argument("source", type=Path)
@@ -147,9 +151,9 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "verify":
         run_verify(args.key, args.engine, args.where)
     elif args.command == "harm":
-        run_harm(args.key, args.engine, args.where, args.device, args.task or [harm.CONFIRMATORY])
+        run_harm(args.key, args.engine, args.where, args.device, args.task)
     elif args.command == "auto":
-        run_auto(args.key, args.engine, args.where, args.device, args.task or [harm.CONFIRMATORY])
+        run_auto(args.key, args.engine, args.where, args.device, args.task)
     elif args.command == "campaign":
         run_campaign(args.where, args.device, args.task, args.model, args.shard)
     elif args.command == "ledger":
@@ -162,6 +166,14 @@ def main(argv: list[str] | None = None) -> None:
         signed = {"verdict": args.verdict, "reader": args.reader, "reason": args.reason, "link": args.link}
         said = {**catalog.readings(latest(ROOT / LEDGER)[args.finding]), args.reader: signed}
         append(ROOT / LEDGER, args.finding, "read", verdict=signed, verdicts=said)
+    elif args.command == "upstream":
+        if args.finding not in latest(ROOT / LEDGER):
+            raise SystemExit(f"{args.finding} is not in the ledger")
+        # Only an open report may stand without the maintainers' own words
+        if args.state != "reported" and not args.quote:
+            raise SystemExit(f"{args.state} needs --quote, the maintainers' own words")
+        answer = {"state": args.state, "link": args.link, "quote": args.quote}
+        append(ROOT / LEDGER, args.finding, "upstream", upstream=answer)
     elif args.command == "advertised":
         out = ROOT / "models" / f"{args.engine}.json"
         out.parent.mkdir(parents=True, exist_ok=True)

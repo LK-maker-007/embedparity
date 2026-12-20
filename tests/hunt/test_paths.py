@@ -27,8 +27,8 @@ from embedparity.hunt.attack.paths import (
 from embedparity.hunt.attack.traces import judge, mutate, search, seed_traces
 from embedparity.hunt.commands.attack import default_tau
 from embedparity.hunt.judge.evaluate import evaluate
+from tests.hunt.test_fake_server import base, nudge, probes, serve
 from tests.hunt.test_flags import LLAMA
-from tests.hunt.test_planted import base, nudge, probes, serve
 
 
 def canned(monkeypatch: pytest.MonkeyPatch, replies: list[tuple[int, object]]) -> list[dict]:
@@ -173,7 +173,7 @@ def test_a_switch_that_changes_vectors_is_a_path_finding(tmp_path: Path) -> None
     default = PathSpec("default", "default", Config("tei"), ROUTES["tei"][0])
     switch = PathSpec("switch", "--x=on", Config("tei", ("--x",), {}, "--x", "on"), ROUTES["tei"][0])
     results = {}
-    # The switched server is planted to change some vectors, as a broken cache switch would
+    # The switched fake server changes some vectors, as a broken cache switch would
     for spec, fault in ((default, "clean"), (switch, "reference")):
         with serve(fault) as url:
             send = route_sender(url, spec.route, "fake", {})

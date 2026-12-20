@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 import threading
 import time
 from collections.abc import Iterator
@@ -91,8 +92,8 @@ class FakeServer:
                 row = np.append(row, 0.0)
             elif self.fault == "tab" and "\t" in text:
                 row = nudge(row, "tab")
-            elif self.fault == "long-word" and any(len(word) > 100 for word in text.split()):
-                row = nudge(row, "long word")
+            elif self.fault == "repeat-run" and re.search(r"(.)\1{40}", text):
+                row = nudge(row, "repeat run")
             elif self.fault == "reject" and text == "edge zero":
                 raise ValueError("rejected")
             elif self.fault == "zero" and text == "edge zero":
@@ -209,7 +210,7 @@ def api_senders(url: str) -> dict[str, Send]:
 
 
 @pytest.mark.parametrize("fault", FAULTS)
-def test_each_planted_fault_trips_its_oracle_and_no_other(fault: str, tmp_path: Path) -> None:
+def test_each_fake_fault_trips_its_oracle_and_no_other(fault: str, tmp_path: Path) -> None:
     items = probes()
     ref = np.stack([base(p.text) for p in items])
     with serve(fault) as url:

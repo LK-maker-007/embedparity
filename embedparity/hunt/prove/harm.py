@@ -16,12 +16,23 @@ from embedparity.core.engines import API, EXTRA_BODY, Served, client_cut, embed,
 from embedparity.core.gate import TAU
 from embedparity.core.scoring import TaskScore, bootstrap_interval, compare, score, sign_flip_p
 from embedparity.hunt.judge.oracles import NORM_TOL, row_cosines
+from embedparity.hunt.prove.imitate import TYPES, Twin
 
 SEED = 0
 CONFIRMATORY = "SciFact"
 # An engine whose vectors are this close to unit length means them to be unit length
 NEAR_UNIT = 0.05
 Encode = Callable[[Sequence[str]], np.ndarray]
+# Engines' names for a pooling mode, as sentence-transformers names it
+POOLING_NAMES = {
+    "cls": "cls",
+    "mean": "mean",
+    "max": "max",
+    "last": "lasttoken",
+    "last-token": "lasttoken",
+    "last_token": "lasttoken",
+    "lasttoken": "lasttoken",
+}
 
 
 def prompts(name: str, snapshot: Path) -> dict[str, str]:
@@ -85,25 +96,27 @@ def measure(
     out: Path,
     cache: Path,
     tau: float = TAU,
+    hf_subsets: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     truth = LiveEncoder(reference, prefix, "embedparity/reference")
     if cache.exists():
         saved = np.load(cache, allow_pickle=False)
         truth.vectors = dict(zip(saved["texts"].tolist(), saved["vectors"], strict=True))
-    expected = score(truth, task, out / f"reference-{task}")
+    expected = score(truth, task, out / f"reference-{task}", hf_subsets)
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
         np.savez(cache, texts=np.asarray(list(truth.vectors)), vectors=np.stack(list(truth.vectors.values())))
     live = LiveEncoder(engine, prefix, "embedparity/served")
-    got = score(live, task, out / f"served-{task}")
+    got = score(live, task, out / f"served-{task}", hf_subsets)
     difference = compare(expected, got)
     texts = list(live.vectors)
     left = np.stack([live.vectors[t] for t in texts]).astype(np.float64)
     right = np.stack([truth.vectors[t] for t in texts]).astype(np.float64)
     wrong = int(np.count_nonzero(row_cosines(left, right) < tau)) if left.shape == right.shape else len(texts)
     return {
-        **dot_product(task, live, prefix, expected, got, out),
+        **dot_product(task, live, prefix, expected, got, out, hf_subsets),
         "task": task,
+        "subsets": list(hf_subsets) if hf_subsets is not None else None,
         "reference": expected.main_score,
         "served": got.main_score,
         "mean_change": difference.mean_delta,
@@ -117,7 +130,13 @@ def measure(
 
 
 def dot_product(
-    task: str, live: LiveEncoder, prefix: Mapping[str, str], expected: TaskScore, cosine: TaskScore, out: Path
+    task: str,
+    live: LiveEncoder,
+    prefix: Mapping[str, str],
+    expected: TaskScore,
+    cosine: TaskScore,
+    out: Path,
+    hf_subsets: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     norms = np.linalg.norm(np.stack(list(live.vectors.values())).astype(np.float64), axis=1)
     error = np.abs(norms - 1)
@@ -126,7 +145,7 @@ def dot_product(
     # Cosine hides a wrong length. On unit vectors the two scores are one, so the reference's score stands for both
     dotted = LiveEncoder(live._encode, prefix, "embedparity/served-dot", "dot")
     dotted.vectors = live.vectors
-    got = score(dotted, task, out / f"served-dot-{task}")
+    got = score(dotted, task, out / f"served-dot-{task}", hf_subsets)
     difference = compare(expected, got)
     # Against the reference the change holds the engine's rounding too; against its own cosine, only the lengths
     alone = compare(cosine, got)
@@ -145,3 +164,26 @@ def dot_product(
             },
         }
     }
+
+
+def setting_reference(twin: Twin, kind: str, value: str | None) -> tuple[Encode | None, str]:
+    plain = dict(twin.plain)
+    if kind == "pooling":
+        mode = POOLING_NAMES.get(str(value).lower())
+        if mode is None:
+            return None, f"sentence-transformers has no pooling mode for {value}"
+        settings = {**plain, "pooling_mode": mode}
+    elif kind == "normalisation":
+        settings = twin.unnormalised(plain)
+    elif kind == "context":
+        if not str(value).isdigit():
+            return None, f"a context of {value} is not a token count"
+        settings = {**plain, "max_length": int(str(value))}
+    elif kind == "dtype":
+        name = {"half": "float16"}.get(str(value).lower(), str(value).lower())
+        if name not in TYPES:
+            return None, f"torch has no floating type {value}"
+        settings = {**plain, "dtype": name}
+    else:
+        return None, f"no reference for a {kind} setting"
+    return (lambda texts: twin.encode_texts(settings, list(texts))), f"{kind}={value}"

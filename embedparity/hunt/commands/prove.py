@@ -22,7 +22,7 @@ from embedparity.hunt.judge import own_code
 from embedparity.hunt.judge.disputes import raw_ids
 from embedparity.hunt.judge.oracles import row_cosines
 from embedparity.hunt.ledger import DEFAULT, LEDGER, UNSTEADY, Finding, append, collect, collect_round, latest
-from embedparity.hunt.prove import harm, repro, sequence
+from embedparity.hunt.prove import harm, repro, scan, sequence
 from embedparity.hunt.prove.bench import Bench, by_server, sample
 from embedparity.hunt.prove.confirm import confirm
 from embedparity.hunt.prove.imitate import explain, explain_lengths
@@ -246,16 +246,23 @@ def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: l
         append(ledger, finding.id, "proven" if result["shown"] else "confirmed", reproduce=result)
 
 
+# A reported label that differs from the request or the declaration has no vector cost of its own (14.17.5)
+LABELS = ("A-reported", "A-declared")
+LABEL_REASON = "a label, not vectors: if the vectors follow the wrong setting, R fails and is scored there"
+
+
 def run_harm(key: str, engine: str, where: str, device: str, tasks: list[str]) -> None:
     ledger = ROOT / LEDGER
     servers: dict[str, list[str]] = {}
     now = latest(ledger)
     for finding_id, line in now.items():
         here = (line.get("model"), line.get("engine"), line.get("where")) == (key, engine, where)
-        # A setting that is ignored, or a server that dies, has no vector of its own to score
-        counts = here and not line["oracle"].startswith(("A-", "L")) and "harm" not in line
-        if counts and line.get("confirm", {}).get("state") == "confirmed":
-            servers.setdefault(json.dumps([line["config"], line["files"]], sort_keys=True), []).append(finding_id)
+        if not here or "harm" in line or line.get("confirm", {}).get("state") != "confirmed":
+            continue
+        if line["oracle"].startswith(LABELS):
+            append(ledger, finding_id, "measured", harm=[{"not_measured": LABEL_REASON}])
+            continue
+        servers.setdefault(json.dumps([line["config"], line["files"]], sort_keys=True), []).append(finding_id)
     if not servers:
         return
     session = Session(key, engine, where, device)
@@ -264,14 +271,41 @@ def run_harm(key: str, engine: str, where: str, device: str, tasks: list[str]) -
         saved, files = json.loads(server)
         config = Config(**{**saved, "args": tuple(saved["args"])})
         out = ROOT / "harm" / where / key / engine / folder(f"{config_id(config)}-{files}")
+        judged = {
+            finding_id: (now[finding_id]["oracle"], now[finding_id].get("tau", TAU)) for finding_id in finding_ids
+        }
+        settings = {
+            finding_id: (now[finding_id].get("kind", ""), now[finding_id]["config"].get("value"))
+            for finding_id in finding_ids
+            if now[finding_id]["oracle"].startswith("A-effect")
+        }
         if (out / "harm.json").exists():
-            results = json.loads((out / "harm.json").read_text(encoding="utf-8"))["results"]
+            payload = json.loads((out / "harm.json").read_text(encoding="utf-8"))
         else:
-            tau = min(now[finding_id].get("tau", TAU) for finding_id in finding_ids)
-            results = measure_harm(session, config, files, prefix, out, tasks, tau)
+            payload = measure_harm(session, config, files, prefix, out, tasks, judged, settings)
         for finding_id in finding_ids:
-            append(ledger, finding_id, "measured", harm=results)
-        print(json.dumps({"model": key, "engine": engine, "server": config_id(config), "harm": results}), flush=True)
+            results, found = for_finding(payload, finding_id, judged[finding_id][0])
+            append(ledger, finding_id, "measured", harm=results, scan=found)
+            print(json.dumps({"model": key, "engine": engine, "finding": finding_id, "harm": results}), flush=True)
+
+
+def for_finding(payload: dict[str, Any], finding_id: str, oracle: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    own = (payload.get("settings") or {}).get(finding_id)
+    if own is not None and "not_measured" in own:
+        return [own], {}
+    survey = (own or {}).get("scan") or payload.get("scan") or {}
+    found = {
+        "rates": {task: row["findings"][finding_id] for task, row in (survey.get("tasks") or {}).items()},
+        "chosen": (survey.get("chosen") or {}).get(finding_id),
+    }
+    # A server that dies or hangs has no retrieval score; its harm is how often real text sets it off
+    if oracle.startswith("L"):
+        return [], found
+    if own is not None:
+        return list(own.get("results") or []), found
+    chosen = (found["chosen"] or {}).get("task")
+    extra = [payload["scored"][chosen]] if chosen in payload.get("scored", {}) else []
+    return list(payload.get("results") or []) + extra, found
 
 
 def measure_harm(
@@ -281,18 +315,73 @@ def measure_harm(
     prefix: dict[str, str],
     out: Path,
     tasks: list[str],
-    tau: float = TAU,
-) -> list[dict[str, Any]]:
+    judged: dict[str, tuple[str, float]],
+    settings: dict[str, tuple[str, str | None]],
+) -> dict[str, Any]:
     caches = ROOT / "harm" / "reference"
+    plain = {finding_id: judged[finding_id] for finding_id in judged if finding_id not in settings}
+    scored = [finding_id for finding_id, (oracle, _) in plain.items() if not oracle.startswith("L")]
+    tau = min((plain[finding_id][1] for finding_id in scored), default=TAU)
+    results: list[dict[str, Any]] = []
+    survey: dict[str, Any] = {}
+    picked: dict[str, Any] = {}
+    own: dict[str, Any] = {}
     try:
         with session.open(session.engine, config, files) as served:
             encode = harm.engine_encode(session.engine, served, session.snapshot)
-            results = [
-                harm.measure(t, session.bench.encode, encode, prefix, out, caches / f"{session.key}-{t}.npz", tau)
-                for t in tasks
-            ]
+
+            def measure(task: str, reference: harm.Encode, label: str, limit: float, subsets=None) -> dict[str, Any]:
+                where = out / label if label else out
+                cache = caches / f"{session.key}-{label + '-' if label else ''}{task}.npz"
+                return harm.measure(task, reference, encode, prefix, where, cache, limit, subsets)
+
+            if scored:
+                results = [measure(task, session.bench.encode, "", tau) for task in tasks or [harm.CONFIRMATORY]]
+            plans, dropped = scan.eligible(scan.languages(session.entry["name"])) if not tasks else ([], {})
+            subsets = {plan.task: plan.subsets for plan in plans}
+            wanted = scan.BOX_SAMPLE if session.where == "box" else scan.SMALL_SAMPLE
+            # A task named on the command line is scored as asked; otherwise the scan picks where each flaw fires
+            if plain and not tasks:
+                survey = scan.scan(
+                    plain, plans, prefix, session.bench.encode, encode, served.base_url, wanted, caches / session.key
+                )
+                survey["dropped"] = dropped
+                for task in sorted({survey["chosen"][finding_id]["task"] for finding_id in scored} - {None}):
+                    picked[task] = measure(task, session.bench.encode, "", tau, subsets[task])
+            # A setting that changed nothing is scored against the reference that applies it, as the user asked
+            for finding_id, (kind, value) in settings.items():
+                reference, label = harm.setting_reference(session.twin, kind, value)
+                limit = judged[finding_id][1]
+                if reference is None:
+                    own[finding_id] = {"not_measured": label}
+                    continue
+                label = folder(f"setting-{label}")
+                if tasks:
+                    own[finding_id] = {"results": [measure(task, reference, label, limit) for task in tasks]}
+                    continue
+                part = scan.scan(
+                    {finding_id: ("R", limit)},
+                    plans,
+                    prefix,
+                    reference,
+                    encode,
+                    served.base_url,
+                    wanted,
+                    caches / session.key / label,
+                )
+                task = part["chosen"][finding_id]["task"]
+                scored_task = [measure(task, reference, label, limit, subsets[task])] if task else []
+                own[finding_id] = {"scan": {**part, "dropped": dropped}, "results": scored_task}
     except InputsRejected as error:
         results = [{"not_measured": str(error)}]
     out.mkdir(parents=True, exist_ok=True)
-    write_json(out / "harm.json", {"prompts": prefix, "results": results, "code": code_record()})
-    return results
+    payload = {
+        "prompts": prefix,
+        "results": results,
+        "scan": survey,
+        "scored": picked,
+        "settings": own,
+        "code": code_record(),
+    }
+    write_json(out / "harm.json", payload)
+    return payload

@@ -55,8 +55,8 @@ from embedparity.hunt.prove.localise import factors, localise
 from embedparity.hunt.prove.shrink import shrink
 from embedparity.hunt.triage import verify
 from tests.conftest import WORDS, build_tiny_bert
+from tests.hunt.test_fake_server import WIDTH, api_senders, base, probes, serve
 from tests.hunt.test_paths import canned
-from tests.hunt.test_planted import WIDTH, api_senders, base, probes, serve
 
 TEXTS = ["alpha beta gamma", "delta query x y z", "claim doc", "gamma gamma alpha z", "passage : claim x", "beta"]
 
@@ -338,21 +338,21 @@ def finding(oracle: str, failing: list[str], route: str = "/embed", path: str = 
     return Finding("tei", "m", "laptop", oracle, path, "f", Config("tei"), route, {}, "hub", tuple(failing), "")
 
 
-def test_a_planted_word_limit_shrinks_to_exactly_one_character_over_it() -> None:
+def test_a_run_limit_shrinks_to_exactly_one_character_over_it() -> None:
     items = [*probes(), Probe("edge-long", "edge", "some words " + "q" * 2000 + " and more words")]
-    stand, one = bench("long-word", items), finding("R", ["edge-long"])
+    stand, one = bench("repeat-run", items), finding("R", ["edge-long"])
     result = confirm(stand, [one])[one.id]
     assert result["state"] == "confirmed" and result["steady"] == ["edge-long"]
     with stand.open("tei", one.config, "hub") as served:
         small = shrink(stand, one, served, result["steady"])
-    assert small["unit"] == "input" and small["text"] == "q" * 101, small["detail"]
+    assert small["unit"] == "input" and small["text"] == "q" * 41, small["detail"]
 
 
 @pytest.mark.parametrize(
     ("fault", "oracle", "unit"),
     [("batch", "S1", "batch"), ("order", "S2", "batch"), ("history", "S5", "history"), ("duplicate", "S6", None)],
 )
-def test_planted_faults_are_found_confirmed_and_shrunk(fault: str, oracle: str, unit: str, tmp_path: Path) -> None:
+def test_fake_faults_are_found_confirmed_and_shrunk(fault: str, oracle: str, unit: str, tmp_path: Path) -> None:
     items = probes()
     stand = bench(fault, items)
     with serve(fault) as url:
@@ -371,7 +371,7 @@ def test_planted_faults_are_found_confirmed_and_shrunk(fault: str, oracle: str, 
 
 
 def test_an_ignored_setting_is_confirmed_and_needs_no_shrinking() -> None:
-    # The fake server takes any setting and changes nothing, as TEI does with --pooling on ONNX
+    # The fake server takes any setting and changes nothing
     ignored = Config("tei", ("--pooling", "cls"), {}, "--pooling", "cls")
     one = replace(finding("A-effect", ["--pooling"], path="setting:--pooling=cls"), config=ignored, kind="pooling")
     stand = bench("clean", probes())
@@ -562,7 +562,7 @@ def test_a_precision_finding_is_replayed_at_the_limit_it_was_found_with(tmp_path
         ("N", "", ("a", "b"), TAU),
     ]
     items = probes()
-    stand, strict = bench("long-word", [*items, Probe("edge-long", "edge", "q" * 2000)]), finding("R", ["edge-long"])
+    stand, strict = bench("repeat-run", [*items, Probe("edge-long", "edge", "q" * 2000)]), finding("R", ["edge-long"])
     with stand.open("tei", strict.config, "hub") as served:
         chosen = [stand.index["edge-long"]]
         assert prove_bench.recheck(stand, strict, served, chosen) == ["edge-long"]
