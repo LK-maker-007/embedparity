@@ -16,6 +16,8 @@ silence="${WATCH_SILENCE:-900}"
 rx_min="${WATCH_RX_MIN:-1048576}"
 unreachable="${WATCH_UNREACHABLE:-1200}"
 after_end="${WATCH_AFTER_END:-3600}"
+# A failed launch holds the box for a fix; with no relaunch within this long, the box is ended (DESIGN-HUNT 14.22)
+hold_limit="${WATCH_HOLD_LIMIT:-1800}"
 base="${WATCH_LOCAL_BASE:-/home/riftuser}"
 if ! [[ "$instance" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
     echo "refusing: $instance is not a full instance UUID"
@@ -117,12 +119,17 @@ while true; do
         received=$((BASH_REMATCH[3] - rx_values[0]))
         window=$((box_now - rx_times[0]))
         failed=${BASH_REMATCH[5]}
+        [ "$failed" -eq 1 ] || unset failed_at
         echo "$(date -u +%FT%TZ) \$$spent; newest log ${quiet} s old; received ${received} bytes in the last ${window} s; launch end ${BASH_REMATCH[4]}; failed $failed"
         if [ "${BASH_REMATCH[4]}" -eq 0 ]; then
             unset ended_at
         fi
         if [ "$failed" -eq 1 ]; then
+            failed_at=${failed_at:-$now}
             hold "the launch failed; fix, sync and relaunch"
+            if [ $((now - failed_at)) -ge "$hold_limit" ]; then
+                terminate "the launch failed $((now - failed_at)) s ago and no relaunch came"
+            fi
         elif [ "${BASH_REMATCH[4]}" -gt 0 ]; then
             # A finished launch is quiet by design while pull.sh downloads, verifies and terminates
             ended_at=${ended_at:-$now}

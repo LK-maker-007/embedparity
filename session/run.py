@@ -127,11 +127,11 @@ def _docker(*args: str) -> str:
     ).stdout
 
 
-def _remove_containers() -> None:
-    names = _docker("ps", "-aq", "--filter", "name=embedparity").split()
+def _remove_containers(prefix: str = "embedparity") -> None:
+    names = _docker("ps", "-aq", "--filter", f"name={prefix}").split()
     if names:
         _docker("rm", "-f", *names)
-        print(f"removed {len(names)} leftover TEI containers", flush=True)
+        print(f"removed {len(names)} leftover containers named {prefix}*", flush=True)
 
 
 def copy_stream(source: int, targets: list[Any]) -> None:
@@ -150,6 +150,8 @@ def run_step(
     *,
     module: str = "embedparity.v1.calibrate",
     done_root: Path = RESULTS / "calibration",
+    cwd: Path | None = None,
+    cleanup: str = "embedparity",
 ) -> int:
     session.step = name
     log = LOGS / f"{name}.log"
@@ -165,6 +167,7 @@ def run_step(
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             env=child_env(env),
+            cwd=cwd,
         )
         # Every byte goes to the step's own log and to run.log as it arrives, progress lines included
         copier = threading.Thread(target=copy_stream, args=(session.process.stdout.fileno(), [out, sys.stdout.buffer]))
@@ -186,7 +189,7 @@ def run_step(
     (LOGS / f"{name}.exit").write_text(f"{code}\n", encoding="utf-8")
     print(f"{name}: exit {code} after {time.time() - started:.0f} s, ${session.spent():.2f}", flush=True)
     if code != 0:
-        _remove_containers()
+        _remove_containers(cleanup)
     return code
 
 

@@ -23,6 +23,11 @@ git archive "$commit" | tar -x -C "$stage/embedparity"
 mkdir -p "$stage/embedparity/results/pins" "$stage/embedparity/results/reference/labse" \
     "$stage/embedparity/results/gpu-gate" "$stage/embedparity/bin"
 cp results/pins/images.json results/pins/phase3.json results/pins/hunt.json "$stage/embedparity/results/pins/"
+# The cause search changes each config field to the values the Hub's configs hold; with no count on the box it would
+# change none, so the newest count travels with the code (DESIGN-HUNT 14.18.1, 14.22)
+fields="$(ls results/hunt/cover/fields-*.json | sort | awk 'END {print}')"
+mkdir -p "$stage/embedparity/results/hunt/cover"
+cp "$fields" "$stage/embedparity/results/hunt/cover/"
 cp results/reference/labse/strings.json results/reference/labse/reproduce.json "$stage/embedparity/results/reference/labse/"
 cp results/gpu-gate/e5-cpu.npz results/gpu-gate/qwen3-cpu.npz "$stage/embedparity/results/gpu-gate/"
 # One Qwen3 TEI budget for every box: the one an RTX 4090 box chose at --memory 36g in session 2 (DESIGN 16.4), not

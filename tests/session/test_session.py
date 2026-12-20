@@ -65,7 +65,7 @@ def _run_fake_stage(monkeypatch, tmp_path: Path, cap: float, cases: tuple[str, .
     monkeypatch.setattr(run, "subprocess", SimpleNamespace(Popen=fake, PIPE=subprocess.PIPE, STDOUT=subprocess.STDOUT))
     monkeypatch.setattr(run, "time", SimpleNamespace(time=time.time, sleep=lambda seconds: real_sleep(0.05)))
     removed: list[str] = []
-    monkeypatch.setattr(run, "_remove_containers", lambda: removed.append("removed"))
+    monkeypatch.setattr(run, "_remove_containers", lambda prefix: removed.append(prefix))
     # At $1,800 an hour a second costs $0.50, so finishing a case in a second projects $1 for two
     return run.run_step(run.Session(time.time(), 1800.0, cap), "stage-c", [], {}, cases), removed
 
@@ -81,7 +81,7 @@ def test_a_projection_inside_the_margin_stops_the_stage(monkeypatch, tmp_path: P
     code, removed = _run_fake_stage(monkeypatch, tmp_path, 1.25, ("e5-040", "e5-060"))
 
     assert code == -15
-    assert removed == ["removed"]
+    assert removed == ["embedparity"]
     assert "stage-c: projected past $1.00 after 1 of 2 cases, stopping" in capsys.readouterr().out
     assert not (tmp_path / "results/calibration/e5-060/run.json").exists()
 
@@ -349,7 +349,7 @@ def test_run_step_runs_the_named_module_and_watches_its_folder(monkeypatch, tmp_
 
     monkeypatch.setattr(run, "subprocess", SimpleNamespace(Popen=fake, PIPE=subprocess.PIPE, STDOUT=subprocess.STDOUT))
     monkeypatch.setattr(run, "time", SimpleNamespace(time=time.time, sleep=lambda seconds: real_sleep(0.05)))
-    monkeypatch.setattr(run, "_remove_containers", lambda: None)
+    monkeypatch.setattr(run, "_remove_containers", lambda prefix: None)
     session = run.Session(time.time(), 1800.0, 1.0)
     # One cell in about a second projects about $1 for two, past the $0.75 left under a $1 cap
     code = run.run_step(

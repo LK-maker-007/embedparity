@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import signal
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 from datetime import date
@@ -174,7 +176,7 @@ if [ "$STUB_RUN" = fail ]; then exit 3; fi
 """
 
 
-def _launch(base: Path, setup: str = "ok", run_: str = "ok", skip: bool = False, cases: str = ""):
+def _launch(base: Path, setup: str = "ok", run_: str = "ok", skip: bool = False, cases: str = "", **extra: str):
     base.mkdir(exist_ok=True)
     (base / "setup.sh").write_text(STUB_SETUP, encoding="utf-8")
     (base / "python").write_text(STUB_PYTHON, encoding="utf-8")
@@ -184,6 +186,7 @@ def _launch(base: Path, setup: str = "ok", run_: str = "ok", skip: bool = False,
         "STUB_RUN": run_,
         "STUB_PYTHON": str(base / "python"),
         "LD_LIBRARY_PATH": "/removed",
+        **extra,
     }
     if skip:
         env["LAUNCH_SKIP_SETUP"] = "1"
@@ -213,6 +216,30 @@ def test_a_failed_run_holds_and_a_relaunch_skips_setup_and_appends_its_log(tmp_p
     assert (tmp_path / "box" / "setup-calls").read_text(encoding="utf-8").count("called") == 1
     run_log = (tmp_path / "box" / "embedparity" / "embedparity" / "logs" / "run.log").read_text(encoding="utf-8")
     assert run_log.count("run.py args:") == 2
+
+
+def test_a_hunt_box_unpacks_its_roots_once_checks_their_hash_and_runs_its_share(tmp_path: Path) -> None:
+    made = tmp_path / "made" / "results" / "roots" / "laptop" / "results" / "hunt"
+    made.mkdir(parents=True)
+    (made / "ledger.jsonl").write_text('{"id": "a"}\n', encoding="utf-8")
+    archive = tmp_path / "roots.tar.gz"
+    with tarfile.open(archive, "w:gz") as handle:
+        handle.add(tmp_path / "made" / "results", arcname="results")
+    sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+    hunt = {"LAUNCH_HUNT": "1", "LAUNCH_ROOTS": str(archive)}
+    wrong = _launch(tmp_path / "box", cases="8:3", LAUNCH_ROOTS_SHA="0" * 64, **hunt)
+    assert "does not have sha256" in wrong.stdout and wrong.stdout.splitlines()[-1].endswith("run exit roots, HOLD")
+    session = tmp_path / "box" / "embedparity" / "embedparity"
+    assert not (session / "results" / "roots").exists()
+
+    right = _launch(tmp_path / "box", skip=True, cases="8:3", LAUNCH_ROOTS_SHA=sha, **hunt)
+    assert "roots unpacked" in right.stdout and right.stdout.splitlines()[-1].endswith("run exit 0, done")
+    ledger = session / "results" / "roots" / "laptop" / "results" / "hunt" / "ledger.jsonl"
+    ledger.write_text('{"id": "a"}\n{"id": "b"}\n', encoding="utf-8")
+    again = _launch(tmp_path / "box", skip=True, cases="8:3", LAUNCH_ROOTS_SHA=sha, **hunt)
+    assert "roots already unpacked" in again.stdout and ledger.read_text(encoding="utf-8").count("id") == 2
+    run_log = (session / "logs" / "run.log").read_text(encoding="utf-8")
+    assert "session/hunt.py --started 100 --rate 0.39 --cap 8 --plan session/plan.json --boxes 8 --box 3" in run_log
 
 
 def test_a_failed_setup_holds_and_starts_nothing(tmp_path: Path) -> None:
@@ -252,7 +279,7 @@ def _box(tmp_path: Path, launch_log: str = "launch: started\n", old: bool = True
     return base
 
 
-def _watch(tmp_path: Path, base: Path, seconds: float, started: float | None = None, during=None):
+def _watch(tmp_path: Path, base: Path, seconds: float, started: float | None = None, during=None, **extra: str):
     env = {
         **os.environ,
         "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}",
@@ -263,6 +290,7 @@ def _watch(tmp_path: Path, base: Path, seconds: float, started: float | None = N
         "WATCH_UNREACHABLE": "3",
         "WATCH_AFTER_END": "3",
         "WATCH_RX_MIN": "1000000000000",
+        **extra,
     }
     start = int(time.time() if started is None else started)
     args = ["bash", str(SESSION / "watchdog.sh"), "box", "22", UUID, "embedparity-test", str(start), "0.39", "8"]
@@ -300,6 +328,26 @@ def test_a_failed_launch_and_an_unreachable_box_hold_without_terminating(tmp_pat
     (base / "launch.log").unlink()
     _, unreachable, rift = _watch(tmp_path, base, 8)
     assert "HOLD: box unreachable" in unreachable and "terminate" not in rift
+
+
+def test_a_failed_launch_with_no_relaunch_ends_the_box_after_the_hold_limit(tmp_path: Path) -> None:
+    base = _box(tmp_path, "launch end: setup exit 0, run exit 3, HOLD\n", old=False)
+    (base / "FAILED").write_text("run exit 3\n", encoding="utf-8")
+    code, output, rift = _watch(tmp_path, base, 12, WATCH_HOLD_LIMIT="3")
+    assert "HOLD: the launch failed" in output and "KILL: the launch failed" in output, output
+    assert f"rift instance terminate {UUID} --yes --wait" in rift and code == 1
+
+
+def test_a_relaunch_inside_the_hold_limit_keeps_the_box(tmp_path: Path) -> None:
+    base = _box(tmp_path, "launch end: setup exit 0, run exit 3, HOLD\n", old=False)
+    (base / "FAILED").write_text("run exit 3\n", encoding="utf-8")
+
+    def relaunch() -> None:
+        (base / "FAILED").unlink()
+        (base / "launch.log").write_text("launch: started again\n", encoding="utf-8")
+
+    _, output, rift = _watch(tmp_path, base, 10, during=relaunch, WATCH_HOLD_LIMIT="7")
+    assert "HOLD: the launch failed" in output and "terminate" not in rift, output
 
 
 def test_a_finished_launch_left_running_holds(tmp_path: Path) -> None:
