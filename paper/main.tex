@@ -99,7 +99,7 @@ Table~\ref{tab:stage1} gives, for each model and engine, the mean change in SciF
 \input{tables/stage1}
 \end{table}
 
-The large losses are SGLang's on bge-large-en-v1.5 (\StageBgeLargeSglang) and bge-base-en-v1.5 (\StageBgeBaseSglang). SGLang v1.0.0 keeps its prefix cache and chunked prefill on for BERT and XLM-RoBERTa models, so one request reuses key and value states computed for another. The defect was reported upstream, with a fix, before the release we tested shipped without it (SGLang PR~\#44237, issue~\#55413). SGLang also fails to start all-MiniLM-L6-v2, bge-small-en-v1.5 and multilingual-e5-small with a FlashInfer error, known for head sizes that are not a multiple of 64 (PR~\#44238), crashes on the first batch for the XLM-RoBERTa models with a position assertion reported in the same pull request as the cache defect, and refuses the remaining architectures at load time.
+The large losses are SGLang's on bge-large-en-v1.5 (\StageBgeLargeSglang) and bge-base-en-v1.5 (\StageBgeBaseSglang). SGLang v1.0.0 keeps its prefix cache and chunked prefill on for BERT and XLM-RoBERTa models, so one request reuses key and value states computed for another. The defect was reported upstream, with a fix, before the release we tested shipped without it (SGLang PR~\#44237, issue~\#55413). SGLang also fails to start all-MiniLM-L6-v2, bge-small-en-v1.5 and multilingual-e5-small with a FlashInfer error, known for head sizes that are not a multiple of 64 (PR~\#44238), crashes while serving the XLM-RoBERTa models (on multilingual-e5-large its log shows the position assertion reported in the same pull request as the cache defect), and refuses the remaining architectures at load time. % source: FINDINGS N26; Table 1 note b
 
 llama.cpp changes all-MiniLM-L6-v2 by \StageMinilmLlamacpp{}, not a significant loss, but through a real difference: it reads up to 512 tokens where sentence-transformers, and so MTEB, cuts at 256, and 3,680 of 5,483 SciFact texts get vectors below $\tau$. % source: score.json of minilm-l6/llamacpp, wrong_texts 3680; FINDINGS P12
 Its converter refuses four XLM-RoBERTa models with a Python import error inside the engine's own image. Two engines run bfloat16 by default where the reference runs float32: SGLang moves Qwen3-Embedding-0.6B by \StageQwenSglang{} ($p = \StageQwenSglangP$, or \StageQwenSglangHolm{} after Holm's correction over the \StageServed{} served cells) and vLLM moves granite-embedding-small-english-r2 by \StageGraniteVllm{}; in both, no text falls below the type's measured rounding tolerance. After the correction, \StageHolmBelow{} cells stay below 0.05, SGLang's two bge cells.
@@ -129,7 +129,7 @@ No report was found.
 
 \paragraph{llama.cpp reads past the model's length limit.} llama.cpp embeds all-MiniLM-L6-v2 up to the model's 512 positions where sentence-transformers cuts at its configured 256 tokens; the cause search named this change, \texttt{limit: 256 to 512}. No report was found.
 
-\paragraph{Known defects found again.} Without being told about them, the hunt found SGLang's hierarchical cache returning another text's vector (cosine down to 0.049, PR~\#52221), SGLang's vector lengths at 16-bit types (PR~\#50179), llama.cpp's handling of the \texttt{dimensions} request field (issue~\#25210), and TEI dropping a model's Dense layer on its ONNX path (issue~\#1026). % source: findings/known; FINDINGS N15, N21
+\paragraph{Known defects found again.} Without being told about them, the hunt found SGLang's hierarchical cache returning another text's vector (cosine down to 0.049, PR~\#52221), SGLang's vector lengths at float16 (PR~\#50179; at bfloat16 no report was found), llama.cpp's handling of the \texttt{dimensions} request field (issue~\#25210), and TEI dropping a model's Dense layer on its ONNX path (issue~\#1026). % source: findings/known; FINDINGS N15, N21
 TEI computes GELU with its tanh approximation for models configured with exact GELU; the cause search named it, and TEI made the choice on purpose (PR~\#753).
 
 \section{Threats to Validity}
@@ -138,7 +138,7 @@ TEI computes GELU with its tanh approximation for models configured with exact G
 
 \paragraph{Internal.} One reader signs every verdict; verdicts and the evidence behind them are published for audit, and novelty rests on maintainer confirmation alone. The input families, flag words and thresholds were written by people before the runs. Stage~1 cells come from two harnesses, our earlier run's and the hunter's, and from two GPU types; on the \StageBoth{} cells both served, their changes differ by at most \StageHarnessGap{} \ndcg{}.
 
-\paragraph{External.} One release per engine, a few models per architecture, two GPU types. A covered architecture is not one code path everywhere: size, head dimension and context length select other kernels.
+\paragraph{External.} One release per engine, a few models per architecture, two GPU types, and one run per stage~1 cell. A covered architecture is not one code path everywhere: size, head dimension and context length select other kernels.
 
 \section{Conclusion}
 
