@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import os
 import shlex
 import subprocess
 from collections.abc import Sequence
@@ -105,6 +106,12 @@ sys.exit(0 if shown else 1)
 """
 
 
+def container_name() -> str:
+    # Two lanes of one box can each run a script at once, so each lane's script has its own container
+    lane = os.environ.get("EMBEDPARITY_LANE", "")
+    return f"embedparity-repro{'-' + lane if lane else ''}"
+
+
 def _quoted(arg: str) -> str:
     for folder, name in ((engines.DATA, "CACHE"), (Path.home() / ".cache" / "huggingface" / "hub", "HF_HUB")):
         if str(folder) in arg:
@@ -120,7 +127,7 @@ def server_lines(engine: str, launched: Sequence[Sequence[str]], url: str, pull:
     for command in steps:
         args = list(command)
         if "--name" in args:
-            args[args.index("--name") + 1] = "embedparity-repro"
+            args[args.index("--name") + 1] = container_name()
         lines.append("docker " + " ".join(_quoted(arg) for arg in args))
     lines.append(f"until curl -sf {url}{HEALTH[engine]} > /dev/null; do sleep 2; done")
     if pull is not None:
@@ -142,10 +149,10 @@ def write(
     out.mkdir(parents=True, exist_ok=True)
     lines = ["#!/usr/bin/env bash", "set -euo pipefail", 'cd "$(dirname "$0")"']
     lines += ['export CACHE="${CACHE:-$PWD/cache}" HF_HUB="${HF_HUB:-$HOME/.cache/huggingface/hub}"']
-    lines += ["trap 'docker rm -f embedparity-repro > /dev/null 2>&1 || true' EXIT"]
+    lines += [f"trap 'docker rm -f {container_name()} > /dev/null 2>&1 || true' EXIT"]
     number = 0
     for server, url, bodies in steps:
-        lines += ["docker rm -f embedparity-repro > /dev/null 2>&1 || true", *server]
+        lines += [f"docker rm -f {container_name()} > /dev/null 2>&1 || true", *server]
         for body in bodies:
             (out / f"request-{number}.json").write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
             header = "-H 'Content-Type: application/json'"
@@ -182,8 +189,8 @@ def write_loud(
     (out / "request-0.json").write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
     lines = ["#!/usr/bin/env bash", "set -uo pipefail", 'cd "$(dirname "$0")"']
     lines += ['export CACHE="${CACHE:-$PWD/cache}" HF_HUB="${HF_HUB:-$HOME/.cache/huggingface/hub}"']
-    lines += ["trap 'docker rm -f embedparity-repro > /dev/null 2>&1 || true' EXIT"]
-    lines += ["docker rm -f embedparity-repro > /dev/null 2>&1 || true", *server]
+    lines += [f"trap 'docker rm -f {container_name()} > /dev/null 2>&1 || true' EXIT"]
+    lines += [f"docker rm -f {container_name()} > /dev/null 2>&1 || true", *server]
     header = "-H 'Content-Type: application/json'"
     code = "-w '%{http_code}'"
     # A server that dies or hangs gives no reply; what is kept is its state, its status code and its log
@@ -191,9 +198,9 @@ def write_loud(
         f"curl -s --max-time {int(FIRST_LIMIT_S)} -o reply-0.json {code} {url} {header} -d @request-0.json"
         " > status.txt || true"
     )
-    lines.append("docker inspect --format '{{json .State}}' embedparity-repro > state.json 2>/dev/null || true")
+    lines.append(f"docker inspect --format '{{{{json .State}}}}' {container_name()} > state.json 2>/dev/null || true")
     lines.append(f"curl -s --max-time 10 -o /dev/null {code} {health} > health.txt || true")
-    lines.append("docker logs embedparity-repro > server.log 2>&1 || true")
+    lines.append(f"docker logs {container_name()} > server.log 2>&1 || true")
     (out / "repro.sh").write_text("\n".join(lines) + "\n", encoding="utf-8")
     # The script carries the guard's own code for the error line, so both read a log the same way
     known = f"KIND, SIGNATURE = {kind!r}, {signature!r}\nERROR_LINE = re.compile({ERROR_LINE.pattern!r})\n\n\n"

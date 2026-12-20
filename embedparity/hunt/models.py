@@ -11,6 +11,8 @@ from typing import Any
 from huggingface_hub import HfApi, hf_hub_download
 from huggingface_hub.errors import HfHubHTTPError, HFValidationError
 
+from embedparity.hunt.judge.own_code import code_repos
+
 ID = re.compile(r"(?<![\w./-])([A-Za-z0-9][\w.-]*/[A-Za-z0-9][\w.-]+)(?![\w/-])")
 NAMED = re.compile(r"embed|pooling", re.IGNORECASE)
 SUFFIXES = (".md", ".mdx", ".rst", ".py", ".rs", ".go", ".ipynb")
@@ -55,6 +57,12 @@ def token_limit(name: str, revision: str) -> int:
             if value and value < 1e9:
                 return int(value)
     raise ValueError(f"{name}@{revision} states no length limit")
+
+
+def code_pins(name: str, revision: str) -> dict[str, str]:
+    config = json.loads(Path(hf_hub_download(name, "config.json", revision=revision)).read_text(encoding="utf-8"))
+    # Code kept in another repository is loaded from its head, so the head on the day of pinning is recorded
+    return {repo: HfApi().model_info(repo).sha for repo in sorted(code_repos(config))}
 
 
 def listing(limit: int = LISTED) -> list[dict[str, Any]]:

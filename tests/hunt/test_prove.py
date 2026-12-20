@@ -30,6 +30,7 @@ from embedparity.core.engines import Served, startup_pairs
 from embedparity.core.gate import TAU
 from embedparity.hunt import __main__ as hunt_main
 from embedparity.hunt import base as hunt_base
+from embedparity.hunt import models as hunt_models
 from embedparity.hunt.attack import client
 from embedparity.hunt.attack.client import ROUTES, Route, embed_route
 from embedparity.hunt.attack.flags import Config
@@ -851,11 +852,17 @@ def test_a_half_finished_stage_is_kept_aside_and_run_again(tmp_path: Path, monke
     assert not hunt_base.unfinished(stage, stage / "run.json") and stage.exists()
 
 
-@pytest.mark.parametrize(("where", "searched"), [("laptop", True), ("box", False)])
+@pytest.mark.parametrize(
+    ("where", "on_box", "searched"), [("laptop", False, True), ("box", True, False), ("laptop", True, False)]
+)
 def test_only_the_laptop_searches_trackers_and_both_measure_harm(
-    where: str, searched: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    where: str, on_box: bool, searched: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
+    if on_box:
+        monkeypatch.setenv(hunt_main.ON_BOX, "1")
+    else:
+        monkeypatch.delenv(hunt_main.ON_BOX, raising=False)
     default = Path("results/hunt/runs") / where / "m" / "sglang" / "default"
     default.mkdir(parents=True)
     (default / "run.json").write_text(json.dumps({"status": "ok"}))
@@ -866,6 +873,20 @@ def test_only_the_laptop_searches_trackers_and_both_measure_harm(
     hunt_main.run_auto("m", "sglang", where, "cpu", ["SciFact"])
     assert ("run_verify" in calls) is searched
     assert calls[-2:] == ["run_harm", "show"]
+
+
+def test_measure_scores_only_a_default_server_that_started(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    default = Path("results/hunt/runs/box/m/llamacpp/default")
+    default.mkdir(parents=True)
+    calls = []
+    for name in ("make_inputs", "make_reference", "read_help", "make_flags", "run", "run_measure", "run_mutation"):
+        monkeypatch.setattr(hunt_main, name, lambda *args, name=name: calls.append(name))
+    for status, scored in (("config rejected", False), ("ok", True)):
+        (default / "run.json").write_text(json.dumps({"status": status}))
+        calls.clear()
+        hunt_main.main(["measure", "m", "llamacpp", "box", "--device", "cuda"])
+        assert ("run_measure" in calls) is scored and "run_mutation" not in calls and "run" not in calls
 
 
 def test_a_server_that_kept_dying_skips_the_stages_that_need_vectors_and_its_losses_are_proven(
@@ -947,6 +968,69 @@ def test_a_model_that_ships_code_runs_without_network(tmp_path: Path, monkeypatc
     command = own_code.container(tmp_path, tmp_path / "work", ("--memory", "8g"), False, {})
     assert command[command.index("--network") + 1] == "none" and command[-1] == "own:4.41.2"
     assert f"{tmp_path}:/model:ro" in command and "--user" in command
+
+
+def test_a_development_build_installs_its_release(tmp_path: Path) -> None:
+    for written, wanted in (("5.3.0.dev0", "5.3.0"), ("4.48.0", "4.48.0"), ("4.39.3", "4.41.2"), ("", "4.41.2")):
+        (tmp_path / "config.json").write_text(json.dumps({"transformers_version": written}))
+        assert own_code.transformers_version(tmp_path) == wanted
+
+
+def test_code_kept_in_another_repository_is_copied_in_at_its_pinned_revision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model = tmp_path / "local" / "m-without-exports"
+    model.mkdir(parents=True)
+    auto = {"AutoConfig": "org/code--configuration_x.XConfig", "AutoModel": "org/code--modeling_x.XModel"}
+    (model / "config.json").write_text(json.dumps({"auto_map": auto, "model_type": "x"}))
+    (model / "model.safetensors").write_bytes(b"weights")
+    hub = tmp_path / "hub"
+    hub.mkdir()
+    for name in ("configuration_x.py", "modeling_x.py"):
+        (hub / name).write_text(f"# {name}")
+    asked = []
+
+    class Api:
+        def list_repo_files(self, repo: str, revision: str) -> list[str]:
+            asked.append((repo, revision))
+            return ["README.md", "configuration_x.py", "modeling_x.py", "sub/other.py"]
+
+    monkeypatch.setattr(own_code, "HfApi", Api)
+    monkeypatch.setattr(own_code, "hf_hub_download", lambda repo, name, revision: str(hub / name))
+    with pytest.raises(ValueError, match="no pinned revision"):
+        own_code.with_code(model, {})
+    copy = own_code.with_code(model, {"org/code": "abc"})
+    assert copy == model.with_name("m-without-exports-with-code") and asked == [("org/code", "abc")]
+    assert sorted(f.name for f in copy.iterdir()) == [
+        "config.json",
+        "configuration_x.py",
+        "model.safetensors",
+        "modeling_x.py",
+    ]
+    rewritten = json.loads((copy / "config.json").read_text())["auto_map"]
+    assert rewritten == {"AutoConfig": "configuration_x.XConfig", "AutoModel": "modeling_x.XModel"}
+    assert json.loads((model / "config.json").read_text())["auto_map"] == auto
+    assert own_code.with_code(model, {"org/code": "abc"}) == copy and asked == [("org/code", "abc")]
+    (tmp_path / "plain").mkdir()
+    (tmp_path / "plain" / "config.json").write_text(json.dumps({"auto_map": {"AutoModel": "modeling_y.Y"}}))
+    assert own_code.with_code(tmp_path / "plain", {}) == tmp_path / "plain"
+
+
+def test_a_pin_records_the_head_of_each_repository_its_code_comes_from(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = {"auto_map": {"AutoModel": "org/code--m.M", "AutoTokenizer": ["org/tok--t.T", None]}}
+    (tmp_path / "config.json").write_text(json.dumps(config))
+    monkeypatch.setattr(hunt_models, "hf_hub_download", lambda name, file, revision: str(tmp_path / file))
+
+    class Api:
+        def model_info(self, repo: str) -> SimpleNamespace:
+            return SimpleNamespace(sha=f"{repo}@head")
+
+    monkeypatch.setattr(hunt_models, "HfApi", Api)
+    assert hunt_models.code_pins("org/m", "1") == {"org/code": "org/code@head", "org/tok": "org/tok@head"}
+    (tmp_path / "config.json").write_text(json.dumps({"auto_map": {"AutoModel": "m.M"}}))
+    assert hunt_models.code_pins("org/m", "1") == {}
 
 
 def test_models_are_read_from_the_files_about_embeddings(tmp_path: Path) -> None:

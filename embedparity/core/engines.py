@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import http.client
 import json
+import os
 import re
 import subprocess
 import sys
@@ -249,7 +250,9 @@ def _wait_healthy(url: str, name: str) -> None:
 def container(
     engine: str, image: str, args: Sequence[str], port: int, log_path: Path, *, docker_args: Sequence[str] = ()
 ) -> Iterator[tuple[str, str]]:
-    name = f"embedparity-{engine}-{uuid.uuid4().hex[:12]}"
+    # A box runs two lanes at once; the lane in the name lets one lane clean up after itself alone
+    lane = os.environ.get("EMBEDPARITY_LANE", "")
+    name = f"embedparity-{lane + '-' if lane else ''}{engine}-{uuid.uuid4().hex[:12]}"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     published = f"127.0.0.1:{port}:{INNER_PORT[engine]}"
     command = ["run", "-d", "--name", name, *RUN_ARGS, *LIMIT_ARGS, "-p", published, *docker_args, image, *args]
@@ -366,9 +369,12 @@ def serve(
     env_args = [arg for name, value in sorted((env or {}).items()) for arg in ("-e", f"{name}={value}")]
     log = out / f"{engine}.log"
     hf = (DATA / "hf").as_posix()
+    # Two lanes of one box may serve one model at once: files an engine writes per model stay in its lane's folder
+    lane = os.environ.get("EMBEDPARITY_LANE", "")
+    tei_data, gguf_dir = (DATA / folder / lane if lane else DATA / folder for folder in ("tei", "llamacpp"))
     # Created here, so docker does not create a mount source as root, which then blocks its siblings
-    for folder in ("tei", "hf", "ollama", "llamacpp"):
-        (DATA / folder).mkdir(parents=True, exist_ok=True)
+    for folder in (tei_data, DATA / "hf", DATA / "ollama", gguf_dir):
+        folder.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     # DESIGN-HUNT 14.9: a local model copy (TEI) and a given GGUF file (llama.cpp) are the hunter's file paths
     if model_dir is not None and engine != "tei":
@@ -384,7 +390,7 @@ def serve(
             [*source, *extra_args],
             port,
             log,
-            docker_args=["-v", f"{DATA / 'tei'}:/data", *local, *env_args],
+            docker_args=["-v", f"{tei_data}:/data", *local, *env_args],
         ) as (url, _):
             yield Served(engine, url, model, {"info": _get_json(url + "/info")}, None, log)
     elif engine == "vllm":
@@ -457,7 +463,6 @@ def serve(
             settings = {"props": props, "models": models, "n_ctx_train": n_ctx_train, "gguf_sha256": _sha256(gguf)}
             yield Served(engine, url, key, settings, int(props["default_generation_settings"]["n_ctx"]), log)
     elif engine == "llamacpp":
-        gguf_dir = DATA / "llamacpp"
         # Snapshot files link into the repository's blobs/, which link on into the cache-wide blobs/ (tei.py)
         hub, repo = snapshot.parent.parent.parent, snapshot.parent.parent.name
         mounted = ["-v", f"{hub}:/hub:ro", "-v", f"{gguf_dir}:/out"]

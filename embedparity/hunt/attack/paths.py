@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
-from collections.abc import Mapping, Sequence
+import threading
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -68,7 +70,22 @@ def copy_without_exports(snapshot: Path, dest: Path) -> Path:
         return dest
     # Snapshot files link into the cache's blobs, which a container cannot follow, so the copy dereferences them
     ignored = shutil.ignore_patterns(*(e.rstrip("/") for e in EXPORTS))
-    shutil.copytree(snapshot, dest, symlinks=False, ignore=ignored)
+    return atomic_copy(snapshot, dest, ignored)
+
+
+def atomic_copy(source: Path, dest: Path, ignore=None, fill: Callable[[Path], None] | None = None) -> Path:
+    # Built aside and renamed in one step, so another process never reads a half-made copy; the first rename wins
+    staging = dest.with_name(f"{dest.name}.partial-{os.getpid()}-{threading.get_ident()}")
+    shutil.rmtree(staging, ignore_errors=True)
+    shutil.copytree(source, staging, symlinks=False, ignore=ignore)
+    if fill is not None:
+        fill(staging)
+    try:
+        staging.rename(dest)
+    except OSError:
+        if not dest.exists():
+            raise
+        shutil.rmtree(staging)
     return dest
 
 

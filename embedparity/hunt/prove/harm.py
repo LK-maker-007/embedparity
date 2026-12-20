@@ -76,14 +76,17 @@ class LiveEncoder(_VectorEncoder):
         return np.stack([self.vectors[text] for text in texts])
 
 
-def engine_encode(engine: str, served: Served, snapshot: Path) -> Encode:
+def engine_encode(engine: str, served: Served, snapshot: Path, request: Mapping[str, Any] | None = None) -> Encode:
+    # A finding made by a request setting, such as normalize off, is measured with that setting in every request
+    body = {**EXTRA_BODY.get(engine, {}), **(request or {})}
+
     def encode(texts: Sequence[str]) -> np.ndarray:
         sent = list(texts)
         if served.limit is not None:
             # llama.cpp refuses inputs over its context, so they are cut as a user's client would cut them
             tokenizer = AutoTokenizer.from_pretrained(str(snapshot))
             sent = client_cut(sent, tokenizer, llamacpp_count(served.base_url), served.limit)
-        return embed(served.base_url, API[engine], served.served_model, sent, extra_body=EXTRA_BODY.get(engine))
+        return embed(served.base_url, API[engine], served.served_model, sent, extra_body=body or None)
 
     return encode
 

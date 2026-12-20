@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -22,15 +23,17 @@ from embedparity.hunt.commands.prepare import (
     read_help,
     run_cover,
 )
-from embedparity.hunt.commands.prove import run_harm, run_prove
+from embedparity.hunt.commands.prove import run_harm, run_measure, run_prove
 from embedparity.hunt.commands.report import run_verify, show
 from embedparity.hunt.ledger import LEDGER, append, latest
 from embedparity.hunt.triage import catalog, verify
 
+# Set by the box session, where the laptop's leftovers also run under place "laptop" (DESIGN-HUNT 14.22)
+ON_BOX = "EMBEDPARITY_ON_BOX"
 
-def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -> None:
+
+def default_run(key: str, engine: str, where: str, device: str) -> str:
     # A finished stage is skipped, so the same command carries on after a crash or a power cut
-    place = Path(where) / key / engine
     reference = ROOT / "reference" / key
     if not inputs_path(key).exists():
         make_inputs(key)
@@ -38,14 +41,20 @@ def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -
         make_reference(key, device)
     if not flags_path(where, engine).exists():
         make_flags(where, engine, read_help(where, engine))
-    default = ROOT / "runs" / place / "default"
+    default = ROOT / "runs" / where / key / engine / "default"
     if unfinished(default, default / "run.json"):
         run(key, engine, where, 0)
-    status = json.loads((default / "run.json").read_text(encoding="utf-8"))["status"]
+    return json.loads((default / "run.json").read_text(encoding="utf-8"))["status"]
+
+
+def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -> None:
+    place = Path(where) / key / engine
+    status = default_run(key, engine, where, device)
     if status not in ("ok", "unstable"):
         # An engine that cannot start the model has no vectors to judge; the record says why
         return
     if status == "ok":
+        default = ROOT / "runs" / place / "default"
         if unfinished(default / "mutation", default / "mutation" / "history.json"):
             run_mutation(key, engine, where, 0, MUTATION_ROUNDS, device)
         for name, stage in (("paths", run_paths), ("applied", run_applied), ("traces", run_traces)):
@@ -53,7 +62,7 @@ def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -
                 stage(key, engine, where)
     # A server that kept dying has no vectors for the later stages, but its losses are proven like any finding
     run_prove(key, engine, where, device)
-    if where == "laptop":
+    if where == "laptop" and ON_BOX not in os.environ:
         # A rented box holds no logins, so its findings are searched from the laptop once they are pulled
         run_verify(key, engine, where)
     run_harm(key, engine, where, device, tasks)
@@ -111,7 +120,7 @@ def main(argv: list[str] | None = None) -> None:
         if name == "mutate":
             command.add_argument("--rounds", type=int, default=5)
             command.add_argument("--device", default="cpu")
-    for name in ("prove", "verify", "harm", "auto"):
+    for name in ("prove", "verify", "harm", "auto", "measure"):
         command = commands.add_parser(name)
         command.add_argument("key")
         command.add_argument("engine", choices=ENGINES)
@@ -154,6 +163,10 @@ def main(argv: list[str] | None = None) -> None:
         run_harm(args.key, args.engine, args.where, args.device, args.task)
     elif args.command == "auto":
         run_auto(args.key, args.engine, args.where, args.device, args.task)
+    elif args.command == "measure":
+        # DESIGN-HUNT 14.22, stage 1: the default server scored whole, nothing hunted
+        if default_run(args.key, args.engine, args.where, args.device) == "ok":
+            run_measure(args.key, args.engine, args.where, args.device)
     elif args.command == "campaign":
         run_campaign(args.where, args.device, args.task, args.model, args.shard)
     elif args.command == "ledger":

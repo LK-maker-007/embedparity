@@ -135,7 +135,7 @@ def make_reference(key: str, device: str) -> None:
     made_by: dict[str, Any] = {"code": "transformers"}
     if own_code.ships_code(snapshot):
         # A model that ships its code is what that code computes; its card loads it that way (FINDINGS P7)
-        local, gpu = local_copy(key, snapshot), device.startswith("cuda")
+        local, gpu = own_code.with_code(local_copy(key, snapshot), entry.get("code", {})), device.startswith("cuda")
         own = own_code.encode(local, texts, out.with_suffix(".own"), run_limits(gpu), gpu)
         ids, counts = own.ids, [min(len(i), own.limit) for i in own.ids]
         arrays = {"ref": own.ref, "floor": own.floor}
@@ -203,7 +203,9 @@ def add_model(key: str, name: str, revision: str, why: str) -> None:
     if any(entry["key"] == key or entry["name"] == name for entry in pins["models"]):
         raise ValueError(f"{key} or {name} is already pinned")
     limit = models.token_limit(name, revision)
-    pins["models"].append({"key": key, "name": name, "revision": revision, "token_limit": limit, "why": why})
+    code = models.code_pins(name, revision)
+    entry = {"key": key, "name": name, "revision": revision, "token_limit": limit, "why": why}
+    pins["models"].append({**entry, **({"code": code} if code else {})})
     write_json(PINS, pins)
     print(json.dumps(pins["models"][-1]), flush=True)
 

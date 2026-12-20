@@ -15,7 +15,7 @@ from mteb.types import PromptType
 
 from embedparity.core import guard
 from embedparity.core.engines import InputsRejected
-from embedparity.hunt.judge.oracles import norms, row_cosines
+from embedparity.hunt.judge.oracles import NORM_TOL, norms, row_cosines
 
 BENCHMARKS = ("MTEB(eng, v2)", "MTEB(Multilingual, v2)")
 # DESIGN-HUNT 14.17.5: the largest corpus scanned, the texts drawn per task, and the time a whole score may take
@@ -157,6 +157,10 @@ def affected(
         return len(have), len(have)
     if oracle == "N":
         return len(norms(served, expected, have).failing), len(have)
+    if oracle == "lengths":
+        # A normalisation setting changes only lengths, which cosine cannot see
+        mine, theirs = np.linalg.norm(served, axis=1), np.linalg.norm(expected, axis=1)
+        return int(np.count_nonzero(np.abs(mine - theirs) > NORM_TOL * theirs)), len(have)
     # R and P are judged as the hunt judged them; any other oracle by what retrieval sees, the cosine to the reference
     return int(np.count_nonzero(row_cosines(served, expected) < tau)), len(have)
 

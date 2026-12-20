@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -323,3 +324,24 @@ def test_every_check_of_a_pair_reads_its_tolerance(tmp_path: Path, monkeypatch: 
     loose = evaluate(results, items, ref, ref, 4, tau=0.998)
     assert strict["R"].failing == ("p0",) and loose["R"].failing == ()
     assert loose["R"].detail["tau"] == 0.998 and loose["S1"].detail["tau"] == 0.998
+
+
+def test_two_lanes_copying_one_model_at_once_both_get_the_whole_copy(tmp_path: Path) -> None:
+    source = tmp_path / "snapshot"
+    source.mkdir()
+    for index in range(200):
+        (source / f"part-{index}.bin").write_bytes(bytes(range(256)) * 64)
+    dest, got = tmp_path / "copy", []
+
+    def copy() -> None:
+        # What each caller finds the moment it returns
+        made = copy_without_exports(source, dest)
+        got.append((made, len(list(made.iterdir()))))
+
+    threads = [threading.Thread(target=copy) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert got == [(dest, 200)] * 4 and sorted(p.name for p in tmp_path.iterdir()) == ["copy", "snapshot"]
+    assert sorted(p.name for p in dest.iterdir()) == sorted(p.name for p in source.iterdir())

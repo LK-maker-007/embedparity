@@ -16,7 +16,18 @@ from embedparity.core.machine import write_json
 from embedparity.hunt.attack.client import ROUTES, route_body
 from embedparity.hunt.attack.flags import Config
 from embedparity.hunt.attack.passes import SEED
-from embedparity.hunt.base import ROOT, code_record, config_id, folder, load_pass, local_copy, run_limits
+from embedparity.hunt.base import (
+    ROOT,
+    code_record,
+    config_id,
+    folder,
+    load_pass,
+    local_copy,
+    pair_tau,
+    run_dir,
+    run_limits,
+    unfinished,
+)
 from embedparity.hunt.commands.report import show
 from embedparity.hunt.judge import own_code
 from embedparity.hunt.judge.disputes import raw_ids
@@ -126,7 +137,7 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
     repro.write(out, kind, steps, texts, session.entry, finding.tau, own, asked, position)
     check = [sys.executable, str(out / "check.py")]
     if own and kind in ("reference", "length"):
-        local = local_copy(session.key, session.snapshot)
+        local = own_code.with_code(local_copy(session.key, session.snapshot), session.entry.get("code", {}))
         gpu = session.device.startswith("cuda")
         command = own_code.container(local, out, run_limits(gpu, session.where), gpu, {"MODEL": "/model"})
         check = [*command, "python", "/work/check.py"]
@@ -275,7 +286,11 @@ def run_harm(key: str, engine: str, where: str, device: str, tasks: list[str]) -
             finding_id: (now[finding_id]["oracle"], now[finding_id].get("tau", TAU)) for finding_id in finding_ids
         }
         settings = {
-            finding_id: (now[finding_id].get("kind", ""), now[finding_id]["config"].get("value"))
+            finding_id: (
+                now[finding_id].get("kind", ""),
+                now[finding_id]["config"].get("value"),
+                now[finding_id].get("request") or {},
+            )
             for finding_id in finding_ids
             if now[finding_id]["oracle"].startswith("A-effect")
         }
@@ -287,6 +302,27 @@ def run_harm(key: str, engine: str, where: str, device: str, tasks: list[str]) -
             results, found = for_finding(payload, finding_id, judged[finding_id][0])
             append(ledger, finding_id, "measured", harm=results, scan=found)
             print(json.dumps({"model": key, "engine": engine, "finding": finding_id, "harm": results}), flush=True)
+
+
+def run_measure(key: str, engine: str, where: str, device: str) -> None:
+    out = ROOT / "default" / where / key / engine
+    if not unfinished(out, out / "score.json"):
+        return
+    session = Session(key, engine, where, device)
+    _, config = run_dir(key, engine, where, 0)
+    prefix = harm.prompts(session.entry["name"], session.snapshot)
+    # The same reference cache as the harm stage, so one model's SciFact reference is encoded once per root
+    cache = ROOT / "harm" / "reference" / f"{key}-{harm.CONFIRMATORY}.npz"
+    record: dict[str, Any] = {"model": key, "engine": engine, "where": where, "prompts": prefix}
+    try:
+        with session.open(engine, config, "hub") as served:
+            encode = harm.engine_encode(engine, served, session.snapshot)
+            tau = pair_tau(key, engine, where)
+            record.update(harm.measure(harm.CONFIRMATORY, session.bench.encode, encode, prefix, out, cache, tau))
+    except InputsRejected as error:
+        record["not_measured"] = str(error)
+    write_json(out / "score.json", {**record, "code": code_record()})
+    print(json.dumps({k: record.get(k) for k in ("model", "engine", "reference", "served", "p")}), flush=True)
 
 
 def for_finding(payload: dict[str, Any], finding_id: str, oracle: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -316,7 +352,7 @@ def measure_harm(
     out: Path,
     tasks: list[str],
     judged: dict[str, tuple[str, float]],
-    settings: dict[str, tuple[str, str | None]],
+    settings: dict[str, tuple[str, str | None, dict[str, Any]]],
 ) -> dict[str, Any]:
     caches = ROOT / "harm" / "reference"
     plain = {finding_id: judged[finding_id] for finding_id in judged if finding_id not in settings}
@@ -330,10 +366,12 @@ def measure_harm(
         with session.open(session.engine, config, files) as served:
             encode = harm.engine_encode(session.engine, served, session.snapshot)
 
-            def measure(task: str, reference: harm.Encode, label: str, limit: float, subsets=None) -> dict[str, Any]:
+            def measure(
+                task: str, reference: harm.Encode, label: str, limit: float, subsets=None, served_by=encode
+            ) -> dict[str, Any]:
                 where = out / label if label else out
                 cache = caches / f"{session.key}-{label + '-' if label else ''}{task}.npz"
-                return harm.measure(task, reference, encode, prefix, where, cache, limit, subsets)
+                return harm.measure(task, reference, served_by, prefix, where, cache, limit, subsets)
 
             if scored:
                 results = [measure(task, session.bench.encode, "", tau) for task in tasks or [harm.CONFIRMATORY]]
@@ -349,28 +387,31 @@ def measure_harm(
                 for task in sorted({survey["chosen"][finding_id]["task"] for finding_id in scored} - {None}):
                     picked[task] = measure(task, session.bench.encode, "", tau, subsets[task])
             # A setting that changed nothing is scored against the reference that applies it, as the user asked
-            for finding_id, (kind, value) in settings.items():
+            for finding_id, (kind, value, request) in settings.items():
                 reference, label = harm.setting_reference(session.twin, kind, value)
                 limit = judged[finding_id][1]
                 if reference is None:
                     own[finding_id] = {"not_measured": label}
                     continue
                 label = folder(f"setting-{label}")
+                asked = harm.engine_encode(session.engine, served, session.snapshot, request)
                 if tasks:
-                    own[finding_id] = {"results": [measure(task, reference, label, limit) for task in tasks]}
+                    own[finding_id] = {
+                        "results": [measure(task, reference, label, limit, served_by=asked) for task in tasks]
+                    }
                     continue
                 part = scan.scan(
-                    {finding_id: ("R", limit)},
+                    {finding_id: ("lengths" if kind == "normalisation" else "R", limit)},
                     plans,
                     prefix,
                     reference,
-                    encode,
+                    asked,
                     served.base_url,
                     wanted,
                     caches / session.key / label,
                 )
                 task = part["chosen"][finding_id]["task"]
-                scored_task = [measure(task, reference, label, limit, subsets[task])] if task else []
+                scored_task = [measure(task, reference, label, limit, subsets[task], asked)] if task else []
                 own[finding_id] = {"scan": {**part, "dropped": dropped}, "results": scored_task}
     except InputsRejected as error:
         results = [{"not_measured": str(error)}]

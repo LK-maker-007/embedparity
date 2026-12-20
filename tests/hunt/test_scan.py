@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -52,6 +54,11 @@ def test_each_oracle_counts_the_texts_it_would_fail() -> None:
     wide = scan.Sent({t: np.append(ref[t], 0.0) for t in ("a", "b")}, (), 1.0, None)
     assert scan.affected("S1", ["a", "b"], wide, ref, 0.9999, set()) == (2, 2)
     assert scan.affected("R", ["d"], sent, ref, 0.9999, set()) == (0, 0)
+    # A normalisation setting is judged by length: c is twice as long, and cosine sees nothing on it
+    assert scan.affected("lengths", texts, sent, ref, 0.9999, set()) == (1, 3)
+    raw = {t: 3.0 * ref[t] for t in texts}
+    assert scan.affected("lengths", texts, sent, raw, 0.9999, set()) == (3, 3)
+    assert scan.affected("R", ["a", "c"], sent, raw, 0.9999, set()) == (0, 2)
 
 
 def test_a_rejected_batch_is_lost_and_an_unstable_server_ends_the_scan() -> None:
@@ -216,3 +223,80 @@ def test_a_label_gets_its_reason_and_starts_no_server(monkeypatch, tmp_path: Pat
     append(tmp_path / LEDGER, "lab", "confirmed", confirm={"state": "confirmed"})
     prove.run_harm("m", "tei", "box", "cpu", [])
     assert latest(tmp_path / LEDGER)["lab"]["harm"] == [{"not_measured": prove.LABEL_REASON}]
+
+
+def test_stage_one_scores_the_default_server_once_and_records_a_refusal(monkeypatch, tmp_path: Path) -> None:
+    from embedparity.hunt.commands import prove
+
+    monkeypatch.setattr(prove, "ROOT", tmp_path)
+    monkeypatch.setattr(prove, "run_dir", lambda key, engine, where, index: (tmp_path, "default config"))
+    monkeypatch.setattr(prove, "pair_tau", lambda key, engine, where: 0.999)
+    monkeypatch.setattr(prove.harm, "prompts", lambda name, snapshot: {"query": "q: ", "document": ""})
+    monkeypatch.setattr(prove.harm, "engine_encode", lambda engine, served, snapshot, request=None: "served encode")
+    opened, measured = [], []
+
+    @contextmanager
+    def open_server(engine, config, files):
+        opened.append((engine, config, files))
+        yield SimpleNamespace(base_url="http://x")
+
+    session = SimpleNamespace(entry={"name": "org/m"}, snapshot=tmp_path, bench=SimpleNamespace(encode="ref encode"))
+    session.open = open_server
+    monkeypatch.setattr(prove, "Session", lambda *args: session)
+
+    def measure(task, reference, engine, prefix, out, cache, tau):
+        measured.append((task, reference, engine, cache.name, tau))
+        return {"task": task, "reference": 0.7, "served": 0.69, "p": 0.2}
+
+    monkeypatch.setattr(prove.harm, "measure", measure)
+    prove.run_measure("m", "tei", "box", "cuda")
+    prove.run_measure("m", "tei", "box", "cuda")
+    saved = json.loads((tmp_path / "default" / "box" / "m" / "tei" / "score.json").read_text())
+    assert opened == [("tei", "default config", "hub")]
+    assert measured == [("SciFact", "ref encode", "served encode", "m-SciFact.npz", 0.999)]
+    assert saved["served"] == 0.69 and saved["prompts"]["query"] == "q: " and "code" in saved
+
+    def refuse(*args):
+        raise InputsRejected([{"index": 3, "status": 413}])
+
+    monkeypatch.setattr(prove.harm, "measure", refuse)
+    prove.run_measure("m2", "llamacpp", "box", "cuda")
+    saved = json.loads((tmp_path / "default" / "box" / "m2" / "llamacpp" / "score.json").read_text())
+    assert saved["not_measured"] == str(InputsRejected([{"index": 3, "status": 413}])) and "served" not in saved
+
+
+def test_a_setting_is_scanned_with_its_own_request_and_normalisation_by_length(monkeypatch, tmp_path: Path) -> None:
+    from embedparity.hunt.commands import prove
+
+    @contextmanager
+    def open_server(engine, config, files):
+        yield SimpleNamespace(base_url="http://x")
+
+    entry = {"name": "org/m"}
+    session = SimpleNamespace(
+        key="m", engine="tei", where="laptop", entry=entry, snapshot=tmp_path, twin="twin", open=open_server
+    )
+    encoders, scans = [], []
+
+    def engine_encode(engine, served, snapshot, request=None):
+        encoders.append(request)
+        return f"served with {request}"
+
+    monkeypatch.setattr(prove.harm, "engine_encode", engine_encode)
+    monkeypatch.setattr(prove.harm, "setting_reference", lambda twin, kind, value: (f"ref {kind}", f"{kind}={value}"))
+    monkeypatch.setattr(prove.scan, "eligible", lambda languages: ([scan.Plan("T", ("default",))], {}))
+    monkeypatch.setattr(prove.scan, "languages", lambda name: None)
+
+    def fake_scan(findings, plans, prefix, reference, engine, base_url, wanted, caches):
+        scans.append((findings, reference, engine, wanted))
+        return {"chosen": {finding_id: {"task": None, "why": "nothing fires"} for finding_id in findings}}
+
+    monkeypatch.setattr(prove.scan, "scan", fake_scan)
+    judged = {"n": ("A-effect", 0.9999), "p": ("A-effect", 0.9999)}
+    settings = {"n": ("normalisation", "off", {"normalize": False}), "p": ("pooling", "cls", {})}
+    payload = prove.measure_harm(session, "config", "hub", {}, tmp_path / "out", [], judged, settings)
+    assert encoders == [None, {"normalize": False}, {}]
+    normalise = ({"n": ("lengths", 0.9999)}, "ref normalisation", "served with {'normalize': False}", (100, 100))
+    assert scans[0] == normalise
+    assert scans[1] == ({"p": ("R", 0.9999)}, "ref pooling", "served with {}", (100, 100))
+    assert payload["settings"]["n"]["results"] == [] and payload["results"] == []

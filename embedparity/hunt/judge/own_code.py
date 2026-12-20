@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -9,8 +10,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from huggingface_hub import HfApi, hf_hub_download
+from packaging.version import InvalidVersion, Version
 
 from embedparity.core.tei import DOCKER_CONTEXT
+from embedparity.hunt.attack.paths import atomic_copy
 
 GUEST = Path(__file__).with_name("own_reference.py")
 TORCH = "2.4.1"
@@ -35,8 +39,48 @@ def ships_code(snapshot: Path) -> bool:
 
 def transformers_version(snapshot: Path) -> str:
     written = json.loads((snapshot / "config.json").read_text(encoding="utf-8")).get("transformers_version", "")
-    parts = [int(part) for part in written.split(".")[:3] if part.isdigit()]
-    return written if len(parts) == 3 and tuple(parts) >= OLDEST else ".".join(map(str, OLDEST))
+    try:
+        # A model saved from a development build names a version pip cannot install; its release is the nearest one
+        release = Version(written).base_version
+    except InvalidVersion:
+        return ".".join(map(str, OLDEST))
+    return release if Version(release) >= Version(".".join(map(str, OLDEST))) else ".".join(map(str, OLDEST))
+
+
+def code_repos(config: Mapping[str, Any]) -> set[str]:
+    named = [
+        v for value in (config.get("auto_map") or {}).values() for v in (value if isinstance(value, list) else [value])
+    ]
+    return {v.split("--", 1)[0] for v in named if isinstance(v, str) and "--" in v}
+
+
+def with_code(model_dir: Path, code: Mapping[str, str]) -> Path:
+    config = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
+    repos = code_repos(config)
+    if not repos:
+        return model_dir
+    unpinned = sorted(repos - set(code))
+    if unpinned:
+        raise ValueError(f"{model_dir}: auto_map names code in {unpinned}, which has no pinned revision")
+    dest = model_dir.with_name(f"{model_dir.name}-with-code")
+    if dest.exists():
+        return dest
+
+    def local(value: Any) -> Any:
+        if isinstance(value, list):
+            return [local(v) for v in value]
+        return value.split("--", 1)[1] if isinstance(value, str) and "--" in value else value
+
+    def fill(staging: Path) -> None:
+        # The container has no network, so code kept in another repository is copied in at its pinned revision
+        for repo in sorted(repos):
+            files = HfApi().list_repo_files(repo, revision=code[repo])
+            for name in (f for f in files if f.endswith(".py") and "/" not in f):
+                shutil.copyfile(hf_hub_download(repo, name, revision=code[repo]), staging / name)
+        rewritten = {**config, "auto_map": {kind: local(value) for kind, value in config["auto_map"].items()}}
+        (staging / "config.json").write_text(json.dumps(rewritten, indent=2), encoding="utf-8")
+
+    return atomic_copy(model_dir, dest, fill=fill)
 
 
 def dockerfile(version: str, gpu: bool) -> str:

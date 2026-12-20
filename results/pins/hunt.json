@@ -175,7 +175,10 @@
    "name": "nomic-ai/nomic-embed-text-v1.5",
    "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
    "token_limit": 8192,
-   "why": "cover rank 6 of 8, 2026-12-20"
+   "why": "cover rank 6 of 8, 2026-12-20",
+   "code": {
+    "nomic-ai/nomic-bert-2048": "7710840340a098cfb869c4f65e87cf2b1b70caca"
+   }
   },
   {
    "key": "gte-large-en-v1-5",

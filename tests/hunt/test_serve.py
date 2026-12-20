@@ -114,3 +114,12 @@ def test_a_given_gguf_is_served_without_conversion(recorded, tmp_path: Path) -> 
 def test_a_local_model_copy_is_refused_where_it_is_not_built(engine: str, recorded, tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="model_dir"):
         serve_once(engine, tmp_path, model_dir=tmp_path / "copy")
+
+
+def test_each_lane_keeps_the_files_an_engine_writes_per_model_apart(recorded, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("EMBEDPARITY_LANE", "cpu")
+    serve_once("tei", tmp_path)
+    serve_once("llamacpp", tmp_path)
+    data = tmp_path / "engines"
+    assert recorded[0][2] == ["-v", f"{data / 'tei' / 'cpu'}:/data"]
+    assert recorded[-1][2] == ["-v", f"{data / 'llamacpp' / 'cpu'}:/models:ro"]
