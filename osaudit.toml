@@ -22,3 +22,107 @@ instruments = ["study/method.py", "embedparity/core/gate.py", "embedparity/hunt/
 [[results.depends]]
 file = "study/results/facts.json"
 instruments = ["study/facts.py"]
+
+# Numbers quoted from the work the paper cites
+[[numbers.allow]]
+value = "929"
+reason = "the number of bugs studied by Liu et al., as their paper reports it"
+cite = "liu2026firstlook"
+
+[[numbers.allow]]
+value = "23%"
+reason = "the share of those bugs Liu et al. attribute to configuration"
+cite = "liu2026firstlook"
+
+[[numbers.allow]]
+value = "70"
+reason = "the number of silent errors in the Ekka study"
+cite = "gu2026ekka"
+
+[[numbers.allow]]
+value = "42.9%"
+reason = "the share of Ekka's silent errors found by comparing frameworks"
+cite = "gu2026ekka"
+
+[[numbers.allow]]
+value = "16.6"
+reason = "the largest benchmark shift across inference backends reported by Pape et al."
+cite = "pape2026silent"
+
+[[numbers.allow]]
+value = "-4"
+reason = "the exponent of vLLM's own parity tolerance, 5e-4, read in its test code at the pinned release"
+
+[[numbers.allow]]
+value = "-5"
+reason = "the exponent of SGLang's own cosine tolerance, 1e-5, read in its test code at the pinned release"
+
+[[numbers.allow]]
+value = "64"
+reason = "the head-size multiple named in SGLang pull request 44238 for the FlashInfer failure"
+
+# Identifiers, not quantities
+[[numbers.allow]]
+value = "200"
+reason = "the HTTP status code for success"
+
+[[numbers.allow]]
+value = "4090"
+reason = "part of a GPU model name, RTX 4090"
+
+[[numbers.allow]]
+value = "8.9"
+reason = "the CUDA compute capability of the L40S and RTX 4090, as nvidia-smi reports it"
+
+[[numbers.allow]]
+value = "921"
+reason = "a line number in llama.cpp's source, src/llama-vocab.cpp"
+
+[[numbers.allow]]
+value = "961"
+reason = "a line number in llama.cpp's source, src/llama-vocab.cpp"
+
+[[numbers.allow]]
+value = "753"
+reason = "a pull request number of TEI"
+
+[[numbers.allow]]
+value = "1026"
+reason = "an issue number of TEI"
+
+[[numbers.allow]]
+value = "25210"
+reason = "an issue number of llama.cpp"
+
+[[numbers.allow]]
+value = "44237"
+reason = "a pull request number of SGLang"
+
+[[numbers.allow]]
+value = "44238"
+reason = "a pull request number of SGLang"
+
+[[numbers.allow]]
+value = "50179"
+reason = "a pull request number of SGLang"
+
+[[numbers.allow]]
+value = "52221"
+reason = "a pull request number of SGLang"
+
+[[numbers.allow]]
+value = "55413"
+reason = "an issue number of SGLang"
+
+# Bookkeeping of the GPU sessions, not a result
+[[numbers.allow]]
+value = "22.93"
+reason = "the final session's cost: each machine's hours from rent to termination at its listed hourly rate, from the session's per-machine logs"
+
+[[numbers.allow]]
+value = "34.79"
+reason = "the earlier sessions' cost by their watchdogs' clocks, from the per-machine logs"
+
+[[numbers.allow]]
+value = "53"
+reason = "the final session's planned jobs (session/plan.json) that ended with exit status 0 in the machines' run logs"
