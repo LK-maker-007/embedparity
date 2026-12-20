@@ -1,0 +1,108 @@
+{
+ "summary": {
+  "harm_tests": 67,
+  "harm_min_p": 0.0625,
+  "harm_below_after_holm": 0,
+  "findings": 166,
+  "proven": 86,
+  "by_verdict": {
+   "confirmed-new": 0,
+   "reported": 0,
+   "no-report-found": 17,
+   "known": 16,
+   "by-design": 11,
+   "false-alarm": 11,
+   "disputed": 0,
+   "not-read": 73,
+   "not-confirmed": 16,
+   "dismissed": 22
+  },
+  "by_engine": {
+   "tei": 81,
+   "vllm": 21,
+   "sglang": 8,
+   "ollama": 15,
+   "llamacpp": 41
+  },
+  "explained": 24
+ },
+ "table": {
+  "tei": {
+   "no-report-found": 6,
+   "known": 7,
+   "by-design": 10,
+   "false-alarm": 8,
+   "not-read": 15,
+   "not-confirmed": 15,
+   "dismissed": 20,
+   "all": 81,
+   "proven": 34
+  },
+  "vllm": {
+   "no-report-found": 0,
+   "known": 0,
+   "by-design": 0,
+   "false-alarm": 1,
+   "not-read": 17,
+   "not-confirmed": 1,
+   "dismissed": 2,
+   "all": 21,
+   "proven": 9
+  },
+  "sglang": {
+   "no-report-found": 1,
+   "known": 5,
+   "by-design": 0,
+   "false-alarm": 1,
+   "not-read": 1,
+   "not-confirmed": 0,
+   "dismissed": 0,
+   "all": 8,
+   "proven": 7
+  },
+  "ollama": {
+   "no-report-found": 2,
+   "known": 0,
+   "by-design": 1,
+   "false-alarm": 0,
+   "not-read": 12,
+   "not-confirmed": 0,
+   "dismissed": 0,
+   "all": 15,
+   "proven": 10
+  },
+  "llamacpp": {
+   "no-report-found": 8,
+   "known": 4,
+   "by-design": 0,
+   "false-alarm": 1,
+   "not-read": 28,
+   "not-confirmed": 0,
+   "dismissed": 0,
+   "all": 41,
+   "proven": 26
+  }
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   ".venv/bin/python",
+   "study/stage2.py",
+   "findings",
+   "--tex",
+   "paper/tables/stage2.tex",
+   "--macros",
+   "paper/tables/stage2-numbers.tex"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "findings",
+    "sha256": "ec68e44385e85021a06398b0fc3c37a5727cf7c71a2f91a53e29f7fed9ceabec"
+   }
+  ],
+  "commit": "84e5cf6c2095f1fa4d78e95c01a6401a4db0ae6d",
+  "now": "2026-12-20T22:49:03+00:00",
+  "osaudit": "0.8.2"
+ }
+}

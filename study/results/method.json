@@ -1,0 +1,31 @@
+{
+ "listed_models": 1000,
+ "covered_target": 0.95,
+ "tau": 0.9999,
+ "rounding_factor": 10,
+ "rounding_cap": 0.01,
+ "box_sample": {
+  "queries": 500,
+  "documents": 500
+ },
+ "cpu_sample": {
+  "queries": 100,
+  "documents": 100
+ },
+ "corpus_cap": 60000,
+ "score_minutes": 30.0,
+ "laptop_cores": 4,
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   ".venv/bin/python",
+   "study/method.py"
+  ],
+  "cwd": ".",
+  "inputs": [],
+  "no_input": "the settings are constants in the code the instrument imports",
+  "commit": "84e5cf6c2095f1fa4d78e95c01a6401a4db0ae6d",
+  "now": "2026-12-20T22:49:06+00:00",
+  "osaudit": "0.8.2"
+ }
+}

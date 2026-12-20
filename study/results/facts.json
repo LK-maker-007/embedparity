@@ -1,0 +1,72 @@
+{
+ "coverage": {
+  "share": 0.9564945924917307,
+  "dense_downloads": 421714473,
+  "gpu_mib": 46068
+ },
+ "pooling_ignored": {
+  "task": "AILAStatutes",
+  "asked": 0.18327,
+  "served": 0.20516,
+  "p": 0.8255117448825512,
+  "queries": 50
+ },
+ "long_word_cosine": {
+  "llamacpp": 0.16091018285727365,
+  "ollama": 0.06520353851943479
+ },
+ "cache_lowest_cosine": 0.04926569681423379,
+ "length_limit": {
+  "sentence_transformers": 256,
+  "llamacpp": 512,
+  "scifact_change": 0.009063412876586015
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   ".venv/bin/python",
+   "study/facts.py",
+   "--cover",
+   "results/pins/cover.json",
+   "--pooling-harm",
+   "results/hunt/harm/laptop/minilm-l6/tei/pooling=cls-hub/harm.json",
+   "--long-word",
+   "results/hunt/paths/laptop/minilm-l6/llamacpp/run.json",
+   "results/hunt/paths/laptop/minilm-l6/ollama/run.json",
+   "--cache-finding",
+   "findings/known/sglang-qwen3-06b-P-alone-9f478e87056d/finding.json",
+   "--limit-finding",
+   "findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "results/pins/cover.json",
+    "sha256": "914d9d401cfcb0d5f507658830854708f6860a0b3cf814262db48efad86a35ef"
+   },
+   {
+    "path": "results/hunt/harm/laptop/minilm-l6/tei/pooling=cls-hub/harm.json",
+    "sha256": "22ac615bfb8c076a39c381026ae07c2e6e6ead19604c17aca46aae58d151d6ff"
+   },
+   {
+    "path": "results/hunt/paths/laptop/minilm-l6/llamacpp/run.json",
+    "sha256": "f3b16f9e7de74b8a2b703a259daf9bde419a041f281636cf988187b02a9d9a85"
+   },
+   {
+    "path": "results/hunt/paths/laptop/minilm-l6/ollama/run.json",
+    "sha256": "234768c282b63954d98089afbe743674f9551390182003ef9b95c05bce1394a4"
+   },
+   {
+    "path": "findings/known/sglang-qwen3-06b-P-alone-9f478e87056d/finding.json",
+    "sha256": "73ad237904158fa104d2bd44163067fac80f0ec64c11803d552abd2c136ad193"
+   },
+   {
+    "path": "findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json",
+    "sha256": "358d7da72249f2d9315cf0abb4c00e3c75195fc3eb8f4cce2468fa06299b2f84"
+   }
+  ],
+  "commit": "84e5cf6c2095f1fa4d78e95c01a6401a4db0ae6d",
+  "now": "2026-12-20T22:49:13+00:00",
+  "osaudit": "0.8.2"
+ }
+}

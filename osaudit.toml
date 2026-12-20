@@ -28,6 +28,15 @@ instruments = ["study/facts.py"]
 value = "929"
 reason = "the number of bugs studied by Liu et al., as their paper reports it"
 cite = "liu2026firstlook"
+file = "paper/main.tex"
+line = 34
+
+[[numbers.allow]]
+value = "929"
+reason = "the number of bugs studied by Liu et al., as their paper reports it"
+cite = "liu2026firstlook"
+file = "paper/main.tex"
+line = 54
 
 [[numbers.allow]]
 value = "23%"
