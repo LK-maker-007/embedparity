@@ -8,8 +8,8 @@
   "by_verdict": {
    "confirmed-new": 0,
    "reported": 0,
-   "no-report-found": 20,
-   "known": 26,
+   "no-report-found": 9,
+   "known": 37,
    "by-design": 27,
    "false-alarm": 17,
    "disputed": 0,
@@ -61,8 +61,8 @@
    "proven": 7
   },
   "ollama": {
-   "no-report-found": 2,
-   "known": 2,
+   "no-report-found": 0,
+   "known": 4,
    "by-design": 2,
    "false-alarm": 2,
    "not-read": 7,
@@ -72,8 +72,8 @@
    "proven": 10
   },
   "llamacpp": {
-   "no-report-found": 11,
-   "known": 11,
+   "no-report-found": 2,
+   "known": 20,
    "by-design": 12,
    "false-alarm": 1,
    "not-read": 6,
@@ -98,11 +98,11 @@
   "inputs": [
    {
     "path": "findings",
-    "sha256": "16041ddda80aeacae9f3a5d22f66e4a93f5178bd26291c4cb5d6ffae60bcb9e8"
+    "sha256": "3917c5163691698ca4c537ec28e917d43f686f03a7f571fbf41fb2b0fa032e92"
    }
   ],
-  "commit": "2347d378c3df86f8576f39b2590a7b9845fcca48",
-  "now": "2026-12-20T23:21:55+00:00",
+  "commit": "f1fc331c8abbfae1b4c3198131fe2b746a054260",
+  "now": "2026-12-20T23:35:58+00:00",
   "osaudit": "0.8.2"
  }
 }
