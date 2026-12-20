@@ -46,6 +46,12 @@ def main() -> None:
         "cache_lowest_cosine": unchanged["lowest_cosine"],
         "length_limit": {"sentence_transformers": cut, "llamacpp": read, "scifact_change": scifact["mean_change"]},
     }
+    # As the paper prints them: a reader searching the data finds the rounded figure too
+    facts["printed"] = {
+        "coverage_share": float(f"{cover['covered']:.4f}"),
+        "length_change": float(f"{scifact['mean_change']:.4f}"),
+        "pooling_p": float(f"{scored['p']:.2f}"),
+    }
     print(json.dumps(facts, indent=1))
 
 

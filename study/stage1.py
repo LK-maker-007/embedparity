@@ -175,6 +175,13 @@ def main() -> None:
     named = {}
     for row in rows:
         cell = {k: row.get(k) for k in ("status", "change", "p", "p_holm", "below_tau", "texts")}
+        if row["status"] == "served":
+            # As the paper prints them: a reader searching the data finds the rounded figure too
+            cell["printed"] = {
+                "change": float(f"{row['change']:+.4f}"),
+                "p": float(f"{row['p']:.3f}"),
+                "p_holm": float(f"{row['p_holm']:.2f}"),
+            }
         if row["status"] == "served" and row["model"] in published:
             # The loss as printed (a positive number) and as a share of the model's published score
             cell |= {"loss": -row["change"], "published": published[row["model"]]}
