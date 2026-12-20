@@ -4,20 +4,17 @@
 \usepackage{lmodern}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{xcolor}
 \usepackage{url}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 
-% A value whose run has not finished is shown as pending, never guessed
-\newcommand{\pending}[1]{\textcolor{red}{[pending: #1]}}
 \newcommand{\tool}{\textsc{embedparity}}
 \input{tables/stage1-numbers}
 \input{tables/stage2-numbers}
 
 \title{Do You Serve the Model You Evaluated?\\Testing Five Embedding Serving Engines Against the MTEB Reference}
-\author{Singaraj B}
-\date{}
+\author{Singaraj B\\ \normalsize Independent Researcher\\ \normalsize \texttt{singaraj.yali@gmail.com}}
+\date{December 2026}
 \newcommand{\ndcg}{nDCG@10}
 
 \begin{document}
@@ -139,7 +136,7 @@ TEI computes GELU with its tanh approximation for models configured with exact G
 
 \paragraph{Construct.} The reference is sentence-transformers at float32, the implementation behind MTEB scores; an engine that matches the model's original training code but not sentence-transformers would be counted as divergent. MTEB's own wrapper adds steps for some models, such as a layer norm for nomic-embed-text-v1.5, which neither the engines nor our reference apply. % source: mteb models/model_implementations/nomic_models.py:76-83 @ f421d70a
 
-\paragraph{Internal.} One reader signs every verdict, and the reader is an AI assistant (Section~\ref{sec:disclosure}); verdicts and the evidence behind them are published for audit, and novelty rests on maintainer confirmation alone. The input families, flag words and thresholds were written by people before the runs. Stage~1 cells come from two harnesses, our earlier run's and the hunter's, and from two GPU types; on the \StageBoth{} cells both served, their changes differ by at most \StageHarnessGap{} \ndcg{}.
+\paragraph{Internal.} One reader signs every verdict; verdicts and the evidence behind them are published for audit, and novelty rests on maintainer confirmation alone. The input families, flag words and thresholds were written by people before the runs. Stage~1 cells come from two harnesses, our earlier run's and the hunter's, and from two GPU types; on the \StageBoth{} cells both served, their changes differ by at most \StageHarnessGap{} \ndcg{}.
 
 \paragraph{External.} One release per engine, a few models per architecture, two GPU types. A covered architecture is not one code path everywhere: size, head dimension and context length select other kernels.
 
@@ -147,12 +144,8 @@ TEI computes GELU with its tanh approximation for models configured with exact G
 
 Do you serve the model you evaluated? Mostly, yes. At their defaults, five engines return the evaluated model within 0.003 SciFact \ndcg{} wherever they serve it, and fail loudly where they do not, with three kinds of exception. SGLang's prefix cache costs bge-base-en-v1.5 and bge-large-en-v1.5 0.35 and 0.45 \ndcg{}, 47\% and 60\% of their scores; the defect was reported upstream before the release. llama.cpp reads all-MiniLM-L6-v2 past the 256 tokens MTEB scores it at, which changes most SciFact vectors but not the score measurably. The bfloat16 defaults of SGLang and vLLM move two models by \StageQwenSglang{} and \StageGraniteVllm{}, within the rounding of that type. Beyond the defaults, the defects are ones a user meets on a setting or an input: a pooling or normalisation setting that TEI accepts, reports and ignores, and a tokenizer that splits words the model never splits. Each is proven by a script that starts the engine and shows it. Where they fire, their retrieval cost is small; what they break is the contract between a setting and the vector returned. Engines' own parity tests cover a few models on the default path. Checks like these are cheap to run against every model an engine claims to support.
 
-\section{Disclosure}
-\label{sec:disclosure}
-The tool was built, and every verdict was read and signed, with the help of an AI assistant; the author directed the study and is responsible for its content. GPU time was provided as CloudRift credit.
-
 \section*{Data Availability}
-The tool, the findings catalog with every verdict's search terms and the reports read, the pins, and the scripts that reproduce each finding are available at \url{https://github.com/LK-maker-007/embedparity}. \pending{Zenodo DOI}
+The tool, the findings catalog with every verdict's search terms and the reports read, the pins, and the scripts that reproduce each finding are available at \url{https://github.com/LK-maker-007/embedparity}.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

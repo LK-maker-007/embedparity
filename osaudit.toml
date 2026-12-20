@@ -29,14 +29,14 @@ value = "929"
 reason = "the number of bugs studied by Liu et al., as their paper reports it"
 cite = "liu2026firstlook"
 file = "paper/main.tex"
-line = 34
+line = 31
 
 [[numbers.allow]]
 value = "929"
 reason = "the number of bugs studied by Liu et al., as their paper reports it"
 cite = "liu2026firstlook"
 file = "paper/main.tex"
-line = 54
+line = 51
 
 [[numbers.allow]]
 value = "23%"
@@ -135,3 +135,9 @@ reason = "the earlier sessions' cost by their watchdogs' clocks, from the per-ma
 [[numbers.allow]]
 value = "53"
 reason = "the final session's planned jobs (session/plan.json) that ended with exit status 0 in the machines' run logs"
+
+[[numbers.allow]]
+value = "2026"
+reason = "the year in the paper's date"
+file = "paper/main.tex"
+line = 17
