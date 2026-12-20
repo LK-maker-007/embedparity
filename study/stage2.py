@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+# `python study/stage2.py` puts study/ first on sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from embedparity.core.scoring import holm  # noqa: E402
+
+ENGINES = ("tei", "vllm", "sglang", "ollama", "llamacpp")
+HEADERS = {"tei": "TEI", "vllm": "vLLM", "sglang": "SGLang", "ollama": "Ollama", "llamacpp": "llama.cpp"}
+# The catalog's verdict folders, from strongest to weakest; a finding is new only once maintainers confirm it
+VERDICTS = (
+    "confirmed-new",
+    "reported",
+    "no-report-found",
+    "known",
+    "by-design",
+    "false-alarm",
+    "disputed",
+    "not-read",
+    "not-confirmed",
+    "dismissed",
+)
+
+
+def findings(catalog: Path) -> list[dict[str, Any]]:
+    out = []
+    for path in sorted(catalog.glob("*/*/finding.json")):
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        shown = bool((entry.get("reproduce") or {}).get("shown"))
+        out.append(
+            {
+                "folder": path.parts[-3],
+                "id": entry["id"],
+                "engine": entry["engine"],
+                "model": entry["model"],
+                "where": entry["where"],
+                "oracle": entry["oracle"],
+                "proven": shown,
+                "cause": (entry.get("imitate") or {}).get("cause"),
+                "harm": [
+                    {"task": h.get("task"), "change": h.get("mean_change"), "p": h["p"]}
+                    for h in entry.get("harm") or []
+                    if isinstance(h, dict) and h.get("p") is not None
+                ],
+            }
+        )
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("catalog", type=Path)
+    parser.add_argument("--tex", type=Path)
+    parser.add_argument("--macros", type=Path)
+    args = parser.parse_args()
+    rows = findings(args.catalog)
+    counted = Counter((row["engine"], row["folder"]) for row in rows)
+    shown = [v for v in VERDICTS if any(row["folder"] == v for row in rows)]
+    # Every harm test of every finding is one family; tests that share a served run are not independent
+    tests = {f"{row['id']}/{i}": h["p"] for row in rows for i, h in enumerate(row["harm"])}
+    adjusted = holm(tests, len(tests))
+    summary = {
+        "harm_tests": len(tests),
+        "harm_min_p": min(tests.values(), default=None),
+        "harm_below_after_holm": sum(p < 0.05 for p in adjusted.values()),
+        "findings": len(rows),
+        "proven": sum(row["proven"] for row in rows),
+        "by_verdict": {v: sum(row["folder"] == v for row in rows) for v in VERDICTS},
+        "by_engine": {e: sum(row["engine"] == e for row in rows) for e in ENGINES},
+        "explained": sum(row["cause"] is not None for row in rows),
+    }
+    print(json.dumps({"summary": summary, "findings": rows}, indent=1, default=str))
+    if args.macros:
+        macros = {
+            "HuntFindings": summary["findings"],
+            "HuntProven": summary["proven"],
+            "HuntExplained": summary["explained"],
+            "HuntNoReport": summary["by_verdict"]["no-report-found"],
+            "HuntKnown": summary["by_verdict"]["known"],
+            "HuntNotRead": summary["by_verdict"]["not-read"],
+            "HuntHarmTests": summary["harm_tests"],
+            "HuntHarmMinP": f"{summary['harm_min_p']:.2f}" if tests else "?",
+            "HuntHarmHolmBelow": summary["harm_below_after_holm"],
+        }
+        args.macros.write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()), encoding="utf-8")
+    if args.tex:
+        lines = [r"\begin{tabular}{l" + "r" * (len(shown) + 2) + "}", r"\toprule"]
+        lines.append("engine & " + " & ".join(v.replace("-", " ") for v in shown) + r" & all & proven \\")
+        lines.append(r"\midrule")
+        for engine in ENGINES:
+            mine = [row for row in rows if row["engine"] == engine]
+            cells = [str(counted[engine, v]) for v in shown]
+            lines.append(
+                f"{HEADERS[engine]} & "
+                + " & ".join(cells)
+                + f" & {len(mine)} & {sum(r['proven'] for r in mine)}"
+                + r" \\"
+            )
+        lines += [r"\bottomrule", r"\end{tabular}"]
+        args.tex.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

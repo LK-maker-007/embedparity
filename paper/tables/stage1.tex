@@ -1,0 +1,23 @@
+\begin{tabular}{lrrrrr}
+\toprule
+model & TEI & vLLM & SGLang & Ollama & llama.cpp \\
+\midrule
+all-MiniLM-L6-v2 & $+0.0001$ & $+0.0000$ & refused$^{a}$ & $-0.0004$$^\dagger$ & $+0.0088$ \\
+bge-m3 & $-0.0003$$^\dagger$ & $+0.0000$ & crashed$^{b}$ & $+0.0001$$^\dagger$ & refused$^{c}$ \\
+all-mpnet-base-v2 & $+0.0000$ & refused$^{d}$ & refused$^{e}$ & \textemdash & refused$^{f}$ \\
+gte-multilingual-base & $-0.0011$ & refused$^{g}$ & refused$^{h}$ & \textemdash & refused$^{i}$ \\
+granite-emb.-small-en-r2 & $+0.0000$ & $-0.0034$ & refused$^{j}$ & \textemdash & $+0.0005$ \\
+nomic-embed-text-v1.5 & $-0.0004$ & $-0.0004$ & refused$^{k}$ & \textemdash & $-0.0000$ \\
+Qwen3-Embedding-0.6B & $+0.0000$ & $-0.0001$ & $-0.0037$ & \textemdash & $-0.0015$ \\
+gte-large-en-v1.5 & $-0.0003$ & refused$^{g}$ & refused$^{l}$ & \textemdash & refused$^{i}$ \\
+bge-small-en-v1.5 & $+0.0000$$^\dagger$ & $+0.0001$$^\dagger$ & refused$^{a}$ & \textemdash & $-0.0000$ \\
+bge-base-en-v1.5 & $+0.0022$$^\dagger$ & $+0.0000$$^\dagger$ & $-0.3521$$^\dagger$ & \textemdash & $+0.0024$ \\
+bge-large-en-v1.5 & $+0.0001$$^\dagger$ & $+0.0001$$^\dagger$ & $-0.4492$$^\dagger$ & $-0.0002$$^\dagger$ & $+0.0001$ \\
+multilingual-e5-small & $+0.0001$$^\dagger$ & $+0.0000$$^\dagger$ & refused$^{a}$ & \textemdash & refused$^{m}$ \\
+multilingual-e5-large & $-0.0002$$^\dagger$ & $+0.0000$$^\dagger$ & crashed$^{n}$ & \textemdash & refused$^{c}$ \\
+para.-multiling.-mpnet-base-v2 & $-0.0017$$^\dagger$ & $+0.0000$$^\dagger$ & crashed$^{b}$ & $-0.0017$$^\dagger$ & refused$^{c}$ \\
+arctic-embed-l-v2.0 & $-0.0000$$^\dagger$ & $-0.0001$$^\dagger$ & crashed$^{b}$ & $-0.0010$$^\dagger$ & refused$^{c}$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip\footnotesize $^a$ RuntimeError: Error in function 'BatchPrefillWithRaggedKVCacheDispatched': FlashInfer Internal Error: Invalid...; $^b$ ConnectionResetError: Connection reset by peer; $^c$ ImportError: cannot import name 'runtime\_version' from 'google.protobuf'; $^d$ ValidationError: 1 validation error for ModelConfig; $^e$ ValueError: MPNetForMaskedLM has no SGlang implementation and the Transformers implementation is not...; $^f$ ERROR:hf-to-gguf:Model MPNetForMaskedLM is not supported; $^g$ AttributeError: 'GteConfig' object has no attribute 'position\_embedding\_type'; $^h$ ValueError: No module or parameter named 'model.new' in TransformersEmbeddingModel.; $^i$ ERROR:hf-to-gguf:Model GteModel is not supported; $^j$ IndexError: tuple index out of range; $^k$ ValueError: Parameter config in `NomicBertModel(config)` should be an instance of class `GPT2Config`.; $^l$ ValueError: No module or parameter named 'model.encoder' in TransformersEmbeddingModel.; $^m$ NotImplementedError: BPE pre-tokenizer was not recognized - update get\_vocab\_base\_pre(); $^n$ the server died or hung 3 times in a row
