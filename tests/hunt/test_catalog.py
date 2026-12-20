@@ -41,12 +41,23 @@ def test_every_finding_is_kept_once_and_sorted_by_its_verdict(tmp_path: Path) ->
     assert [p.name for p in copied.iterdir()] == ["repro.sh"]
     entry = json.loads((copied.parent / "finding.json").read_text())
     assert entry["reproduce"]["shown"] is True and entry["failing"] == ["w"]
-    # A verdict signed later on the laptop moves the box's finding and changes nothing else
-    append(laptop / LEDGER, "c1", "read", verdict={"verdict": "known", "reader": "r", "reason": "x", "link": "L"})
+    # One reader's verdict signed later on the laptop moves the box's finding, but not yet to its verdict
+    first = {"verdict": "known", "reader": "r", "reason": "x", "link": "L"}
+    append(laptop / LEDGER, "c1", "read", verdict=first)
     catalog.build([laptop, box], tmp_path / "again")
-    moved = tmp_path / "again" / "known" / "sglang-m-P-alone-c1"
-    assert moved.is_dir() and not (tmp_path / "again" / "not-read" / "sglang-m-P-alone-c1").exists()
-    assert "| L |" in (tmp_path / "again" / "README.md").read_text()
+    assert (tmp_path / "again" / "one-reader" / "sglang-m-P-alone-c1").is_dir()
+    assert "| r: L |" in (tmp_path / "again" / "README.md").read_text()
+    # A second reader who agrees makes it final; one who does not makes it disputed
+    second = {**first, "reader": "s"}
+    append(laptop / LEDGER, "c1", "read", verdict=second, verdicts={"r": first, "s": second})
+    catalog.build([laptop, box], tmp_path / "agreed")
+    moved = tmp_path / "agreed" / "known" / "sglang-m-P-alone-c1"
+    assert moved.is_dir() and not (tmp_path / "agreed" / "not-read" / "sglang-m-P-alone-c1").exists()
+    assert "| r, s: L |" in (tmp_path / "agreed" / "README.md").read_text()
+    other = {**second, "verdict": "no report found"}
+    append(laptop / LEDGER, "c1", "read", verdict=other, verdicts={"r": first, "s": other})
+    catalog.build([laptop, box], tmp_path / "split")
+    assert (tmp_path / "split" / "disputed" / "sglang-m-P-alone-c1").is_dir()
 
 
 def test_the_same_ledgers_give_the_same_files(tmp_path: Path) -> None:

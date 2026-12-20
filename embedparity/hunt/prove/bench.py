@@ -153,7 +153,7 @@ def recheck(
         if left.shape != right.shape:
             return picked
         if oracle == "P":
-            return list(agree("P", left, right, picked).failing)
+            return list(agree("P", left, right, picked, finding.tau).failing)
         again = default["repeat"].vectors[both] if "repeat" in default else None
         return list(effect(finding.kind, finding.config.changed or "", left, right, picked, again).failing)
     if oracle == "T":
@@ -162,7 +162,8 @@ def recheck(
     judged = (shared or judge_together(bench, [finding], served))[_question(finding)]
     result = judged.get(finding.oracle)
     failing = set(result.failing) if result else set()
-    if result and oracle == "R":
+    if result and (oracle == "R" or finding.oracle in PAIRS):
+        # The replay is judged at the loosest tolerance of its group; each finding keeps its own
         failing &= {pid for pid, value in zip(result.checked, result.values, strict=True) if value < finding.tau}
     return [ids[i] for i in chosen if ids[i] in failing]
 
@@ -196,8 +197,9 @@ def judge_together(
             wanted = set(with_controls(bench, group[0], sorted(wanted)))
         results = replay(bench, group[0], served, names, sorted(wanted))
         width = bench.ref.shape[1]
+        tau = max(finding.tau for finding in group)
         out[question] = evaluate(
-            results, bench.probes, bench.ref, bench.floor, width, ref_counts=bench.counts, model_check=False
+            results, bench.probes, bench.ref, bench.floor, width, ref_counts=bench.counts, model_check=False, tau=tau
         )
     return out
 

@@ -18,6 +18,8 @@ from typing import Any
 
 import numpy as np
 
+from embedparity.core import guard
+from embedparity.core.guard import EngineStartError
 from embedparity.core.tei import CLIENT_BATCH_LIMIT, DOCKER_CONTEXT, Progress
 
 ENGINES = ("tei", "vllm", "sglang", "ollama", "llamacpp")
@@ -37,10 +39,6 @@ REQUEST_TIMEOUT_S = 600.0
 DATA = Path.home() / ".cache" / "embedparity" / "engines"
 # Every container command of this process, in order, so a finding's reproduction repeats the exact one
 LAUNCHED: list[list[str]] = []
-
-
-class EngineStartError(RuntimeError):
-    pass
 
 
 class InputsRejected(RuntimeError):
@@ -257,13 +255,51 @@ def container(
     command = ["run", "-d", "--name", name, *RUN_ARGS, *LIMIT_ARGS, "-p", published, *docker_args, image, *args]
     LAUNCHED.append(command)
     _docker(*command)
+    base_url = f"http://127.0.0.1:{port}"
+    health = base_url + HEALTH[engine]
+
+    def restart() -> None:
+        # Same name and port, so every sender built on this URL reaches the new server
+        _docker("rm", "-f", name)
+        _docker(*command)
+        _wait_healthy(health, name)
+
     try:
-        base_url = f"http://127.0.0.1:{port}"
-        _wait_healthy(base_url + HEALTH[engine], name)
+        _wait_healthy(health, name)
+        watched = guard.Server(
+            name, log_path.parent, restart, lambda: _state(name), lambda: _logs(name), lambda: _answers(health)
+        )
+        guard.register(base_url, watched)
         yield base_url, name
     finally:
+        guard.unregister(base_url)
         log_path.write_text(_docker("logs", name), encoding="utf-8")
         _docker("rm", "-f", name)
+
+
+def _state(name: str) -> dict[str, Any]:
+    try:
+        return json.loads(_docker("inspect", "--format", "{{json .State}}", name))
+    except (RuntimeError, ValueError):
+        # A container that is gone has no state; for the guard it is not running
+        return {"Running": False}
+
+
+def _logs(name: str) -> str:
+    try:
+        return _docker("logs", name)
+    except RuntimeError as error:
+        return str(error)
+
+
+def _answers(url: str) -> bool:
+    for _ in range(3):
+        try:
+            if _http("GET", url, timeout=HEALTH_PROBE_S)[0] == 200:
+                return True
+        except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException):
+            continue
+    return False
 
 
 def _sha256(path: Path) -> str:

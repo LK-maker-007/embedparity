@@ -14,7 +14,19 @@ FOLDERS = {
     "by design": "by-design",
     "false alarm": "false-alarm",
 }
-ORDER = ("no-report-found", "known", "by-design", "false-alarm", "not-read", "not-confirmed", "dismissed")
+ORDER = (
+    "no-report-found",
+    "known",
+    "by-design",
+    "false-alarm",
+    "disputed",
+    "one-reader",
+    "not-read",
+    "not-confirmed",
+    "dismissed",
+)
+# DESIGN-HUNT 14.18.3: a verdict is final when this many readers signed it and all said the same
+READERS = 2
 SCRIPT_LIMIT = 1 << 20
 
 
@@ -28,8 +40,23 @@ def gather(roots: Sequence[Path]) -> dict[str, tuple[dict[str, Any], Path]]:
     return found
 
 
+def readings(entry: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    said = dict(entry.get("verdicts") or {})
+    one = entry.get("verdict")
+    # A verdict signed before two readers were asked for is one reader's word
+    if one and str(one.get("reader")) not in said:
+        said[str(one.get("reader"))] = one
+    return said
+
+
 def verdict_folder(entry: Mapping[str, Any]) -> str:
-    read = (entry.get("verdict") or {}).get("verdict")
+    said = readings(entry)
+    verdicts = {reading.get("verdict") for reading in said.values()}
+    if len(verdicts) > 1:
+        return "disputed"
+    if said and len(said) < READERS:
+        return "one-reader"
+    read = next(iter(verdicts), None)
     if read in FOLDERS:
         return FOLDERS[read]
     if entry.get("state") == "dismissed":
@@ -73,6 +100,7 @@ def _row(name: str, folder: str, entry: Mapping[str, Any]) -> str:
     separates = (entry.get("localise") or {}).get("separates")
     shown = (entry.get("reproduce") or {}).get("shown")
     read = entry.get("verdict") or {}
+    readers = ", ".join(sorted(readings(entry)))
     cells = [
         f"[{name}]({folder}/{name}/)",
         f"{entry.get('engine')} {entry.get('model')} {entry.get('where')}",
@@ -82,7 +110,8 @@ def _row(name: str, folder: str, entry: Mapping[str, Any]) -> str:
         json.dumps(cause) if cause else ", ".join(separates or []) or "-",
         {True: "yes", False: "no"}.get(shown, "-"),
         _harm(entry),
-        (read.get("link") or read.get("reason") or entry.get("reason") or "-").replace("|", "/"),
+        (f"{readers}: " if readers else "")
+        + (read.get("link") or read.get("reason") or entry.get("reason") or "-").replace("|", "/"),
     ]
     return "| " + " | ".join(cells) + " |"
 

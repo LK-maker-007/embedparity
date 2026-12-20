@@ -16,7 +16,6 @@ from embedparity.hunt.attack.inputs import Probe
 from embedparity.hunt.attack.paths import discover
 from embedparity.hunt.base import (
     ROOT,
-    base_dtype,
     config_id,
     folder,
     hunt_pins,
@@ -29,6 +28,7 @@ from embedparity.hunt.base import (
 from embedparity.hunt.judge.declared import declared
 from embedparity.hunt.judge.disputes import disputed_inputs
 from embedparity.hunt.ledger import Finding
+from embedparity.hunt.models import field_values
 from embedparity.hunt.prove.bench import Bench
 from embedparity.hunt.prove.imitate import Settings, Twin, find_truth
 
@@ -44,7 +44,7 @@ class Session:
         probes = load_probes(key)
         arrays = np.load(ROOT / "reference" / f"{key}.npz")
         ref_ids = json.loads((ROOT / "reference" / f"{key}.ids.json").read_text(encoding="utf-8"))
-        self.twin = Twin(self.snapshot, probes[0].text, ref_ids[0], device)
+        self.twin = Twin(self.snapshot, probes[0].text, ref_ids[0], device, field_values())
         natural = [i for i, p in enumerate(probes) if p.family == "natural"][:20]
         truth = find_truth(self.twin, [ref_ids[i] for i in natural], arrays["ref"][natural])
         if truth is None:
@@ -64,7 +64,7 @@ class Session:
             self.open,
             lambda texts: self.twin.encode_texts(self.truth, texts),
             self.twin.ids,
-            discover(engine, saved_flags(where, engine, "preserving"), files, base_dtype(where, engine)),
+            discover(engine, saved_flags(where, engine, "preserving"), files),
             # An engine this machine never pulled is left out: its image costs more than its one row tells
             tuple(
                 e
@@ -85,7 +85,7 @@ class Session:
             ref=np.load(folder / "ref.npy"),
             floor=np.load(folder / "floor.npy"),
             ref_ids=ids,
-            counts=[min(len(i), self.truth["limit"]) for i in ids],
+            counts=[min(len(i), self.truth["max_length"]) for i in ids],
             disputed=frozenset(disputed_inputs(self.entry, probes, ids)),
         )
 

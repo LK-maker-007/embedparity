@@ -5,6 +5,7 @@ from typing import Any
 
 import numpy as np
 
+from embedparity.core.gate import TAU
 from embedparity.hunt.attack.inputs import Probe
 from embedparity.hunt.attack.passes import PassResult
 from embedparity.hunt.judge.oracles import (
@@ -48,6 +49,7 @@ def evaluate(
     ref_ids: Sequence[Sequence[int]] | None = None,
     ref_counts: Sequence[int] | None = None,
     model_check: bool = True,
+    tau: float = TAU,
 ) -> dict[str, Any]:
     ids = [p.id for p in probes]
     out: dict[str, Any] = {}
@@ -83,7 +85,7 @@ def evaluate(
             out["N"] = OracleResult("N", (), np.zeros(0), skipped)
         else:
             served = results["served"].vectors[index]
-            out["R"] = reference(served, ref[index], floor[index], chosen, model_check=model_check)
+            out["R"] = reference(served, ref[index], floor[index], chosen, tau, model_check)
             out["N"] = norms(served, ref[index], chosen)
 
     for oracle, (left, right) in PAIRS.items():
@@ -94,7 +96,7 @@ def evaluate(
             # A pass with no usable rows, such as the prefix pass over mutants, has nothing to compare
             out[oracle] = OracleResult(oracle, (), np.zeros(0), {"not_applicable": "no input in both passes"})
             continue
-        out[oracle] = agree(oracle, results[left].vectors[index], results[right].vectors[index], chosen)
+        out[oracle] = agree(oracle, results[left].vectors[index], results[right].vectors[index], chosen, tau)
 
     if engine_ids is not None and ref_ids is not None:
         have = [i for i, served in enumerate(engine_ids) if served is not None]

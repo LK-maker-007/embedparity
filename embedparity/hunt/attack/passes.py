@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 
+from embedparity.core.guard import EngineStartError
 from embedparity.hunt.attack.client import Reply, embed_raw
 from embedparity.hunt.attack.inputs import Probe
 
@@ -182,6 +183,9 @@ def concurrent(
         settle.abort()
         for worker in workers:
             worker.join()
+    lost = next((error for error in errors if isinstance(error, EngineStartError)), None)
+    if lost is not None:
+        raise lost
     if errors:
         raise RuntimeError(f"{name}: a load worker failed") from errors[0]
     if collector.sent() < len(order):

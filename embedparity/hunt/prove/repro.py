@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import json
 import shlex
 import subprocess
@@ -7,8 +8,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from embedparity.core import engines
+from embedparity.core import engines, guard
 from embedparity.core.engines import HEALTH
+from embedparity.core.guard import ERROR_LINE, FIRST_LIMIT_S
 
 CHECK = """from __future__ import annotations
 
@@ -67,6 +69,37 @@ else:
     else:
         shown = values[0] < TAU
         print("the same text in a batch and alone, cosine:", values[0])
+print("SHOWN" if shown else "NOT SHOWN")
+sys.exit(0 if shown else 1)
+"""
+
+
+LOUD_HEAD = """from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+"""
+
+LOUD_TAIL = """
+
+state = json.loads((HERE / "state.json").read_text("utf-8") or "{}")
+code = (HERE / "status.txt").read_text("utf-8").strip()
+answers = (HERE / "health.txt").read_text("utf-8").strip() == "200"
+body = (HERE / "reply-0.json").read_text("utf-8") if (HERE / "reply-0.json").exists() else None
+if not state.get("Running", False):
+    seen = "died"
+elif code not in ("", "000"):
+    seen = "errored" if int(code) >= 500 else "answered " + code
+else:
+    seen = "dropped" if answers else "hung"
+found = signature((HERE / "server.log").read_text("utf-8", errors="replace"), body)
+print("server:", seen, "expected:", KIND)
+print("last error line:", found)
+shown = seen == KIND and found == SIGNATURE
 print("SHOWN" if shown else "NOT SHOWN")
 sys.exit(0 if shown else 1)
 """
@@ -140,3 +173,29 @@ def run(out: Path, check: Sequence[str], env: dict[str, str]) -> dict[str, Any]:
     done = subprocess.run(list(check), capture_output=True, text=True, env=env)
     (out / "check.log").write_text(done.stdout + done.stderr, encoding="utf-8")
     return {"shown": done.returncode == 0, "detail": done.stdout}
+
+
+def write_loud(
+    out: Path, server: Sequence[str], url: str, health: str, body: dict[str, Any], kind: str, signature: str
+) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "request-0.json").write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+    lines = ["#!/usr/bin/env bash", "set -uo pipefail", 'cd "$(dirname "$0")"']
+    lines += ['export CACHE="${CACHE:-$PWD/cache}" HF_HUB="${HF_HUB:-$HOME/.cache/huggingface/hub}"']
+    lines += ["trap 'docker rm -f embedparity-repro > /dev/null 2>&1 || true' EXIT"]
+    lines += ["docker rm -f embedparity-repro > /dev/null 2>&1 || true", *server]
+    header = "-H 'Content-Type: application/json'"
+    code = "-w '%{http_code}'"
+    # A server that dies or hangs gives no reply; what is kept is its state, its status code and its log
+    lines.append(
+        f"curl -s --max-time {int(FIRST_LIMIT_S)} -o reply-0.json {code} {url} {header} -d @request-0.json"
+        " > status.txt || true"
+    )
+    lines.append("docker inspect --format '{{json .State}}' embedparity-repro > state.json 2>/dev/null || true")
+    lines.append(f"curl -s --max-time 10 -o /dev/null {code} {health} > health.txt || true")
+    lines.append("docker logs embedparity-repro > server.log 2>&1 || true")
+    (out / "repro.sh").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # The script carries the guard's own code for the error line, so both read a log the same way
+    known = f"KIND, SIGNATURE = {kind!r}, {signature!r}\nERROR_LINE = re.compile({ERROR_LINE.pattern!r})\n\n\n"
+    check = LOUD_HEAD + known + inspect.getsource(guard.signature) + LOUD_TAIL
+    (out / "check.py").write_text(check, encoding="utf-8")

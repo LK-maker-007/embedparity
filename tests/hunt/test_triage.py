@@ -5,27 +5,47 @@ import pytest
 from embedparity.hunt.commands import report
 from embedparity.hunt.ledger import LEDGER, append
 from embedparity.hunt.triage import tracker as triage
-from embedparity.hunt.triage.tracker import Signature, queries, search
+from embedparity.hunt.triage import verify
+from embedparity.hunt.triage.tracker import search
 
 
-def test_queries_cover_the_oracle_flag_and_model():
-    signature = Signature("llamacpp", "S5", "--cache-prompt", "prefix", "BertModel", "BAAI/bge-small-en-v1.5")
-    terms = queries(signature)
-    assert terms[:2] == triage.ORACLE_WORDS["S5"]
-    assert {"cache-prompt embedding", "cache prompt embedding"} <= set(terms)
-    assert "BertModel embedding wrong" in terms
-    assert "bge-small-en-v1.5" in terms
-    assert "embedding prefix" in terms
-    assert len(terms) == len(set(terms))
+def test_search_terms_come_from_the_finding_and_from_no_list_of_ours():
+    entry = {
+        "engine": "tei",
+        "oracle": "R",
+        "config": {"changed": None},
+        "request": {},
+        "imitate": {"cause": {"hidden_act": ["gelu", "gelu_pytorch_tanh"]}},
+        "localise": {"separates": ["files=without-exports", "--dtype=float16"]},
+        "shrink": {"unit": "input", "text": "</s>"},
+    }
+    assert verify.terms(entry, "XLMRobertaModel", "intfloat/multilingual-e5-large") == [
+        "multilingual-e5-large",
+        "XLMRobertaModel",
+        "hidden_act",
+        "gelu",
+        "gelu_pytorch_tanh",
+        "files",
+        "dtype",
+        "</s>",
+    ]
 
 
-def test_oracle_names_with_suffixes_map_to_their_words():
-    assert queries(Signature("tei", "S4-32", None, None, None, None)) == triage.ORACLE_WORDS["S4"]
-    assert queries(Signature("tei", "S7/served", None, None, None, None)) == triage.ORACLE_WORDS["S7"]
-
-
-def test_a_wrong_width_is_searched_by_its_own_words():
-    assert queries(Signature("llamacpp", "S7/dimensions", None, None, None, None)) == triage.ORACLE_WORDS["D"]
+def test_a_lost_server_is_searched_by_its_own_error_line_and_a_long_input_is_not_searched():
+    entry = {
+        "engine": "sglang",
+        "oracle": "L/1a2b3c4d",
+        "config": {"changed": "--enable-prefix-caching"},
+        "request": {"truncate_prompt_tokens": -1},
+        "confirm": {"signature": "AssertionError: assert torch.equal(positions, expected_pos)"},
+        "shrink": {"unit": "request", "text": "x" * 40},
+    }
+    assert verify.terms(entry, None, "BAAI/bge-m3") == [
+        "bge-m3",
+        "enable-prefix-caching",
+        "AssertionError assert torch.equal positions expected_pos",
+        "truncate_prompt_tokens",
+    ]
 
 
 def test_search_runs_every_query_on_issues_and_prs_and_dedupes(monkeypatch):

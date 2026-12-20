@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 
 from embedparity.core.engines import _http, request_body
+from embedparity.core.guard import guarded
 
 TIMEOUT_S = 600.0
 
@@ -57,7 +58,9 @@ def embed_raw(
     path, body = request_body(api, served_model, texts, dict(extra_body or {}))
     started = time.monotonic()
     try:
-        status, text = _http("POST", base_url + path, body, timeout=TIMEOUT_S)
+        status, text = guarded(
+            base_url, list(texts), lambda limit: _http("POST", base_url + path, body, timeout=limit), TIMEOUT_S
+        )
     except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException) as error:
         # A dropped connection is a rejection, never a vector (FINDINGS M58)
         return Reply(0, None, None, f"{type(error).__name__}: {error}", time.monotonic() - started)
@@ -162,8 +165,9 @@ def _embed_once(
 ) -> Reply:
     body = {**route_body(route, served_model, texts), **extra}
     started = time.monotonic()
+    url = base_url + route.path
     try:
-        status, text = _http("POST", base_url + route.path, body, timeout=TIMEOUT_S)
+        status, text = guarded(base_url, list(texts), lambda limit: _http("POST", url, body, timeout=limit), TIMEOUT_S)
     except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException) as error:
         return Reply(0, None, None, f"{type(error).__name__}: {error}", time.monotonic() - started)
     seconds = time.monotonic() - started

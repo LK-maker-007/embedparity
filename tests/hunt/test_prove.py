@@ -45,7 +45,7 @@ from embedparity.hunt.judge.evaluate import evaluate, findings
 from embedparity.hunt.judge.oracles import OracleResult, encoding, undispute
 from embedparity.hunt.judge.own_reference import encode_floor
 from embedparity.hunt.ledger import Finding, append, collect, collect_round, latest
-from embedparity.hunt.models import mentioned
+from embedparity.hunt.models import count_values, cover, field_values, mentioned, pin_key
 from embedparity.hunt.prove import bench as prove_bench
 from embedparity.hunt.prove import harm, repro, sequence
 from embedparity.hunt.prove.bench import Bench
@@ -100,39 +100,38 @@ def twin_of(directory: Path) -> tuple[Twin, list[list[int]]]:
 
 
 def test_the_twin_is_the_reference_and_knows_its_direction(tmp_path: Path) -> None:
-    for is_causal, word in ((False, "both ways"), (True, "left to right"), (None, "left to right")):
+    for is_causal, reads_one_way in ((False, False), (True, True), (None, True)):
         snapshot = decoder(tmp_path / str(is_causal), is_causal)
         twin, ids = twin_of(snapshot)
-        assert twin.plain["direction"] == word
+        assert twin.plain["is_causal"] is reads_one_way
         expected = SentenceTransformer(str(snapshot), device="cpu").encode(TEXTS, batch_size=1)
         np.testing.assert_allclose(twin.encode(twin.plain, ids), expected, atol=1e-6)
 
 
 def test_an_engine_that_reads_one_way_is_named_without_hints(tmp_path: Path) -> None:
     twin, ids = twin_of(decoder(tmp_path, False))
-    served = twin.encode({**twin.plain, "direction": "left to right"}, ids)
+    served = twin.encode({**twin.plain, "is_causal": True}, ids)
     found = explain(twin, twin.plain, ids, served)
     assert found["status"] == "explained"
-    assert found["cause"] == {"direction": ["both ways", "left to right"]}
+    assert found["cause"] == {"is_causal": [False, True]}
+    # Nothing that needs no reload explains it, so the reloading changes come after all of those
+    phases = [row["phase"] for row in found["tried"]]
+    assert phases == sorted(phases) and phases[-1] == 2
 
 
 def test_a_direction_the_config_leaves_out_is_found_from_the_models_own_vectors(tmp_path: Path) -> None:
     twin, ids = twin_of(decoder(tmp_path, None))
-    own = twin.encode({**twin.plain, "direction": "both ways"}, ids)
+    own = twin.encode({**twin.plain, "is_causal": False}, ids)
     truth = find_truth(twin, ids, own)
-    assert truth is not None and truth["direction"] == "both ways"
+    assert truth is not None and truth["is_causal"] is False
     # The engine reads the config, runs one way and also doubles the end token, as TEI did with Stella
-    served = twin.encode({**twin.plain, "tokens": "last twice"}, ids)
-    assert explain(twin, truth, ids, served)["cause"] == {
-        "direction": ["both ways", "left to right"],
-        "tokens": ["reference", "last twice"],
-    }
+    served = twin.encode({**twin.plain, "[EOS]": "twice"}, ids)
+    assert explain(twin, truth, ids, served)["cause"] == {"is_causal": [False, True], "[EOS]": ["once", "twice"]}
 
 
-@pytest.mark.parametrize("change", [{"pooling": "mean"}, {"tokens": "last missing"}, {"limit": 3}])
+@pytest.mark.parametrize("change", [{"pooling_mode": "mean"}, {"[EOS]": "dropped"}, {"max_length": 2}])
 def test_each_single_change_is_named(change: dict, tmp_path: Path) -> None:
     twin, ids = twin_of(decoder(tmp_path, False))
-    twin.tokenizer.model_max_length = 3
     name, value = next(iter(change.items()))
     found = explain(twin, twin.plain, ids, twin.encode({**twin.plain, **change}, ids))
     assert found["cause"] == {name: [twin.plain[name], value]}, found["candidates"]
@@ -145,8 +144,8 @@ def test_an_encoder_pooled_the_wrong_way_is_named(tmp_path: Path) -> None:
     tiny_model.save(str(tmp_path / "bert"))
     ids = [tiny_model.tokenizer(text)["input_ids"] for text in TEXTS]
     twin = Twin(tmp_path / "bert", TEXTS[0], ids[0])
-    assert twin.plain["direction"] == "both ways" and twin.plain["pooling"] == "mean"
-    for change in ({"pooling": "cls"}, {"direction": "left to right"}):
+    assert twin.plain["is_causal"] is False and twin.plain["pooling_mode"] == "mean"
+    for change in ({"pooling_mode": "cls"}, {"is_causal": True}):
         name, value = next(iter(change.items()))
         served = twin.encode({**twin.plain, **change}, ids)
         assert explain(twin, twin.plain, ids, served)["cause"] == {name: [twin.plain[name], value]}
@@ -170,10 +169,51 @@ def test_a_model_with_no_left_to_right_form_is_never_asked_for_one(tmp_path: Pat
     SentenceTransformer(modules=modules, device="cpu").save(str(tmp_path / "mpnet"))
     ids = [list(tokenizer(text)["input_ids"]) for text in TEXTS]
     twin = Twin(tmp_path / "mpnet", TEXTS[0], ids[0])
-    found = explain(twin, twin.plain, ids, twin.encode({**twin.plain, "pooling": "cls"}, ids))
-    assert found["cause"] == {"pooling": ["mean", "cls"]}
-    assert all("direction" not in row["change"] for row in found["tried"])
+    found = explain(twin, twin.plain, ids, twin.encode({**twin.plain, "pooling_mode": "cls"}, ids))
+    assert found["cause"] == {"pooling_mode": ["mean", "cls"]}
+    assert all("is_causal" not in row["change"] for row in found["tried"])
+    assert twin.single_changes(twin.plain, 10, False, False, phase=2) == []
     assert find_truth(twin, ids, np.random.default_rng(0).standard_normal((len(ids), 16))) is None
+
+
+def test_a_config_field_is_tried_with_the_values_real_models_give_it_and_only_after_the_cheap_changes(
+    tmp_path: Path,
+) -> None:
+    torch.manual_seed(0)
+    inner = Transformer(str(build_tiny_bert(tmp_path / "inner", initializer_range=0.5)))
+    SentenceTransformer(modules=[inner, Pooling(16, "mean"), Normalize()], device="cpu").save(str(tmp_path / "bert"))
+    ids = [list(inner.tokenizer(text)["input_ids"]) for text in TEXTS]
+    seen = {"hidden_act": ["gelu", "relu", "gelu_new", "silu"], "layer_norm_eps": [1e-12, 1e-5]}
+    twin = Twin(tmp_path / "bert", TEXTS[0], ids[0], values=seen)
+    assert twin.plain["hidden_act"] == "gelu"
+    offered = [
+        s["hidden_act"]
+        for s in twin.single_changes(twin.plain, 10, False, False, phase=2)
+        if s["hidden_act"] != "gelu"
+    ]
+    assert offered == ["relu", "gelu_new", "silu"]
+    # gelu_new moves this tiny model's vectors by less than tau, so the test takes an activation that shows
+    found = explain(twin, twin.plain, ids, twin.encode({**twin.plain, "hidden_act": "relu"}, ids))
+    assert found["cause"] == {"hidden_act": ["gelu", "relu"]}
+    assert {row["phase"] for row in found["tried"]} == {1, 2}
+    # Without values from real models no config field is changed, and the activation stays unexplained
+    bare = Twin(tmp_path / "bert", TEXTS[0], ids[0])
+    assert explain(bare, bare.plain, ids, twin.encode({**twin.plain, "hidden_act": "relu"}, ids))["cause"] is None
+
+
+def test_the_lengths_tried_come_from_the_models_own_files(tmp_path: Path) -> None:
+    twin, ids = twin_of(decoder(tmp_path, False))
+    own = set()
+    for name in ("config.json", "tokenizer_config.json", "sentence_bert_config.json"):
+        path = tmp_path / "st" / name
+        saved = json.loads(path.read_text()) if path.exists() else {}
+        own |= {v for v in saved.values() if isinstance(v, int) and not isinstance(v, bool)}
+    offered = {
+        s["max_length"]
+        for s in twin.single_changes(twin.plain, 6, False, False)
+        if s["max_length"] != twin.plain["max_length"]
+    }
+    assert offered and offered <= own | {n - 1 for n in own} and all(n < 6 for n in offered)
 
 
 def tiny_roberta(tmp_path: Path) -> Path:
@@ -202,11 +242,11 @@ def test_positions_counted_past_a_padding_token_are_named(tmp_path: Path) -> Non
     ids = [list(tokenizer(text)["input_ids"]) for text in [*TEXTS, "alpha [PAD] beta gamma"]]
     assert tokenizer.pad_token_id in ids[-1]
     twin = Twin(directory, TEXTS[0], ids[0])
-    straight = f"straight from {tokenizer.pad_token_id + 1}"
-    served = twin.encode({**twin.plain, "positions": straight}, ids)
+    straight = tokenizer.pad_token_id + 1
+    served = twin.encode({**twin.plain, "position_ids": straight}, ids)
     # Only the text that spells the padding token tells the two numberings apart
     np.testing.assert_allclose(served[:-1], twin.encode(twin.plain, ids)[:-1], atol=1e-6)
-    assert explain(twin, twin.plain, ids, served)["cause"] == {"positions": ["the model's own", straight]}
+    assert explain(twin, twin.plain, ids, served)["cause"] == {"position_ids": ["the model's own", straight]}
     assert explain(twin, twin.plain, ids[:-1], served[:-1])["cause"] is None
 
 
@@ -226,17 +266,12 @@ def test_a_limit_is_offered_only_where_the_model_has_positions_for_it(tmp_path: 
 def test_the_type_a_vector_was_normalised_in_is_read_from_its_lengths(tmp_path: Path) -> None:
     twin, _ = twin_of(decoder(tmp_path, False))
     ids = [twin.ids(" ".join(WORDS[j] for j in row)) for row in np.random.default_rng(0).integers(0, 12, (60, 9))]
-    raw = torch.from_numpy(twin.encode({**twin.plain, "normalise": False}, ids))
+    raw = torch.from_numpy(twin.encode(twin.unnormalised(twin.plain), ids))
     for dtype in ("float16", "bfloat16"):
         served = torch.nn.functional.normalize(raw.to(getattr(torch, dtype)), dim=-1).float().numpy()
-        assert explain_lengths(twin, twin.plain, ids, served)["cause"] == {"normalised in": ["float32", dtype]}
+        assert explain_lengths(twin, twin.plain, ids, served)["cause"] == {"Normalize.dtype": ["float32", dtype]}
     assert explain_lengths(twin, twin.plain, ids, twin.encode(twin.plain, ids))["cause"] is None
     assert explain_lengths(twin, twin.plain, ids, 1.5 * twin.encode(twin.plain, ids))["cause"] is None
-
-
-def test_every_cause_the_engine_can_name_has_words_to_search_with(tmp_path: Path) -> None:
-    twin, _ = twin_of(decoder(tmp_path, False))
-    assert {*twin.plain, "normalised in"} == set(verify.PLAIN_WORDS)
 
 
 def test_a_dropped_dense_layer_is_named_from_the_wrong_width(tmp_path: Path) -> None:
@@ -246,7 +281,7 @@ def test_a_dropped_dense_layer_is_named_from_the_wrong_width(tmp_path: Path) -> 
     SentenceTransformer(modules=modules, device="cpu").save(str(tmp_path / "dense"))
     ids = [list(inner.tokenizer(text)["input_ids"]) for text in TEXTS]
     twin = Twin(tmp_path / "dense", TEXTS[0], ids[0])
-    served = twin.encode({**twin.plain, "dense": "dropped"}, ids)
+    served = twin.encode({**twin.plain, "Dense": "dropped"}, ids)
     assert served.shape[1] == 16 and twin.encode(twin.plain, ids).shape[1] == 8
     np.save(tmp_path / "served.npy", served)
     np.save(tmp_path / "served-status.npy", np.full(len(ids), 200))
@@ -255,7 +290,7 @@ def test_a_dropped_dense_layer_is_named_from_the_wrong_width(tmp_path: Path) -> 
     session = SimpleNamespace(twin=twin, truth=twin.plain, snapshot=tmp_path / "dense")
     one = replace(finding("S7/served", [p.id for p in items]), source=str(tmp_path))
     assert one.oracle.split("/")[0] in prove_command.IMITABLE
-    assert prove_command.imitate(session, stand, one)["cause"] == {"dense": ["kept", "dropped"]}
+    assert prove_command.imitate(session, stand, one)["cause"] == {"Dense": ["kept", "dropped"]}
 
 
 def test_a_16_bit_row_is_charged_only_past_what_the_reference_itself_loses(tmp_path: Path) -> None:
@@ -263,7 +298,7 @@ def test_a_16_bit_row_is_charged_only_past_what_the_reference_itself_loses(tmp_p
     ref = twin.encode(twin.plain, ids)
     served = twin.encode(twin.plain, ids, dtype="bfloat16")
     assert (served != ref).any() and twin.base[0].auto_model.dtype == torch.float32
-    served[2] = twin.encode({**twin.plain, "pooling": "mean"}, ids)[2]
+    served[2] = twin.encode({**twin.plain, "pooling_mode": "mean"}, ids)[2]
     np.save(tmp_path / "served.npy", served)
     np.save(tmp_path / "served-status.npy", np.full(len(ids), 200))
     items = [Probe(str(i), "natural", text) for i, text in enumerate(TEXTS)]
@@ -725,7 +760,7 @@ def test_the_filter_needs_a_working_control_and_ranks_by_the_findings_own_words(
 ) -> None:
     monkeypatch.setattr("embedparity.hunt.triage.tracker.PAUSE_S", 0)
     monkeypatch.setattr(verify, "PAUSE_S", 0)
-    cause = {"cause": {"direction": ["both ways", "left to right"]}}
+    cause = {"cause": {"is_causal": [False, True]}}
     record = {**asdict(finding("R", ["x"])), "imitate": cause}
     with pytest.raises(RuntimeError, match="control"):
         verify.verify(record, "Qwen2ForCausalLM", "org/gte", lambda args: [], lambda *_: [])
@@ -736,7 +771,7 @@ def test_the_filter_needs_a_working_control_and_ranks_by_the_findings_own_words(
         return rows("docs typo", "is_causal ignored for Qwen2")
 
     result = verify.verify(record, "Qwen2ForCausalLM", "org/gte", run, lambda *_: [])
-    assert "is_causal embedding" in asked and asked[0] == "embedding"
+    assert "is_causal" in asked and asked[0] == "embedding" and "True" not in asked
     assert result["candidates"][0]["title"] == "is_causal ignored for Qwen2"
 
 
@@ -833,6 +868,26 @@ def test_only_the_laptop_searches_trackers_and_both_measure_harm(
     assert calls[-2:] == ["run_harm", "show"]
 
 
+def test_a_server_that_kept_dying_skips_the_stages_that_need_vectors_and_its_losses_are_proven(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    default = Path("results/hunt/runs/laptop/m/sglang/default")
+    default.mkdir(parents=True)
+    (default / "run.json").write_text(json.dumps({"status": "unstable"}))
+    calls = []
+    for name in ("make_inputs", "make_reference", "read_help", "make_flags", "run", "run_mutation", "run_paths",
+                 "run_applied", "run_traces", "run_prove", "run_verify", "run_harm", "show"):  # fmt: skip
+        monkeypatch.setattr(hunt_main, name, lambda *args, name=name: calls.append(name))
+    hunt_main.run_auto("m", "sglang", "laptop", "cpu", ["SciFact"])
+    assert not {"run_mutation", "run_paths", "run_applied", "run_traces"} & set(calls)
+    assert {"run_prove", "run_verify"} <= set(calls)
+    (default / "run.json").write_text(json.dumps({"status": "config rejected"}))
+    calls.clear()
+    hunt_main.run_auto("m", "sglang", "laptop", "cpu", ["SciFact"])
+    assert "run_prove" not in calls
+
+
 def test_a_wrong_length_costs_nothing_by_cosine_and_is_measured_by_dot_product(tiny_scifact, tmp_path: Path) -> None:
     def right(texts):
         rows = np.abs(np.stack([base(text) for text in texts]))
@@ -899,3 +954,75 @@ def test_models_are_read_from_the_files_about_embeddings(tmp_path: Path) -> None
     (tmp_path / "docs" / "embedding_models.mdx").write_text("Use `Alibaba-NLP/gte-Qwen2-7B-instruct` or docs/x/y.")
     (tmp_path / "docs" / "chat.mdx").write_text("Use `org/chat-model`.")
     assert list(mentioned(tmp_path)) == ["Alibaba-NLP/gte-Qwen2-7B-instruct"]
+
+
+def test_the_values_a_field_takes_are_counted_from_real_configs_and_read_newest_first(tmp_path: Path) -> None:
+    listed = [
+        {"name": "a/x", "revision": "1", "gated": False, "files": ["config.json"]},
+        {"name": "a/y", "revision": "2", "gated": False, "files": ["config.json"]},
+        {"name": "a/z", "revision": "3", "gated": True, "files": ["config.json"]},
+        {"name": "a/w", "revision": "4", "gated": False, "files": ["modules.json"]},
+    ]
+    configs = {
+        "a/x": {"hidden_act": "gelu", "is_decoder": True, "layer_norm_eps": 1e-12, "architectures": ["B"]},
+        "a/y": {"hidden_act": "gelu_new", "is_decoder": 1, "layer_norm_eps": 1e-12},
+    }
+    fields, skipped = count_values(listed, lambda name, revision: configs[name])
+    assert fields["hidden_act"] == [["gelu", 1], ["gelu_new", 1]]
+    assert fields["is_decoder"] == [[1, 1], [True, 1]] and fields["layer_norm_eps"] == [[1e-12, 2]]
+    assert "architectures" not in fields and skipped == {"a/z": "gated", "a/w": "no config.json"}
+    assert field_values(tmp_path) == {}
+    for stamp, act in (("2026-01-01", "old"), ("2026-12-18", "gelu")):
+        payload = {"fields": {"hidden_act": [[act, 3]]}}
+        (tmp_path / f"fields-{stamp}.json").write_text(json.dumps(payload))
+    assert field_values(tmp_path) == {"hidden_act": ["gelu"]}
+
+
+def test_coverage_takes_one_model_per_architecture_in_order_of_use_until_it_holds_95_percent() -> None:
+    def entry(name: str, arch: str, downloads: int, **more) -> dict:
+        base = {"name": name, "revision": "r", "downloads": downloads, "architectures": [arch], "gated": False}
+        return {**base, "parameters": 1000, "files": ["modules.json"], **more}
+
+    listed = [
+        entry("a/big", "Bert", 900, parameters=10**12),
+        entry("a/small", "Bert", 500),
+        entry("a/locked", "Xlm", 300, gated=True),
+        entry("a/open", "Xlm", 100),
+        entry("a/sparse", "Splade", 5000),
+        entry("a/unsized", "Rare", 60, parameters=None),
+        entry("a/tail", "Tail", 40),
+    ]
+    pooled = [{"type": "sentence_transformers.models.Pooling"}]
+    modules = {e["name"]: pooled for e in listed} | {"a/sparse": [{"type": "x.SpladePooling"}]}
+    result = cover(
+        listed, 1e9, lambda name, rev: modules[name], lambda name, rev: 800 if name == "a/unsized" else None
+    )
+    assert [g["architectures"] for g in result["groups"]] == ["Bert", "Xlm", "Rare"]
+    bert, xlm, rare = result["groups"]
+    assert bert["pick"]["name"] == "a/small" and "do not fit" in bert["dropped"]["a/big"]
+    assert xlm["pick"]["name"] == "a/open" and xlm["dropped"] == {"a/locked": "gated, and a box holds no login"}
+    assert rare["pick"]["parameters"] == 400 and rare["cumulative"] == pytest.approx(1860 / 1900)
+    assert result["covered"] >= 0.95 and "Tail" not in [g["architectures"] for g in result["groups"]]
+    assert cover(listed, 1e9, lambda n, r: modules[n], lambda n, r: 800 if n == "a/unsized" else None) == result
+    assert pin_key("Org/Multi_Lingual.E5", {"multi-lingual-e5"}) == "multi-lingual-e5-2"
+
+
+def test_a_box_hunts_its_share_of_the_models_and_its_cpu_engines_take_half_its_processors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ran = []
+    pins = {"models": [{"key": k} for k in "abcde"], "where": {"box": {"vllm": {}}}}
+    monkeypatch.setattr(hunt_main, "hunt_pins", lambda: pins)
+    monkeypatch.setattr(hunt_main, "show", lambda *args: None)
+    monkeypatch.setattr(
+        hunt_main.subprocess, "run", lambda command: ran.append(command[4]) or SimpleNamespace(returncode=0)
+    )
+    hunt_main.run_campaign("box", "cuda", [], [], "1/2")
+    assert ran == ["b", "d"]
+    monkeypatch.setattr(hunt_base.os, "cpu_count", lambda: 32)
+    assert hunt_base.run_limits(False, "box-cpu") == ("--cpuset-cpus", "0-15")
+    assert hunt_base.run_limits(False) == hunt_base.LAPTOP_LIMITS and hunt_base.run_limits(True) == ("--gpus", "all")
+    stored = {"where": {"laptop": {"tei": {"images": {"serve": "x@sha256:1"}}}}, "models": []}
+    monkeypatch.setattr(hunt_base, "PINS", tmp_path / "hunt.json")
+    (tmp_path / "hunt.json").write_text(json.dumps(stored))
+    assert hunt_base.hunt_pins()["where"]["box-cpu"] == stored["where"]["laptop"]

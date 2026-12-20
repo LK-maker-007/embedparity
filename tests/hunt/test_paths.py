@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 from embedparity.core.gate import TAU
 from embedparity.hunt import base as hunt_base
@@ -24,7 +25,8 @@ from embedparity.hunt.attack.paths import (
     run_path,
 )
 from embedparity.hunt.attack.traces import judge, mutate, search, seed_traces
-from embedparity.hunt.base import base_dtype
+from embedparity.hunt.commands.attack import default_tau
+from embedparity.hunt.judge.evaluate import evaluate
 from tests.hunt.test_flags import LLAMA
 from tests.hunt.test_planted import base, nudge, probes, serve
 
@@ -251,14 +253,16 @@ def test_a_16_bit_path_is_not_charged_for_rounding_but_is_for_a_fault() -> None:
     assert len(judged(stretched, ref, "precision")[f"N/{name}"].failing) > 150
 
 
-def test_the_box_hunts_at_its_finest_type_and_the_others_are_paths(
+def test_the_default_is_served_at_the_engines_own_type_and_every_other_type_is_a_path(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     flag = Flag("sglang", "--dtype", "choice", ("auto", "float16", "bfloat16", "float32"), "auto", "data type")
-    keys = [spec.key for spec in discover("sglang", [flag], [], base_dtype("box", "sglang"))]
-    assert "precision:--dtype=bfloat16" in keys and "precision:--dtype=float16" not in keys
-    assert base_dtype("box", "vllm") == "float32"
-    assert base_dtype("laptop", "tei") is None and base_dtype("box", "llamacpp") is None
+    keys = [spec.key for spec in discover("sglang", [flag], [])]
+    assert [k for k in keys if k.startswith("precision")] == [
+        "precision:--dtype=float16",
+        "precision:--dtype=bfloat16",
+        "precision:--dtype=float32",
+    ]
     sent = []
 
     @contextmanager
@@ -273,5 +277,49 @@ def test_the_box_hunts_at_its_finest_type_and_the_others_are_paths(
     for config in (Config("sglang"), Config("sglang", ("--dtype", "bfloat16"))):
         with hunt_base.served_engine(pins, entry, "sglang", "box", tmp_path, config):
             pass
-    # Both engines read the last of a repeated flag, so a path's own type wins over the baseline's
-    assert sent[0][-2:] == ("--dtype", "float16") and sent[1][-2:] == ("--dtype", "bfloat16")
+    assert "--dtype" not in sent[0] and sent[1][-2:] == ("--dtype", "bfloat16")
+
+
+def served_at(vectors: np.ndarray, accepted: np.ndarray | None = None) -> PassResult:
+    ok = np.ones(len(vectors), dtype=bool) if accepted is None else accepted
+    return PassResult("served", vectors, np.where(ok, 200, 0), np.full(len(vectors), -1), 0.0)
+
+
+def test_the_pair_tolerance_is_measured_from_how_far_the_engines_own_type_rounds() -> None:
+    ref = np.random.default_rng(0).standard_normal((300, 384))
+    assert default_tau(served_at(ref.astype(np.float32).astype(np.float64)), ref) == TAU
+    # Rounding the output alone loses far less than tau's margin, so it keeps tau
+    for dtype in ("float16", "bfloat16"):
+        rounded = torch.from_numpy(ref).to(getattr(torch, dtype)).double().numpy()
+        assert default_tau(served_at(rounded), ref) == TAU, dtype
+    # Rounding through the whole computation loses more; a median loss m gives 1 - 10 m, at most 0.01 below 1
+    noise = np.random.default_rng(1).standard_normal(ref.shape)
+    for loss, expected in ((3e-4, 0.997), (5e-3, 0.99)):
+        drift = noise - (noise * ref).sum(axis=1, keepdims=True) * ref / (ref * ref).sum(axis=1, keepdims=True)
+        drift /= np.linalg.norm(drift, axis=1, keepdims=True)
+        angle = np.arccos(1 - loss)
+        served = np.cos(angle) * ref / np.linalg.norm(ref, axis=1, keepdims=True) + np.sin(angle) * drift
+        assert default_tau(served_at(served), ref) == pytest.approx(expected, abs=1e-9), loss
+    assert default_tau(served_at(np.zeros((300, 16))), ref) == TAU
+    rejected = np.zeros(300, dtype=bool)
+    assert default_tau(served_at(ref, rejected), ref) == TAU
+
+
+def test_every_check_of_a_pair_reads_its_tolerance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert hunt_base.pair_tau("m", "sglang", "box") == TAU
+    run = tmp_path / hunt_base.ROOT / "runs" / "box" / "m" / "sglang" / "default" / "run.json"
+    run.parent.mkdir(parents=True)
+    run.write_text(json.dumps({"status": "ok"}), encoding="utf-8")
+    assert hunt_base.pair_tau("m", "sglang", "box") == TAU
+    run.write_text(json.dumps({"status": "ok", "tau": 0.998}), encoding="utf-8")
+    assert hunt_base.pair_tau("m", "sglang", "box") == 0.998
+    items = [Probe(f"p{i}", "natural", f"t{i}", {}) for i in range(3)]
+    ref = np.eye(3, 4)
+    near = ref.copy()
+    near[0] = [np.sqrt(0.9985), np.sqrt(0.0015), 0, 0]
+    results = {name: served_at(near) for name in ("served", "alone", "shuffled")}
+    strict = evaluate(results, items, ref, ref, 4)
+    loose = evaluate(results, items, ref, ref, 4, tau=0.998)
+    assert strict["R"].failing == ("p0",) and loose["R"].failing == ()
+    assert loose["R"].detail["tau"] == 0.998 and loose["S1"].detail["tau"] == 0.998

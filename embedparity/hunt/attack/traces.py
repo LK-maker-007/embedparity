@@ -125,7 +125,9 @@ def execute(
     return replies
 
 
-def judge(trace: Trace, replies: Mapping[int, Reply], solo: np.ndarray, probes: Sequence[Probe]) -> OracleResult:
+def judge(
+    trace: Trace, replies: Mapping[int, Reply], solo: np.ndarray, probes: Sequence[Probe], tau: float = TAU
+) -> OracleResult:
     names, rows, expected = [], [], []
     for position, reply in sorted(replies.items()):
         probe = trace.events[position].probe
@@ -140,8 +142,8 @@ def judge(trace: Trace, replies: Mapping[int, Reply], solo: np.ndarray, probes: 
     if len(widths) != 1:
         return OracleResult("C", (), np.zeros(0), {"not_applicable": "wrong width"}, tuple(names))
     values = row_cosines(np.asarray(rows), np.asarray(expected))
-    failing = tuple(n for n, v in zip(names, values, strict=True) if not np.isnan(v) and v < TAU)
-    detail = {"completed": len(names), "min": float(np.nanmin(values, initial=1.0))}
+    failing = tuple(n for n, v in zip(names, values, strict=True) if not np.isnan(v) and v < tau)
+    detail = {"completed": len(names), "min": float(np.nanmin(values, initial=1.0)), "tau": tau}
     return OracleResult("C", failing, values, detail, tuple(names))
 
 
@@ -161,6 +163,7 @@ def search(
     seed: int = 0,
     seeds: int = SEEDS,
     rounds: int = ROUNDS,
+    tau: float = TAU,
 ) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng([seed, 12])
@@ -168,7 +171,7 @@ def search(
     judged: dict[str, tuple[Trace, OracleResult]] = {}
 
     def run(trace: Trace) -> OracleResult:
-        return judge(trace, execute(base_url, route, served_model, trace, probes, extra), solo, probes)
+        return judge(trace, execute(base_url, route, served_model, trace, probes, extra), solo, probes, tau)
 
     for round_index in range(rounds + 1):
         for trace in population:

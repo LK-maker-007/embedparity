@@ -8,11 +8,24 @@ A silent bug returns HTTP 200 with a wrong vector. Nothing in a log shows it; se
 
 `python -m embedparity.hunt auto MODEL ENGINE WHERE` runs the whole chain for one model on one engine, and `campaign` runs it over many:
 
-1. **Attack.** It generates about 1,000 inputs per model (natural sentences, lengths around the model's limit, scripts, special tokens, shared prefixes). It sends them alone, in batches, reordered, repeated, duplicated and under concurrent load, then mutates the inputs that came closest to failing. It also tries every route, caching switch, chunking switch and precision the engine's own help lists, and replays traces of overlapping and cancelled requests.
-2. **Judge.** Oracles compare each vector with the reference, with the engine's own other answers for the same text, and with what the engine reports about its settings. A 16-bit path is judged against what the reference itself loses at that type, so rounding is not reported as a bug.
-3. **Prove.** Each failure is replayed on three fresh servers, or as the whole sequence when the fault needs earlier requests. It is then shrunk to the smallest input or sequence that still fails, located among the engine's paths, explained by changing the reference one setting at a time, and turned into a script that starts the server and shows the fault.
+1. **Attack.** It generates about 1,000 inputs per model (natural sentences, lengths around the model's limit, scripts, special tokens, shared prefixes). It sends them alone, in batches, reordered, repeated, duplicated and under concurrent load, then mutates the inputs that came closest to failing. It also tries every route, and the caching, chunking and precision switches it picks from the engine's own help text with a fixed word list, and replays traces of overlapping and cancelled requests. Outside the trace search, a server that dies, stops answering or returns a server error is a finding too: its log is kept first, it is started again, and the hunt goes on.
+2. **Judge.** Oracles compare each vector with the reference, with the engine's own other answers for the same text, and with what the engine reports about its settings. The engine runs at the number type it picks by itself; how far that type rounds is measured on the default run and sets the pair's tolerance, so rounding is not reported as a bug.
+3. **Prove.** Each failure is replayed on three fresh servers, or as the whole sequence when the fault needs earlier requests. It is then shrunk to the smallest input or sequence that still fails, located among the engine's paths, and explained by changing the reference until it returns the engine's vectors: the changes tried come from the model's own files, the options sentence-transformers and transformers offer, and the values a thousand published models give each config field. Last, it is turned into a script that starts the server and shows the fault.
 4. **Measure harm.** nDCG@10 on SciFact against the reference, with a paired sign-flip test and a bootstrap interval, by cosine and, where vector lengths are off, by dot product.
-5. **Triage.** It searches the engine's issues, pull requests and review comments, and ranks the reports by their best passage. A person reads them and signs a verdict: known, by design, false alarm, or no report found.
+5. **Triage.** It searches the engine's issues, pull requests and review comments with words taken from the finding itself (the model, the cause's setting, the error line, the input), and ranks the reports by their best passage. Two people read them and each signs a verdict: known, by design, false alarm, or no report found. A verdict counts only when both agree.
+
+## What is written by hand
+
+The hunter's code holds no check written for a known bug, and no list of models or search words. The models it adds come from a rule over the Hub's 1,000 most-downloaded embedding models (`python -m embedparity.hunt cover`); seven pinned before that rule existed were chosen by hand, each with its reason in `results/pins/hunt.json`. These parts were also written by people, and each is fixed before any run:
+
+- the input families (natural text, lengths around the limit, scripts, special tokens, shared prefixes) and the seven mutation operators;
+- the words that pick which of an engine's flags to try, and the words `cache`, `prefix` and `chunk` that mark a switch;
+- the words that mark an error line in a server's log (`Error`, `Exception`, `ERROR`, `panic`, `assert`, `FATAL`, `Aborted`, `Segmentation fault`);
+- the kinds of change the cause search tries (positions, token types, special tokens, cut lengths, modules, pooling, number types, attention direction, config fields); the values it tries are read from the model and from published models, the kinds are ours, and two of them (positions, a dropped Dense layer) were added after we had met those faults;
+- each engine's adapter: its routes, reply shapes and the request field that turns normalisation off;
+- the thresholds: tau = 0.9999, the rounding margin, the request limits;
+- the first study's calibration (`embedparity/v1/`), which used TEI's tanh GELU as a known control;
+- the final verdict on each finding, signed by two people.
 
 ## Layout
 

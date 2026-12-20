@@ -159,7 +159,7 @@ def _shrink_trace(bench: Bench, finding: Finding) -> dict[str, Any]:
         with bench.open(finding.engine, finding.config, finding.files) as served:
             url, name = served.base_url, served.served_model
             replies = (execute(url, route, name, trace, bench.probes, extra) for _ in range(ATTEMPTS))
-            return any(judge(trace, reply, solo, bench.probes).failing for reply in replies)
+            return any(judge(trace, reply, solo, bench.probes, finding.tau).failing for reply in replies)
 
     events = [Event(**event) for event in entry["events"]]
     if not broken(events):

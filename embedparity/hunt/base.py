@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import time
 from collections.abc import Iterator
@@ -13,6 +14,7 @@ import numpy as np
 
 from embedparity.core import engines
 from embedparity.core.engines import API, EXTRA_BODY, serve
+from embedparity.core.gate import TAU
 from embedparity.core.machine import free_port, write_json
 from embedparity.core.reference import fetch_snapshot
 from embedparity.hunt.attack.flags import Config, Flag
@@ -23,21 +25,19 @@ from embedparity.hunt.judge.oracles import OracleResult
 
 ROOT = Path("results") / "hunt"
 PINS = Path("results") / "pins" / "hunt.json"
-WHERE = ("laptop", "box")
+WHERE = ("laptop", "box", "box-cpu")
 
 
 # DESIGN-HUNT 7: the laptop runs CPU images under the 4-CPU, 8 GB cap; the box gives its GPU to each container
 LAPTOP_LIMITS = ("--cpuset-cpus", "0-3", "--memory", "8g")
 # Both engines claim most of the GPU for their cache pool; the reference needs room beside them for two copies
 BOX_ROOM = {"vllm": ("--gpu-memory-utilization", "0.55"), "sglang": ("--mem-fraction-static", "0.55")}
-# bfloat16, the GPU default, rounds by as much as tau allows (FINDINGS P15). The hunt runs at the finest type each
-# engine serves, where tau separates a fault from rounding, and the other types are paths of their own. SGLang's
-# default attention has no float32 kernel; its float16 stays within tau
-BOX_DTYPE = {"tei": "float32", "vllm": "float32", "sglang": "float16"}
 
 
 def hunt_pins() -> dict[str, Any]:
     pins = json.loads(PINS.read_text(encoding="utf-8"))
+    # DESIGN-HUNT 14.17.2: the laptop's CPU images, same digests, run on a rented box's processor
+    pins["where"].setdefault("box-cpu", pins["where"]["laptop"])
     for place, engines_here in pins["where"].items():
         for engine, entry in engines_here.items():
             if any("@sha256:" not in ref for ref in entry["images"].values()):
@@ -74,8 +74,10 @@ def code_record() -> dict[str, str]:
     return {str(f.relative_to(package.parent)): hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 
 
-def base_dtype(where: str, engine: str) -> str | None:
-    return BOX_DTYPE.get(engine) if where == "box" else None
+def pair_tau(key: str, engine: str, where: str) -> float:
+    # DESIGN-HUNT 14.17.3: the default run measures how much the engine's own type rounds; a run saved before has none
+    path = ROOT / "runs" / where / key / engine / "default" / "run.json"
+    return float(json.loads(path.read_text(encoding="utf-8")).get("tau", TAU)) if path.exists() else TAU
 
 
 @contextmanager
@@ -88,10 +90,9 @@ def served_engine(
     config: Config,
     model_dir: Path | None = None,
 ) -> Iterator[engines.Served]:
-    if where == "laptop":
-        engines.RUN_ARGS, engines.LIMIT_ARGS = (), LAPTOP_LIMITS
-    dtype = base_dtype(where, engine)
-    room = (*BOX_ROOM.get(engine, ()), *(("--dtype", dtype) if dtype else ())) if where == "box" else ()
+    if where in ("laptop", "box-cpu"):
+        engines.RUN_ARGS, engines.LIMIT_ARGS = (), cpu_limits(where)
+    room = BOX_ROOM.get(engine, ()) if where == "box" else ()
     snapshot = fetch_snapshot(entry["name"], entry["revision"])
     with serve(
         engine,
@@ -151,8 +152,16 @@ def local_copy(key: str, snapshot: Path) -> Path:
     return copy_without_exports(snapshot, engines.DATA / "local" / f"{key}-without-exports")
 
 
-def run_limits(gpu: bool) -> tuple[str, ...]:
-    return ("--gpus", "all") if gpu else LAPTOP_LIMITS
+def cpu_limits(where: str) -> tuple[str, ...]:
+    if where == "laptop":
+        return LAPTOP_LIMITS
+    # A box gives half its processors to the CPU engines, so the GPU campaign beside them keeps the rest
+    half = max(os.cpu_count() or 2, 2) // 2
+    return ("--cpuset-cpus", f"0-{half - 1}")
+
+
+def run_limits(gpu: bool, where: str = "laptop") -> tuple[str, ...]:
+    return ("--gpus", "all") if gpu else cpu_limits(where)
 
 
 def save_oracles(path: Path, oracles: dict[str, Any]) -> None:

@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 from transformers import PreTrainedTokenizerBase
 
+from embedparity.core.gate import TAU
 from embedparity.hunt.attack.inputs import BLOCKS, Probe, draw
 from embedparity.hunt.attack.passes import Send, run_all
 from embedparity.hunt.judge.evaluate import evaluate, findings
@@ -111,6 +112,7 @@ def run_rounds(
     rounds: int = ROUNDS,
     top: int = TOP,
     seed: int = 0,
+    tau: float = TAU,
 ) -> list[dict[str, Any]]:
     history: list[dict[str, Any]] = []
     for round_index in range(1, rounds + 1):
@@ -130,7 +132,7 @@ def run_rounds(
         # A mutant is a new text; what load does to a server was asked of the main set
         results = run_all(send, mutants, folder / "passes", seed, load=False)
         # In a round, unstable reference inputs are left out one by one; the model-level rule ran on the main set
-        oracles = evaluate(results, mutants, ref, floor, width, model_check=False)
+        oracles = evaluate(results, mutants, ref, floor, width, model_check=False, tau=tau)
         failing = sorted({pid for result in oracles.values() for pid in result.failing})
         entry = {"round": round_index, "parents": [p.id for p in chosen], "mutants": len(mutants), "failing": failing}
         saved = {**entry, "findings": findings(oracles)}

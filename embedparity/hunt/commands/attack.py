@@ -12,6 +12,8 @@ from transformers import AutoTokenizer
 
 from embedparity.core import engines
 from embedparity.core.engines import API, EXTRA_BODY, EngineStartError
+from embedparity.core.gate import TAU
+from embedparity.core.guard import ServerUnstable
 from embedparity.core.machine import machine_record, write_json
 from embedparity.core.reference import encode_reference, fetch_snapshot, load_reference_model
 from embedparity.hunt.attack.applied import CONTEXT_OPTION, NORMALIZE_OFF, effect, reported_check, reported_value
@@ -24,7 +26,6 @@ from embedparity.hunt.attack.traces import search as search_traces
 from embedparity.hunt.base import (
     ROOT,
     api_senders,
-    base_dtype,
     code_record,
     config_id,
     flags_path,
@@ -34,6 +35,7 @@ from embedparity.hunt.base import (
     load_pass,
     load_probes,
     model,
+    pair_tau,
     run_dir,
     save_oracles,
     saved_flags,
@@ -43,7 +45,8 @@ from embedparity.hunt.judge import own_code
 from embedparity.hunt.judge.declared import declaration, declared, own_pooling
 from embedparity.hunt.judge.disputes import disputed_inputs
 from embedparity.hunt.judge.evaluate import evaluate, findings, summary
-from embedparity.hunt.judge.oracles import OracleResult, reference, undispute
+from embedparity.hunt.judge.loud import loud_oracles
+from embedparity.hunt.judge.oracles import OracleResult, reference, rounding_tau, undispute
 from embedparity.hunt.prove.session import Session
 
 
@@ -81,11 +84,18 @@ def run(key: str, engine: str, where: str, index: int) -> None:
                 for p, ids in zip(probes, ref_ids, strict=True)
             ]
     except EngineStartError as error:
-        record.update(status="config rejected", detail=str(error), seconds=time.time() - started)
+        # A server that kept dying under the hunt leaves its losses behind; they are findings of their own
+        loud = loud_oracles(out, probes)
+        status = "unstable" if isinstance(error, ServerUnstable) else "config rejected"
+        record.update(status=status, detail=str(error), seconds=time.time() - started, findings=findings(loud))
+        if loud:
+            save_oracles(out / "oracles.json", loud)
+            record["oracles"] = summary(loud)
         write_json(out / "run.json", record)
         print(json.dumps({k: record[k] for k in ("model", "engine", "where", "status")}), flush=True)
         return
     have_ids = any(ids is not None for ids in engine_ids)
+    tau = default_tau(results["served"], arrays["ref"]) if config.changed is None else pair_tau(key, engine, where)
     oracles = evaluate(
         results,
         probes,
@@ -95,13 +105,16 @@ def run(key: str, engine: str, where: str, index: int) -> None:
         engine_ids if have_ids else None,
         ref_ids if have_ids else None,
         arrays["counts"].tolist(),
+        tau=tau,
     )
     oracles = undispute(oracles, disputed_inputs(entry, probes, ref_ids))
     says = declared(fetch_snapshot(entry["name"], entry["revision"]))
     oracles["A-declared"] = declaration(says, record["settings"])
+    oracles.update(loud_oracles(out, probes))
     save_oracles(out / "oracles.json", oracles)
     record.update(
         status="ok",
+        tau=tau,
         statuses=statuses(results),
         oracles=summary(oracles),
         findings=findings(oracles),
@@ -120,6 +133,14 @@ def run(key: str, engine: str, where: str, index: int) -> None:
         ),
         flush=True,
     )
+
+
+def default_tau(served: Any, ref: np.ndarray) -> float:
+    # DESIGN-HUNT 14.17.3: the engine's own type, measured by how far its rows round, sets the pair's tolerance
+    if served.vectors.shape[1] != ref.shape[1]:
+        return TAU
+    index = np.flatnonzero(served.accepted & np.isfinite(served.vectors).all(axis=1))
+    return rounding_tau(served.vectors[index], ref[index]) if len(index) else TAU
 
 
 def run_control(key: str, engine: str, where: str, attempt: int = 1, also: tuple[str, ...] = ()) -> None:
@@ -176,7 +197,8 @@ def run_control(key: str, engine: str, where: str, attempt: int = 1, also: tuple
     if engine == "ollama":
         index = np.asarray([i for i in index if len(ref_ids[i]) > cut], dtype=np.int64)
     ids = [probes[i].id for i in index]
-    oracle = reference(result.vectors[index], arrays["ref"][index], arrays["floor"][index], ids)
+    tau = pair_tau(key, engine, where)
+    oracle = reference(result.vectors[index], arrays["ref"][index], arrays["floor"][index], ids, tau)
     checked = len(index) - oracle.detail["d_ref"]
     # It fires when R fails on more than half the inputs it checks (DESIGN-HUNT 9)
     fired = checked > 0 and len(oracle.failing) > checked / 2
@@ -202,7 +224,7 @@ def run_paths(key: str, engine: str, where: str) -> None:
     probes = load_probes(key)
     arrays = np.load(ROOT / "reference" / f"{key}.npz")
     repo_files = list_repo_files(entry["name"], revision=entry["revision"])
-    specs = discover(engine, saved_flags(where, engine, "preserving"), repo_files, base_dtype(where, engine))
+    specs = discover(engine, saved_flags(where, engine, "preserving"), repo_files)
     # Every path is on disk before any request (DESIGN-HUNT 2 rule 3)
     write_json(out / "paths.json", {"repo_files": repo_files, "paths": [asdict(spec) for spec in specs]})
     snapshot = fetch_snapshot(entry["name"], entry["revision"])
@@ -222,16 +244,20 @@ def run_paths(key: str, engine: str, where: str) -> None:
                 results[spec.key] = run_path(send, probes, path_out, SEED, spec.axis == "default")
                 records[spec.key] = {"status": "ok", "settings": served.settings}
         except EngineStartError as error:
-            records[spec.key] = {"status": "path rejected", "detail": str(error)}
+            lost = isinstance(error, ServerUnstable)
+            records[spec.key] = {"status": "path unstable" if lost else "path rejected", "detail": str(error)}
             continue
         codes = statuses(results[spec.key])
         records[spec.key]["statuses"] = codes
         if set(codes["served"]) == {"404"}:
             records[spec.key]["status"] = "route absent"
             del results[spec.key]
-    oracles = compare_paths(results, specs, probes, arrays["ref"], arrays["floor"])
+    oracles = compare_paths(results, specs, probes, arrays["ref"], arrays["floor"], pair_tau(key, engine, where))
     ref_ids = json.loads((ROOT / "reference" / f"{key}.ids.json").read_text(encoding="utf-8"))
     oracles = undispute(oracles, disputed_inputs(entry, probes, ref_ids))
+    for spec in specs:
+        for name, result in loud_oracles(out / folder(spec.key), probes).items():
+            oracles[f"L/{spec.key}/{name.split('/', 1)[1]}"] = result
     ids = [p.id for p in probes]
     default = results.get("default:default")
     for spec in specs:
@@ -239,7 +265,7 @@ def run_paths(key: str, engine: str, where: str) -> None:
             continue
         oracles[f"A-reported/{spec.key}"] = reported_check(spec.config, records[spec.key]["settings"])
         # A dtype the default already reports is the default; only another dtype must change the bits
-        _, default_value = reported_value(spec.config, records["default:default"]["settings"])
+        _, default_value = reported_value(spec.config, records.get("default:default", {}).get("settings", {}))
         if spec.axis == "precision" and default is not None and str(default_value).lower() != spec.config.value:
             both = default["served"].accepted & results[spec.key]["served"].accepted
             index = np.flatnonzero(both)
@@ -393,7 +419,10 @@ def run_traces(key: str, engine: str, where: str) -> None:
             # Each request's solo vector comes from the same server, alone and idle (DESIGN-HUNT 14.3)
             solo = alone("alone", send, probes, plan(probes, SEED)["alone"])
             np.save(out / "alone.npy", solo.vectors)
-            result = search_traces(served.base_url, route, served.served_model, probes, solo.vectors, out, extra)
+            tau = pair_tau(key, engine, where)
+            result = search_traces(
+                served.base_url, route, served.served_model, probes, solo.vectors, out, extra, tau=tau
+            )
     except EngineStartError as error:
         result = {"status": "engine did not start", "detail": str(error)}
     record = {
@@ -439,5 +468,6 @@ def run_mutation(key: str, engine: str, where: str, index: int, rounds: int, dev
     natural = [p.text for p in probes if p.family == "natural"]
     with served_engine(pins, entry, engine, where, out, config) as served:
         target = Target(engine, served.base_url, API[engine], served.served_model, EXTRA_BODY.get(engine, {}))
-        history = run_rounds(sender(target), probes, oracles, reference, width, tokenizer, natural, out, rounds)
+        send, tau = sender(target), pair_tau(key, engine, where)
+        history = run_rounds(send, probes, oracles, reference, width, tokenizer, natural, out, rounds, tau=tau)
     write_json(out / "history.json", {"code": code_record(), "rounds": history})

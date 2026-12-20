@@ -10,7 +10,8 @@ from typing import Any
 import numpy as np
 
 from embedparity.core import engines
-from embedparity.core.engines import EXTRA_BODY, InputsRejected
+from embedparity.core.engines import EXTRA_BODY, HEALTH, InputsRejected
+from embedparity.core.gate import TAU
 from embedparity.core.machine import write_json
 from embedparity.hunt.attack.client import ROUTES, route_body
 from embedparity.hunt.attack.flags import Config
@@ -26,6 +27,7 @@ from embedparity.hunt.prove.bench import Bench, by_server, sample
 from embedparity.hunt.prove.confirm import confirm
 from embedparity.hunt.prove.imitate import explain, explain_lengths
 from embedparity.hunt.prove.localise import localise, localise_setting
+from embedparity.hunt.prove.loud import confirm_loud, shrink_loud
 from embedparity.hunt.prove.session import Session
 from embedparity.hunt.prove.shrink import shrink
 
@@ -92,6 +94,12 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
         return lines, served.base_url + route.path, sent
 
     caches = {"CACHE": str(engines.DATA), "HF_HUB": str(Path.home() / ".cache" / "huggingface" / "hub")}
+    if oracle == "L" and small and small["unit"] == "request":
+        lines, url, [body] = step(finding.config, [small["texts"]], extra)
+        health = url.removesuffix(route.path) + HEALTH[finding.engine]
+        repro.write_loud(out, lines, url, health, body, small["kind"], small["signature"])
+        check = [sys.executable, str(out / "check.py")]
+        return {**repro.run(out, check, {**os.environ, **caches}), "kind": "loud", "files": str(out)}
     if small and small["unit"] == "sequence":
         lines, url, [body] = step(finding.config, [["x"]], extra)
         key = next(name for name, value in body.items() if value == ["x"])
@@ -120,7 +128,7 @@ def reproduce(session: Session, bench: Bench, finding: Finding, small: dict[str,
     if own and kind in ("reference", "length"):
         local = local_copy(session.key, session.snapshot)
         gpu = session.device.startswith("cuda")
-        command = own_code.container(local, out, run_limits(gpu), gpu, {"MODEL": "/model"})
+        command = own_code.container(local, out, run_limits(gpu, session.where), gpu, {"MODEL": "/model"})
         check = [*command, "python", "/work/check.py"]
     return {**repro.run(out, check, {**os.environ, **caches}), "kind": kind, "files": str(out)}
 
@@ -182,6 +190,10 @@ def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: l
         ]
 
     todo = waiting("confirm", only=False)
+    for finding in [finding for finding in todo if finding.oracle.startswith("L")]:
+        result = confirm_loud(bench, finding)
+        append(ledger, finding.id, result["state"], confirm=result)
+    todo = [finding for finding in todo if not finding.oracle.startswith("L")]
     replayed = [finding for finding in todo if sequence.depends_on_history(finding)]
     quick = [finding for finding in todo if finding not in replayed]
     for finding_id, result in (confirm(bench, quick) if quick else {}).items():
@@ -189,8 +201,11 @@ def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: l
     for _, group in by_server(replayed):
         for finding_id, result in sequence.confirm_sequence(bench, group).items():
             append(ledger, finding_id, result["state"], confirm=result)
+    for finding in [finding for finding in waiting("shrink") if finding.oracle.startswith("L")]:
+        small = shrink_loud(bench, finding, latest(ledger)[finding.id]["confirm"])
+        append(ledger, finding.id, "shrunk" if small["unit"] else "confirmed", shrink=small)
     whole = []
-    for first, group in by_server(waiting("shrink")):
+    for first, group in by_server([finding for finding in waiting("shrink") if not finding.oracle.startswith("L")]):
         with session.open(engine, first.config, first.files) as served:
             for finding in group:
                 confirmed = latest(ledger)[finding.id]["confirm"]
@@ -234,10 +249,11 @@ def prove_set(session: Session, bench: Bench, found: list[Finding], dismissed: l
 def run_harm(key: str, engine: str, where: str, device: str, tasks: list[str]) -> None:
     ledger = ROOT / LEDGER
     servers: dict[str, list[str]] = {}
-    for finding_id, line in latest(ledger).items():
+    now = latest(ledger)
+    for finding_id, line in now.items():
         here = (line.get("model"), line.get("engine"), line.get("where")) == (key, engine, where)
-        # A setting that is ignored or misreported changes no vector of its own, so it has no score to lose
-        counts = here and not line["oracle"].startswith("A-") and "harm" not in line
+        # A setting that is ignored, or a server that dies, has no vector of its own to score
+        counts = here and not line["oracle"].startswith(("A-", "L")) and "harm" not in line
         if counts and line.get("confirm", {}).get("state") == "confirmed":
             servers.setdefault(json.dumps([line["config"], line["files"]], sort_keys=True), []).append(finding_id)
     if not servers:
@@ -251,21 +267,28 @@ def run_harm(key: str, engine: str, where: str, device: str, tasks: list[str]) -
         if (out / "harm.json").exists():
             results = json.loads((out / "harm.json").read_text(encoding="utf-8"))["results"]
         else:
-            results = measure_harm(session, config, files, prefix, out, tasks)
+            tau = min(now[finding_id].get("tau", TAU) for finding_id in finding_ids)
+            results = measure_harm(session, config, files, prefix, out, tasks, tau)
         for finding_id in finding_ids:
             append(ledger, finding_id, "measured", harm=results)
         print(json.dumps({"model": key, "engine": engine, "server": config_id(config), "harm": results}), flush=True)
 
 
 def measure_harm(
-    session: Session, config: Config, files: str, prefix: dict[str, str], out: Path, tasks: list[str]
+    session: Session,
+    config: Config,
+    files: str,
+    prefix: dict[str, str],
+    out: Path,
+    tasks: list[str],
+    tau: float = TAU,
 ) -> list[dict[str, Any]]:
     caches = ROOT / "harm" / "reference"
     try:
         with session.open(session.engine, config, files) as served:
             encode = harm.engine_encode(session.engine, served, session.snapshot)
             results = [
-                harm.measure(t, session.bench.encode, encode, prefix, out, caches / f"{session.key}-{t}.npz")
+                harm.measure(t, session.bench.encode, encode, prefix, out, caches / f"{session.key}-{t}.npz", tau)
                 for t in tasks
             ]
     except InputsRejected as error:

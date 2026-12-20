@@ -58,7 +58,11 @@ def agree(name: str, a: np.ndarray, b: np.ndarray, ids: Sequence[str], tau: floa
     values = row_cosines(_matrix(a, ids), _matrix(b, ids))
     excluded = np.isnan(values)
     failing = ~excluded & (values < tau)
-    detail = {"excluded": [ids[i] for i in np.flatnonzero(excluded)], "min": float(np.nanmin(values, initial=1.0))}
+    detail = {
+        "excluded": [ids[i] for i in np.flatnonzero(excluded)],
+        "min": float(np.nanmin(values, initial=1.0)),
+        "tau": tau,
+    }
     return OracleResult(name, tuple(ids[i] for i in np.flatnonzero(failing)), values, detail, tuple(ids))
 
 

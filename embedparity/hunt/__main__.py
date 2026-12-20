@@ -13,7 +13,15 @@ from embedparity.hunt import models
 from embedparity.hunt.attack.mutate import ROUNDS as MUTATION_ROUNDS
 from embedparity.hunt.base import PINS, ROOT, WHERE, flags_path, hunt_pins, inputs_path, unfinished
 from embedparity.hunt.commands.attack import run, run_applied, run_control, run_mutation, run_paths, run_traces
-from embedparity.hunt.commands.prepare import add_model, build_pins, make_flags, make_inputs, make_reference, read_help
+from embedparity.hunt.commands.prepare import (
+    add_model,
+    build_pins,
+    make_flags,
+    make_inputs,
+    make_reference,
+    read_help,
+    run_cover,
+)
 from embedparity.hunt.commands.prove import run_harm, run_prove
 from embedparity.hunt.commands.report import run_verify, show
 from embedparity.hunt.ledger import LEDGER, append, latest
@@ -34,25 +42,31 @@ def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -
     default = ROOT / "runs" / place / "default"
     if unfinished(default, default / "run.json"):
         run(key, engine, where, 0)
-    if json.loads((default / "run.json").read_text(encoding="utf-8"))["status"] != "ok":
+    status = json.loads((default / "run.json").read_text(encoding="utf-8"))["status"]
+    if status not in ("ok", "unstable"):
         # An engine that cannot start the model has no vectors to judge; the record says why
         return
-    if unfinished(default / "mutation", default / "mutation" / "history.json"):
-        run_mutation(key, engine, where, 0, MUTATION_ROUNDS, device)
-    for name, stage in (("paths", run_paths), ("applied", run_applied), ("traces", run_traces)):
-        if unfinished(ROOT / name / place, ROOT / name / place / "run.json"):
-            stage(key, engine, where)
+    if status == "ok":
+        if unfinished(default / "mutation", default / "mutation" / "history.json"):
+            run_mutation(key, engine, where, 0, MUTATION_ROUNDS, device)
+        for name, stage in (("paths", run_paths), ("applied", run_applied), ("traces", run_traces)):
+            if unfinished(ROOT / name / place, ROOT / name / place / "run.json"):
+                stage(key, engine, where)
+    # A server that kept dying has no vectors for the later stages, but its losses are proven like any finding
     run_prove(key, engine, where, device)
-    if where != "box":
+    if where == "laptop":
         # A rented box holds no logins, so its findings are searched from the laptop once they are pulled
         run_verify(key, engine, where)
     run_harm(key, engine, where, device, tasks)
     show(key, engine, where)
 
 
-def run_campaign(where: str, device: str, tasks: list[str], keys: list[str]) -> None:
+def run_campaign(where: str, device: str, tasks: list[str], keys: list[str], shard: str = "0/1") -> None:
     pins = hunt_pins()
-    for key in keys or [entry["key"] for entry in pins["models"]]:
+    mine, boxes = (int(part) for part in shard.split("/"))
+    # DESIGN-HUNT 14.17.2: each box takes the models whose place in the list falls to it
+    chosen = [key for index, key in enumerate(keys or [e["key"] for e in pins["models"]]) if index % boxes == mine]
+    for key in chosen:
         for engine, entry in pins["where"][where].items():
             if engine == "ollama" and key not in entry["library"]:
                 continue
@@ -68,6 +82,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="embedparity.hunt")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("pin")
+    commands.add_parser("fields")
+    commands.add_parser("cover").add_argument("--gpu-bytes", type=float, required=True)
     commands.add_parser("inputs").add_argument("key")
     reference = commands.add_parser("reference")
     reference.add_argument("key")
@@ -108,6 +124,7 @@ def main(argv: list[str] | None = None) -> None:
     campaign.add_argument("--device", default="cpu")
     campaign.add_argument("--task", action="append", default=[])
     campaign.add_argument("--model", action="append", default=[])
+    campaign.add_argument("--shard", default="0/1")
     commands.add_parser("ledger")
     catalog_command = commands.add_parser("catalog")
     catalog_command.add_argument("roots", type=Path, nargs="*", default=[ROOT])
@@ -134,7 +151,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "auto":
         run_auto(args.key, args.engine, args.where, args.device, args.task or [harm.CONFIRMATORY])
     elif args.command == "campaign":
-        run_campaign(args.where, args.device, args.task, args.model)
+        run_campaign(args.where, args.device, args.task, args.model, args.shard)
     elif args.command == "ledger":
         show()
     elif args.command == "catalog":
@@ -143,7 +160,8 @@ def main(argv: list[str] | None = None) -> None:
         if args.finding not in latest(ROOT / LEDGER):
             raise SystemExit(f"{args.finding} is not in the ledger")
         signed = {"verdict": args.verdict, "reader": args.reader, "reason": args.reason, "link": args.link}
-        append(ROOT / LEDGER, args.finding, "read", verdict=signed)
+        said = {**catalog.readings(latest(ROOT / LEDGER)[args.finding]), args.reader: signed}
+        append(ROOT / LEDGER, args.finding, "read", verdict=signed, verdicts=said)
     elif args.command == "advertised":
         out = ROOT / "models" / f"{args.engine}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -153,6 +171,10 @@ def main(argv: list[str] | None = None) -> None:
             print(json.dumps(entry), flush=True)
     elif args.command == "add-model":
         add_model(args.key, args.name, args.revision, args.why)
+    elif args.command == "cover":
+        run_cover(args.gpu_bytes)
+    elif args.command == "fields":
+        models.make_field_values()
     elif args.command == "pin":
         if PINS.exists():
             raise FileExistsError(f"Refusing to overwrite {PINS}")

@@ -78,7 +78,13 @@ def engine_encode(engine: str, served: Served, snapshot: Path) -> Encode:
 
 
 def measure(
-    task: str, reference: Encode, engine: Encode, prefix: Mapping[str, str], out: Path, cache: Path
+    task: str,
+    reference: Encode,
+    engine: Encode,
+    prefix: Mapping[str, str],
+    out: Path,
+    cache: Path,
+    tau: float = TAU,
 ) -> dict[str, Any]:
     truth = LiveEncoder(reference, prefix, "embedparity/reference")
     if cache.exists():
@@ -94,7 +100,7 @@ def measure(
     texts = list(live.vectors)
     left = np.stack([live.vectors[t] for t in texts]).astype(np.float64)
     right = np.stack([truth.vectors[t] for t in texts]).astype(np.float64)
-    wrong = int(np.count_nonzero(row_cosines(left, right) < TAU)) if left.shape == right.shape else len(texts)
+    wrong = int(np.count_nonzero(row_cosines(left, right) < tau)) if left.shape == right.shape else len(texts)
     return {
         **dot_product(task, live, prefix, expected, got, out),
         "task": task,

@@ -4,10 +4,11 @@ import json
 import platform
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
+from typing import Any
 
 import mteb
 import numpy as np
@@ -208,12 +209,14 @@ def load_reference_model(
     device: str = "cpu",
     causal: bool | None = None,
     text_only: bool = True,
+    config_changes: Mapping[str, Any] | None = None,
 ) -> SentenceTransformer:
+    changes = {**({"hidden_act": hidden_act} if hidden_act is not None else {}), **(config_changes or {})}
     model = SentenceTransformer(
         str(snapshot),
         device=device,
         model_kwargs={"dtype": torch.float32},
-        config_kwargs={"hidden_act": hidden_act} if hidden_act is not None else None,
+        config_kwargs=changes or None,
     )
     if causal is not None:
         # Set after loading: from_pretrained drops a keyword the saved config does not already have.

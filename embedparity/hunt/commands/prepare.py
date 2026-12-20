@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from huggingface_hub import hf_hub_download
+from huggingface_hub import HfApi, hf_hub_download
+from huggingface_hub.errors import HfHubHTTPError
 from transformers import AutoTokenizer
 
 from embedparity.core import engines
@@ -167,7 +168,7 @@ def read_help(where: str, engine: str) -> Path:
     if not path.exists():
         image = hunt_pins()["where"][where][engine]["images"]["serve"]
         # Settings can depend on the device the engine sees, so its help is read where it will run
-        place = run_limits(where == "box")
+        place = run_limits(where == "box", where)
         text = engines._docker("run", "--rm", *place, image, *HELP[engine])
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
@@ -205,3 +206,49 @@ def add_model(key: str, name: str, revision: str, why: str) -> None:
     pins["models"].append({"key": key, "name": name, "revision": revision, "token_limit": limit, "why": why})
     write_json(PINS, pins)
     print(json.dumps(pins["models"][-1]), flush=True)
+
+
+def run_cover(gpu_bytes: float) -> None:
+    out = PINS.parent / "cover.json"
+    if out.exists():
+        raise FileExistsError(f"Refusing to overwrite {out}")
+    saved = sorted(models.COVER.glob("listing-*.json"))
+    if not saved:
+        raise FileNotFoundError(f"No listing in {models.COVER}; run the fields command first")
+    listed = json.loads(saved[-1].read_text(encoding="utf-8"))
+
+    def modules_of(name: str, revision: str) -> list[dict[str, Any]] | None:
+        try:
+            return json.loads(Path(hf_hub_download(name, "modules.json", revision=revision)).read_text("utf-8"))
+        except (HfHubHTTPError, ValueError):
+            # A gated or broken repository has no modules to read; it is left out with the rest it cannot use
+            return None
+
+    def bytes_of(name: str, revision: str) -> int | None:
+        files = HfApi().model_info(name, revision=revision, files_metadata=True).siblings or []
+        weights = [f for f in files if f.rfilename.endswith(".safetensors")] or [
+            f for f in files if f.rfilename.endswith(".bin")
+        ]
+        return sum(f.size or 0 for f in weights) or None
+
+    result = models.cover(listed, gpu_bytes, modules_of, bytes_of)
+    pins = hunt_pins()
+    pinned = set()
+    for entry in pins["models"]:
+        config = json.loads(
+            Path(hf_hub_download(entry["name"], "config.json", revision=entry["revision"])).read_text()
+        )
+        pinned.add("/".join(config.get("architectures") or []))
+    stamp = time.strftime("%Y-%m-%d", time.gmtime())
+    added = []
+    for rank, group in enumerate(result["groups"], 1):
+        group["already_pinned"] = group["architectures"] in pinned
+        if group["already_pinned"] or group["pick"] is None:
+            continue
+        taken = {entry["key"] for entry in hunt_pins()["models"]}
+        key = models.pin_key(group["pick"]["name"], taken)
+        why = f"cover rank {rank} of {len(result['groups'])}, {stamp}"
+        add_model(key, group["pick"]["name"], group["pick"]["revision"], why)
+        added.append(key)
+    write_json(out, {"listing": str(saved[-1]), "built": stamp, **result, "added": added})
+    print(json.dumps({"covered": result["covered"], "groups": len(result["groups"]), "added": added}), flush=True)

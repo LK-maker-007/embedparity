@@ -43,9 +43,7 @@ class PathSpec:
         return f"{self.axis}:{self.name}"
 
 
-def discover(
-    engine: str, flags: Sequence[Flag], repo_files: Sequence[str], dtype: str | None = None
-) -> list[PathSpec]:
+def discover(engine: str, flags: Sequence[Flag], repo_files: Sequence[str]) -> list[PathSpec]:
     routes = ROUTES[engine]
     out = [PathSpec("default", "default", Config(engine), routes[0])]
     out += [PathSpec("route", route.path, Config(engine), route) for route in routes[1:]]
@@ -56,7 +54,7 @@ def discover(
                 out.append(PathSpec("switch", f"{flag.name}={config.value}", config, routes[0]))
         elif flag.kind == "choice" and flag.name == DTYPE:
             for value in flag.choices:
-                if value not in (flag.default, dtype) and value not in SAME_DTYPE:
+                if value != flag.default and value not in SAME_DTYPE:
                     out.append(PathSpec("precision", f"{flag.name}={value}", config_for(flag, value), routes[0]))
     exports = sorted({e for e in EXPORTS if any(f.startswith(e) for f in repo_files)})
     if exports and engine in FILE_PATHS:
@@ -111,6 +109,7 @@ def compare_paths(
     probes: Sequence[Probe],
     ref: np.ndarray,
     floor: np.ndarray,
+    tau: float = TAU,
 ) -> dict[str, OracleResult]:
     ids = [p.id for p in probes]
     width = ref.shape[1]
@@ -130,8 +129,8 @@ def compare_paths(
             out[f"R/{spec.key}"] = OracleResult("R", (), np.zeros(0), {"not_applicable": "wrong width"})
         else:
             vectors = served.vectors[index]
-            tau = rounding_tau(vectors, ref[index]) if spec.axis == "precision" else TAU
-            out[f"R/{spec.key}"] = reference(vectors, ref[index], floor[index], chosen, tau)
+            here = rounding_tau(vectors, ref[index]) if spec.axis == "precision" else tau
+            out[f"R/{spec.key}"] = reference(vectors, ref[index], floor[index], chosen, here)
             out[f"N/{spec.key}"] = norms(vectors, ref[index], chosen)
         # Precision paths differ from float32 by design; R and section 4's precision reference judge them
         if spec.axis in ("default", "precision") or "default:default" not in results:
@@ -143,5 +142,5 @@ def compare_paths(
             if not len(index) or left.shape[1] != right.shape[1]:
                 out[f"P/{spec.key}/{name}"] = OracleResult("P", (), np.zeros(0), {"not_applicable": "nothing usable"})
                 continue
-            out[f"P/{spec.key}/{name}"] = agree("P", left[index], right[index], [ids[i] for i in index])
+            out[f"P/{spec.key}/{name}"] = agree("P", left[index], right[index], [ids[i] for i in index], tau)
     return out
