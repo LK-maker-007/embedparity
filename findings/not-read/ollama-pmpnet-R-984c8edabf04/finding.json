@@ -96,10 +96,2329 @@
  "family": "mutant",
  "files": "hub",
  "id": "984c8edabf04",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 23,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.9002205688247785,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9125892697554842,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      2
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.9304503447670498,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.8369878705787684,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.918449053854033,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.9402240740399593,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.8830160712210543,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9740425044400052,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      1
+     ]
+    },
+    "lowest_cosine": -0.015220170889004835,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      2
+     ]
+    },
+    "lowest_cosine": -0.015220170889004835,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      10
+     ]
+    },
+    "lowest_cosine": 0.1724222105490185,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      12
+     ]
+    },
+    "lowest_cosine": 0.1307550748087061,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.9719446694251288,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      510
+     ]
+    },
+    "lowest_cosine": 0.41471789616437277,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      512
+     ]
+    },
+    "lowest_cosine": 0.41471789616437277,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "cls"
+     ]
+    },
+    "lowest_cosine": 0.6713711176277157,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "max"
+     ]
+    },
+    "lowest_cosine": 0.2799449328888924,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.9587679930245461,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.9481684317425476,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.5765333569656006,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.9579711642253094,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.9585835663672815,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float64"
+     ]
+    },
+    "lowest_cosine": 0.9587679436845443,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9777857074556258,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.964097422081506,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9740425044400052,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9740425044400052,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9740425044400052,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      1
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9125892697554842,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      0
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9002205688247785,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9740425044400052,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9740425044400052,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.9621346875678463,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.9300730382871126,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.9304503447670498,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.918449053854033,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9125892697554842,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.9002205688247785,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.8830160712210543,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.8369878705787684,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.9276970084062808,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.9182493258371299,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.922210340923553,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9057083200285269,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8932167323131844,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8948442059620457,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8312938158894143,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "<s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.9233814497545201,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9120364324802203,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8937298563142453,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.8830160712210543,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "<s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.8332275950184959,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "<s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.8830160712210543,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.8866718612337992,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8692311416188881,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.8830160712210543,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9100928111937877,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8861514047054461,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.8830160712210543,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "<s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.8474125060680802,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.8847937980077353,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.961426835487758,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8778580699672972,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8968244154124151,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.8830160712210543,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "is_causal": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.5512590840317899,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "tmp/"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "nreimers/MiniLM-L6-H384-uncased"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "jinaai/jina-bert-implementation"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "microsoft/mpnet-base"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "/root/.cache/torch/sentence_transformers/BAAI_bge-small-en/"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "distilbert-base-uncased"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "prajjwal1/bert-tiny"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "sentence-transformers/all-MiniLM-L6-v2"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "attention_probs_dropout_prob": [
+      0.1,
+      0.0
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      151643
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      50281
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      2
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      1
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      128000
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      151644
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      5
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      179934
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      151645
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      1
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      50282
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      151643
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      128001
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      6
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      7
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      0
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "silu"
+     ]
+    },
+    "lowest_cosine": 0.09281781310306458,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.9589507034494135,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "gelu_new"
+     ]
+    },
+    "lowest_cosine": 0.9589506898945103,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_dropout_prob": [
+      0.1,
+      0.0
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      1024
+     ]
+    },
+    "failed": "ValueError: The hidden size (1024) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      384
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      128
+     ]
+    },
+    "failed": "ValueError: The hidden size (128) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      4096
+     ]
+    },
+    "failed": "ValueError: The hidden size (4096) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      2048
+     ]
+    },
+    "failed": "ValueError: The hidden size (2048) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      2560
+     ]
+    },
+    "failed": "ValueError: The hidden size (2560) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      1536
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      256
+     ]
+    },
+    "failed": "ValueError: The hidden size (256) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.01
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      1536
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      4096
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      1152
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      512
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      9728
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      8960
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      12288
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      14336
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-05,
+      1e-12
+     ]
+    },
+    "lowest_cosine": 0.9587082347900089,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-05,
+      1e-07
+     ]
+    },
+    "lowest_cosine": 0.9587087584735888,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      512
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      8192
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      32768
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      40960
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      8194
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      2048
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      131072
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      7999
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "bert"
+     ]
+    },
+    "lowest_cosine": 0.9002205688247785,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "modernbert"
+     ]
+    },
+    "lowest_cosine": -0.0879615191023935,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "qwen3"
+     ]
+    },
+    "failed": "RuntimeError: The size of tensor a (12) must match the size of tensor b (32) at non-singleton dimension 1",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "roberta"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "distilbert"
+     ]
+    },
+    "lowest_cosine": -0.04264774401060606,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "mpnet"
+     ]
+    },
+    "lowest_cosine": -0.05414808607363761,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "gemma3_text"
+     ]
+    },
+    "lowest_cosine": -0.0719377309657117,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "qwen3_5"
+     ]
+    },
+    "failed": "IndexError: index out of range in self",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      16
+     ]
+    },
+    "lowest_cosine": 0.5921812765553852,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      32
+     ]
+    },
+    "lowest_cosine": 0.06581215264147842,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      2
+     ]
+    },
+    "lowest_cosine": 0.2647215656387102,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      3
+     ]
+    },
+    "lowest_cosine": 0.4401416240351763,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      6
+     ]
+    },
+    "lowest_cosine": 0.7110390949552147,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      4
+     ]
+    },
+    "lowest_cosine": 0.49510973023667804,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      8
+     ]
+    },
+    "lowest_cosine": 0.6949885356183495,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      28
+     ]
+    },
+    "failed": "ValueError: The hidden size (768) is not a multiple of the number of attention heads (28)",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      24
+     ]
+    },
+    "lowest_cosine": 0.24275208202151746,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      6
+     ]
+    },
+    "lowest_cosine": -0.016794271021563525,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      28
+     ]
+    },
+    "lowest_cosine": 0.09716392646547752,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      22
+     ]
+    },
+    "lowest_cosine": 0.2997045679756848,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      36
+     ]
+    },
+    "lowest_cosine": 0.00026467182871297,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      2
+     ]
+    },
+    "lowest_cosine": -0.06269901124794454,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      16
+     ]
+    },
+    "lowest_cosine": 0.6231464329795487,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      3
+     ]
+    },
+    "lowest_cosine": -0.028462052845000113,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      0
+     ]
+    },
+    "lowest_cosine": 0.9002205688247785,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      50283
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      151643
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      3
+     ]
+    },
+    "lowest_cosine": -0.01573766845092111,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      2
+     ]
+    },
+    "lowest_cosine": 0.8970661835512407,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      128001
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      11
+     ]
+    },
+    "lowest_cosine": -0.010749590897081917,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      151645
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "sans_pos"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "rope"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "alibi"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "rotary"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "relative_key_query"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.8.2"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.51.3"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.11.3"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.51.0"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.57.1"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.36.2"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.52.4"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.57.0.dev0"
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      1,
+      2
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      1,
+      0
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      1,
+      4
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "use_cache": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.9587679930817355,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      30522
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      50368
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      151936
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      50265
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      30527
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      151669
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      250037
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      151665
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   }
+  ]
+ },
  "kind": "",
+ "localise": {
+  "separates": [
+   "engine=ollama"
+  ],
+  "table": [
+   {
+    "engine": "ollama",
+    "fails": true,
+    "files": "hub",
+    "route": "/api/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "ollama",
+    "fails": null,
+    "files": "hub",
+    "route": "/api/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "ollama",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "ollama",
+    "fails": true,
+    "files": "hub",
+    "route": "/api/embed",
+    "setting": "OLLAMA_NOPRUNE=on"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   }
+  ]
+ },
  "model": "pmpnet",
  "oracle": "R",
  "path": "default:default round-1",
+ "reproduce": {
+  "detail": "width served: 768 expected: 768\nengine against sentence-transformers, cosine: [0.9716510058934453]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/pmpnet/ollama/repro/984c8edabf04",
+  "kind": "reference",
+  "shown": true
+ },
  "request": {},
  "route": "/api/embed",
  "shrink": {
@@ -122,8 +2441,8 @@
   "words": 19
  },
  "source": "results/hunt/runs/laptop/pmpnet/ollama/default/mutation/round-1/passes",
- "state": "shrunk",
+ "state": "proven",
  "tau": 0.9999,
- "time": "2026-12-18T00:24:30Z",
+ "time": "2026-12-20T15:26:32Z",
  "where": "laptop"
 }

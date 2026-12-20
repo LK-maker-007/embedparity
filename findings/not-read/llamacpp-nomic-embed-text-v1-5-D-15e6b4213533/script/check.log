@@ -1,0 +1,4 @@
+width served: 768 expected: 384
+engine against sentence-transformers, cosine: [0.0]
+SHOWN
+<All keys matched successfully>

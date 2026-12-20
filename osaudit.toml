@@ -1,0 +1,24 @@
+schema = "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/audit-v1.json"
+
+[paper]
+tex = ["paper/main.tex", "paper/tables/*.tex"]
+
+[results]
+files = ["study/results/*.json"]
+instruments = ["study/*.py"]
+
+[[results.depends]]
+file = "study/results/stage1.json"
+instruments = ["study/stage1.py", "embedparity/core/scoring.py"]
+
+[[results.depends]]
+file = "study/results/stage2.json"
+instruments = ["study/stage2.py", "embedparity/core/scoring.py"]
+
+[[results.depends]]
+file = "study/results/method.json"
+instruments = ["study/method.py", "embedparity/core/gate.py", "embedparity/hunt/models.py", "embedparity/hunt/base.py", "embedparity/hunt/judge/oracles.py", "embedparity/hunt/prove/scan.py"]
+
+[[results.depends]]
+file = "study/results/facts.json"
+instruments = ["study/facts.py"]

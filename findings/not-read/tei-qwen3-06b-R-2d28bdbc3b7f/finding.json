@@ -1,0 +1,1912 @@
+{
+ "code": {
+  "embedparity/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/core/encoders.py": "eaedd809728d8de92ce35c275dd1bc985e2567cae311a9f6e0f428155306b2d2",
+  "embedparity/core/engines.py": "482959861dfc7bcce000b70978f4e8773bf1e5277688b9f6fe97d0559c36a1c5",
+  "embedparity/core/gate.py": "7d1391414e6c37bc71705acae24c7c67079a70927a700cb2bdb9f777a572276d",
+  "embedparity/core/guard.py": "d8cb755db360032df93aa873c5849aa578a7c638f8ca77453a18b0c5ad96ec56",
+  "embedparity/core/held_out.py": "ec0c4aaf687bc2daac4d87485cd09a98389651188d04f9bb17e2d81a6371d2cd",
+  "embedparity/core/machine.py": "39bc756de58a9a326dfcaa791b59db58819596afdb31da00ecd73a5d7c53efb2",
+  "embedparity/core/reference.py": "aef5403580457cbc90995d7c97f54f03507e4741cc67809c843556c0d86ee488",
+  "embedparity/core/scoring.py": "4bbba1ef11370273247201be19a2c5b939d7a62f24b3193ee5029f118cd390fc",
+  "embedparity/core/tei.py": "5861836800fab6f74a166c57cbe2ff0be097927c69aa8ca3d2c037fab8651efc",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "c3ae87640b5bcf7c821bc0117556a7b9a6dfba1872fe5e5d45cd3301b5413744",
+  "embedparity/hunt/attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/attack/applied.py": "47a5c30c0e990ab287896b50418281809e2ee3dd077dea1709d6e599ae68afeb",
+  "embedparity/hunt/attack/client.py": "f4f1dde49a5ab206523d746e20498754db2f6244a11fd34c3b9229bf99df29ef",
+  "embedparity/hunt/attack/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/attack/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/attack/mutate.py": "775d55164385fd3133f14931026b0a55969063a810bf495e8661ee5bd831186a",
+  "embedparity/hunt/attack/passes.py": "e1829690d7aef6ab40329376455876521d63d7230343bb87be55739c019ed318",
+  "embedparity/hunt/attack/paths.py": "8a6cae10aded23380f6cf142fb43d945a0fc629683b6580fba16c57fdaa8e586",
+  "embedparity/hunt/attack/traces.py": "34d6bd4805cbb0b032f8dc7363ffb782607e4b3f965be8ba0d6774191b0662ea",
+  "embedparity/hunt/base.py": "42fb1471998f342f238d67dc5a7a780209176fc8ec947e85ebad438b1dda2fd8",
+  "embedparity/hunt/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/commands/attack.py": "fbe9ea0619164807dc17f2608a67e7bf3c9b53b2cf2de3b479ea8fa56e8900dd",
+  "embedparity/hunt/commands/prepare.py": "93d83f5c65625692b74663d47de121094d135801519f4430e12514329d3c7eb8",
+  "embedparity/hunt/commands/prove.py": "93146bc5a20df028f8b1f0560e3f5140f8ea4893eeda9f292eee848e7ef8cf1f",
+  "embedparity/hunt/commands/report.py": "f2f030df7a303657a2f7bd1b291b0614781906a69224a9dc96cf5314f0715808",
+  "embedparity/hunt/judge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/judge/declared.py": "df390437681ef27fed9d903350a8e4c34c0691bd7f564d23820c91ed4f657c70",
+  "embedparity/hunt/judge/disputes.py": "d47f47f45fdf72125ba66886293ee161ce9994dda968ae77bcaeac9f0fdef81a",
+  "embedparity/hunt/judge/evaluate.py": "52010d7ff93a08578fbcd9593e5d796e1da527af8cc25973b4cab647bf0f3ef2",
+  "embedparity/hunt/judge/loud.py": "bf41abca0394ebaeb9541bfd72d52b020ccf4fecc83314c408fd60828814d4a0",
+  "embedparity/hunt/judge/oracles.py": "17c21dac73a790691a56738d44e09cfbb9f70e074862041d02e6d973b5076fb2",
+  "embedparity/hunt/judge/own_code.py": "7c589f45155341f32387da012fd28466e243f5cfba24572e6a5aabe1dc70f935",
+  "embedparity/hunt/judge/own_reference.py": "a92d034b51399c5b258c53ca0a14b1e05881e859c42979613cf8e8982a5fcbbf",
+  "embedparity/hunt/ledger.py": "6474a3a803cbffe2d8f694b2fa3bed5d8fe1b5c92d4aed277eb580772d505e09",
+  "embedparity/hunt/models.py": "21883705af3a482a12fa70cfb31488ca6a7576f896106eb7de014d72b16c1f92",
+  "embedparity/hunt/prove/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/prove/bench.py": "0c739bfcb461a5defd2b86e2b92790a021c15ea01e60a210d0530c30b4c8673f",
+  "embedparity/hunt/prove/confirm.py": "07a0df7fe8bc3288ad3ba1f633f00570a9e12ab465d3821d26239b94de460e75",
+  "embedparity/hunt/prove/harm.py": "693f78e2e2ca15b6582e72541a9e4d24eb951dceab3e7bb3afb7fd343d007436",
+  "embedparity/hunt/prove/imitate.py": "aab72601bc6fa95497cd6b20c1d8e7916adee40d69eeefe8a8232963b8444901",
+  "embedparity/hunt/prove/localise.py": "7c3fb2ad7bb81e17c2d9b5d4590998f229db3c6b89a971fd7e4296836447d187",
+  "embedparity/hunt/prove/loud.py": "dab135dcc8792a9d457ab5707bd1a544e6a3ce1748a093d3e031e995ab7c0983",
+  "embedparity/hunt/prove/repro.py": "547e2301c61d374caff2b28a157730be8aa36104797909c4d828026c91f7c748",
+  "embedparity/hunt/prove/scan.py": "942e3b738587ab88e13b1158c88302c6b0695d0efac9d7974a190921e3456ae2",
+  "embedparity/hunt/prove/sequence.py": "fc047b7b85cc1e67b5160d01203fc53ae8cc993c383106c41c7bf42c107aabeb",
+  "embedparity/hunt/prove/session.py": "ec5242d53ef732088df9e413aa0900250c7d42f28f22104f62ea46f87ae8624a",
+  "embedparity/hunt/prove/shrink.py": "e5474a753a696a12da28ebf6ab22c73bc9d96e48e926b9d38de1877df6496648",
+  "embedparity/hunt/triage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/triage/catalog.py": "e01872bb2a440e5cce039dad0c58f32637d22c782a15b156086ed3323f8c218a",
+  "embedparity/hunt/triage/tracker.py": "3e8021bc034bebf4ad2ab6125d4aaf3957e8bc7a79784cdce7b588d6f569b908",
+  "embedparity/hunt/triage/verify.py": "9db07d5e065609210392961d9aa0604cb01d0e29232468df7040110a330ac0c7"
+ },
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "length-16384-00",
+    "length-16384-01",
+    "length-16384-02",
+    "length-16384-03",
+    "length-16384-04",
+    "length-16384-05",
+    "length-16384-06",
+    "length-16384-07",
+    "length-16384-08",
+    "length-16384-09",
+    "length-16384-10",
+    "length-16384-11",
+    "length-16384-12",
+    "length-16384-13",
+    "length-16384-14",
+    "length-16384-15",
+    "length-16384-16",
+    "length-16384-17",
+    "length-16384-18",
+    "length-16384-19"
+   ],
+   [
+    "length-16384-00",
+    "length-16384-01",
+    "length-16384-02",
+    "length-16384-03",
+    "length-16384-04",
+    "length-16384-05",
+    "length-16384-06",
+    "length-16384-07",
+    "length-16384-08",
+    "length-16384-09",
+    "length-16384-10",
+    "length-16384-11",
+    "length-16384-12",
+    "length-16384-13",
+    "length-16384-14",
+    "length-16384-15",
+    "length-16384-16",
+    "length-16384-17",
+    "length-16384-18",
+    "length-16384-19"
+   ],
+   [
+    "length-16384-00",
+    "length-16384-01",
+    "length-16384-02",
+    "length-16384-03",
+    "length-16384-04",
+    "length-16384-05",
+    "length-16384-06",
+    "length-16384-07",
+    "length-16384-08",
+    "length-16384-09",
+    "length-16384-10",
+    "length-16384-11",
+    "length-16384-12",
+    "length-16384-13",
+    "length-16384-14",
+    "length-16384-15",
+    "length-16384-16",
+    "length-16384-17",
+    "length-16384-18",
+    "length-16384-19"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "length-16384-00",
+   "length-16384-01",
+   "length-16384-02",
+   "length-16384-03",
+   "length-16384-04",
+   "length-16384-05",
+   "length-16384-06",
+   "length-16384-07",
+   "length-16384-08",
+   "length-16384-09",
+   "length-16384-10",
+   "length-16384-11",
+   "length-16384-12",
+   "length-16384-13",
+   "length-16384-14",
+   "length-16384-15",
+   "length-16384-16",
+   "length-16384-17",
+   "length-16384-18",
+   "length-16384-19"
+  ]
+ },
+ "engine": "tei",
+ "failing": [
+  "length-16384-00",
+  "length-16384-01",
+  "length-16384-02",
+  "length-16384-03",
+  "length-16384-04",
+  "length-16384-05",
+  "length-16384-06",
+  "length-16384-07",
+  "length-16384-08",
+  "length-16384-09",
+  "length-16384-10",
+  "length-16384-11",
+  "length-16384-12",
+  "length-16384-13",
+  "length-16384-14",
+  "length-16384-15",
+  "length-16384-16",
+  "length-16384-17",
+  "length-16384-18",
+  "length-16384-19"
+ ],
+ "family": "length",
+ "files": "hub",
+ "harm": [
+  {
+   "not_measured": "1 inputs rejected; first: {'index': None, 'status': 413, 'body': 'Failed to buffer the request body: length limit exceeded', 'batch_start': 3648, 'note': 'the batch was rejected, and each of its inputs was accepted alone'}"
+  }
+ ],
+ "id": "2d28bdbc3b7f",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 40,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.09030196584108155,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.9543342854775091,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.09030196584108155,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      7
+     ]
+    },
+    "lowest_cosine": 0.2569708852818015,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      8
+     ]
+    },
+    "lowest_cosine": 0.27274711446939925,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      15
+     ]
+    },
+    "lowest_cosine": 0.41177649733008875,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      16
+     ]
+    },
+    "lowest_cosine": 0.3792023864074266,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      27
+     ]
+    },
+    "lowest_cosine": 0.3298412440360598,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      28
+     ]
+    },
+    "lowest_cosine": 0.3201874775934471,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      127
+     ]
+    },
+    "lowest_cosine": 0.6212204912309218,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      128
+     ]
+    },
+    "lowest_cosine": 0.6202578082579446,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      1023
+     ]
+    },
+    "lowest_cosine": 0.811769283697096,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.8128682773175885,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      3071
+     ]
+    },
+    "lowest_cosine": 0.8554329530900253,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      3072
+     ]
+    },
+    "lowest_cosine": 0.8523917337756638,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "lasttoken",
+      "cls"
+     ]
+    },
+    "lowest_cosine": 0.23172707106836557,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "lasttoken",
+      "max"
+     ]
+    },
+    "lowest_cosine": 0.024577584253831473,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.43742774679760593,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "lasttoken",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.43742774416555685,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "lasttoken",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.4105401689569443,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.989176957166224,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.9907477418490247,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "change": {
+     "dtype": [
+      "float32",
+      "float64"
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 32.01 GiB. GPU 0 has a total capacity of 23.52 GiB of which 9.53 GiB is free. Including non-PyTorch memory, this process has 13.98 GiB memory in use. Of the allocated memory 12.71 GiB is allocated by PyTorch, and 808.35 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 1
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.9581710969433456,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      32768,
+      3071
+     ]
+    },
+    "lowest_cosine": 0.8552930566495204,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      32768,
+      3072
+     ]
+    },
+    "lowest_cosine": 0.8522460276457859,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      32768,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.812872846588892,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      32768,
+      1023
+     ]
+    },
+    "lowest_cosine": 0.811699687509271,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      32768,
+      127
+     ]
+    },
+    "lowest_cosine": 0.6212791256746119,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      32768,
+      128
+     ]
+    },
+    "lowest_cosine": 0.6203534796676514,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.43749470446035954,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.9515101768244644,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      32768,
+      3071
+     ]
+    },
+    "lowest_cosine": 0.8542738998267091,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      32768,
+      3072
+     ]
+    },
+    "lowest_cosine": 0.8507282042874419,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      32768,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.8121908802024118,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      32768,
+      1023
+     ]
+    },
+    "lowest_cosine": 0.8117116944889696,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      32768,
+      127
+     ]
+    },
+    "lowest_cosine": 0.6200018188929073,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      32768,
+      128
+     ]
+    },
+    "lowest_cosine": 0.618956861418638,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.4384687382194752,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      32768,
+      3071
+     ]
+    },
+    "lowest_cosine": 0.8543965389337652,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      32768,
+      3072
+     ]
+    },
+    "lowest_cosine": 0.8526284387101107,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      32768,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.7983091540721607,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      32768,
+      1023
+     ]
+    },
+    "lowest_cosine": 0.796952681221647,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      32768,
+      127
+     ]
+    },
+    "lowest_cosine": 0.6227937050610397,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      32768,
+      128
+     ]
+    },
+    "lowest_cosine": 0.6190802824393662,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<|endoftext|>": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.4381141063176131,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      3071
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.43742774679760593,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      3072
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.43742774679760593,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      1024
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.47160945035129553,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      1023
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.47188064528180285,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      127
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.5229034310164183,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      32768,
+      128
+     ],
+     "pooling_mode": [
+      "lasttoken",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.5224269454084441,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "is_causal": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.13042642185470027,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "attention_dropout": [
+      0.0,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "attention_dropout": [
+      0.0,
+      0.05
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      0
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      50281
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      2
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      1
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      128000
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      151644
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      5
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      151643,
+      179934
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      2
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      151645
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      1
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      50282
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      128001
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      6
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      7
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      151643,
+      0
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "silu",
+      "gelu"
+     ]
+    },
+    "lowest_cosine": 0.272201707219381,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "silu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.2702908757109804,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "silu",
+      "gelu_new"
+     ]
+    },
+    "lowest_cosine": 0.27028890877733935,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.01
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      512
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      514
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      8192
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      40960
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      8194
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      2048
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      131072
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      32768,
+      7999
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      36
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      21
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      24
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      16
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      40
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      70
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      8
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_window_layers": [
+      28,
+      9
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rms_norm_eps": [
+      1e-06,
+      1e-05
+     ]
+    },
+    "lowest_cosine": 0.9898470110604989,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rms_norm_eps": [
+      1e-06,
+      1e-07
+     ]
+    },
+    "lowest_cosine": 0.9900432058995097,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rope_theta": [
+      1000000,
+      10000.0
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rope_theta": [
+      1000000,
+      160000
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rope_theta": [
+      1000000,
+      500000.0
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rope_theta": [
+      1000000,
+      20000
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rope_theta": [
+      1000000,
+      250000
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "rope_theta": [
+      1000000,
+      3500000
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tie_word_embeddings": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "torch_dtype": [
+      "bfloat16",
+      "float32"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "torch_dtype": [
+      "bfloat16",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.7.0"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.8.2"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.11.3"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.51.0"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.57.1"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.36.2"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.52.4"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.51.3",
+      "4.57.0.dev0"
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "use_cache": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.9900331367018564,
+    "phase": 2,
+    "visible": false
+   }
+  ]
+ },
+ "kind": "",
+ "localise": {
+  "separates": [
+   "setting=default"
+  ],
+  "table": [
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "--dtype=float16"
+   },
+   {
+    "engine": "tei",
+    "fails": null,
+    "files": "hub",
+    "note": "the engine did not start",
+    "route": "/embed",
+    "setting": "--dtype=float32"
+   },
+   {
+    "engine": "sglang",
+    "fails": null,
+    "files": "hub",
+    "note": "the engine did not start",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   }
+  ]
+ },
+ "model": "qwen3-06b",
+ "oracle": "R",
+ "path": "default:default",
+ "reproduce": {
+  "detail": "width served: 1024 expected: 1024\nengine against sentence-transformers, cosine: [0.9920091302101652]\nSHOWN\n",
+  "files": "results/hunt/prove/box/qwen3-06b/tei/repro/2d28bdbc3b7f",
+  "kind": "reference",
+  "shown": true
+ },
+ "request": {},
+ "route": "/embed",
+ "scan": {
+  "chosen": {
+   "task": "StatcanDialogueDatasetRetrieval",
+   "why": "the highest rate that fits"
+  },
+  "rates": {
+   "AILAStatutes": {
+    "affected": 0,
+    "interval": [
+     0.0,
+     0.02827898679860847
+    ],
+    "judged": 132,
+    "rate": 0.0
+   },
+   "ArguAna": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "CQADupstackGamingRetrieval": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "CQADupstackUnixRetrieval": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "FiQA2018": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "HagridRetrieval": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.003869156335652063
+    ],
+    "judged": 989,
+    "rate": 0.0
+   },
+   "LEMBPasskeyRetrieval": {
+    "affected": 0,
+    "interval": [
+     0.0,
+     0.007446975722882739
+    ],
+    "judged": 512,
+    "rate": 0.0
+   },
+   "LegalBenchCorporateLobbying": {
+    "affected": 0,
+    "interval": [
+     0.0,
+     0.005795441382813808
+    ],
+    "judged": 659,
+    "rate": 0.0
+   },
+   "MLQARetrieval": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "SCIDOCS": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "SpartQA": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "StackOverflowQA": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "StatcanDialogueDatasetRetrieval": {
+    "affected": 13,
+    "interval": [
+     0.0076128203893510256,
+     0.022114442375579666
+    ],
+    "judged": 1000,
+    "rate": 0.013
+   },
+   "TempReasonL1": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   },
+   "TwitterHjerneRetrieval": {
+    "affected": 0,
+    "interval": [
+     0.0,
+     0.011204767456969683
+    ],
+    "judged": 339,
+    "rate": 0.0
+   },
+   "WinoGrande": {
+    "affected": 0,
+    "interval": [
+     2.168404344971009e-19,
+     0.0038267584855551234
+    ],
+    "judged": 1000,
+    "rate": 0.0
+   }
+  }
+ },
+ "shrink": {
+  "characters": 74059,
+  "detail": {
+   "characters": {
+    "budget": 400,
+    "calls": 400,
+    "minimal": false
+   }
+  },
+  "from": "length-16384-12",
+  "text": "ineffective treatment for insomnia BLM gene encodes RecQ-class DNA helicase. KRT17 modulates the expression of the transcriptional regulator AIRE in diseased epithelia. Mice are incapable of producing neutralizing antibodies in reponse to the Chikungunya virus (CHIKV) produced in mosquitos. Diabetes remission occurs more in people treated with conventional therapy than in people treated with laparoscopic adjustable gastric banding surgery. Immune complex triggered cell death leads to sequestration of oxidized mitochondrial DNA. ALDH1 expression is associated with poorer prognosis for breast cancer primary tumors. Chenodeoxycholic acid treatment decreases brown adipose tissue activity. In chronic viral infections or tumors, peptides that selectively inhibit PTPRS can be utilized to boost insufficient activity of pDCs. Including pharmacists in rounding teams does not alter the incidence of adverse drug events (ADEs). ATM and Rad3 related protein are critical for sensing DNA damage. Exhaustion of B cells contributes to poor Ab response in HIV-infected individuals. Genomic aberrations of metastases provide information for targeted therapy. Antiretroviral therapy increases rates of tuberculosis across a broad range of CD4 strata. In breast cancer, the loss of myoepithelial cells promotes the transition of ductal carcinoma in situ to invasive carcinoma. Differentiation of progenitor cells to myeloid cells is skewed upon activation of insulin signaling. Increased lipolysis leads to higher P38 phosphorylation in adipose tissue. Commelina yellow mottle virus' (ComYMV) genome consists of 2140 baise pairs. Lipopolysaccharides have an inflammation independent effect on kidney barrier function. EGR2 is important to myelination of the peripheral nervous system. Natriuretic peptides increase susceptibility to diabetes. 4-PBA treatment raises endoplasmic reticulum stress in response to general endoplasmic reticulum stress markers. BCL-2 promotes the apoptotic effects of c-Myc. Metastatic colorectal cancer treated with a single agent fluoropyrimidines resulted in similar efficacy and better quality of life when compared with oxaliplatin-based chemotherapy in elderly patients. Aged patients are more susceptible to ischaemia/reperfusion injury. Mutations in G-Beta protein GNB1 are present in many cancers, resulting in loss of interaction with G-alpha subunits and concomitant activation of AKT pathway. Glial calcium waves influence seizures. DUSP4 downregulation deactivates the Ras-ERK pathway At least 85% of patients exposed to radiation have activated markers of myofibroblasts. Asymptomatic visual impairment screening in elderly populations leads to improved vision. A low percentage of hematopoietic progenitor cells are susceptible to HIV-1 infection ex vivo. LSD1-positive promoters are associated with RNA polymerase II B3-Galectin decreases cell resistance to tyrosine kinase inhibitors (TKIs) by engaging the alternate KRAS-RalB signaling complex downstream of EGFR. FACT and other histone chaperone(s) compensate for Histone 2A (H2A)-histone 2B (H2B) dimer eviction during the histone exchange process. Neutrophil extracellular trap (NET) antigens may contain the targeted autoantigens PR3 and MPO. Natriuretic peptides protect against diabetes. Beta-band coherence is diminished for visible stimuli over invisible stimuli. Immune complex triggered cell death leads to extracellular release of nuclear DNA. High levels of CRP lead to a higher risk of exacerbations in chronic obstructive pulmonary disease (COPD). Normal granulomas form in the presence of TNF in Zebrafish. F4/80+ macrophages regulate mature osteoblast maintenance. G-CSF increases the expansion and infiltration of MDSCs into tumors. Human embryonic stem cells give rise to cell types from all three embryonic germ layers. Bacterial meningitis can be diagnosed on the basis of positive cerebrospinal fluid (CSF) cultures. Environmental factors can influence the development of breast cancer. Decrease of p62 in prostate tumor stroma results in defective autophagy. Lamins have no effect on nuclear membrane structure maintenance. APOE4 expression in iPSC-derived neurons results in decreased tau phosphorylation. Ly49Q directs the organization of neutrophil polarization by regulating membrane raft functions. Interferon stimulated genes (ISGs) Irf1, Irg1, Ifi27, and Rsad2 encourage West Nile virus replication in cortical neurons. Interleukin-18 plays an important role in the pathogenesis of atherosclerosis. Input from  mental and physical health care professionals is not effective at decreasing homelessness. Eilat virus (EILV) produced in mosquitos elicits rapid and long-lasting neutralizing antibodies in nonhuman primates. Measuring routine outcomes is more beneficial to clinical practice than assessing treatment adherence. IFIT1 speeds viral replication by allowing for the proliferation of mis-capped viral RNAs. In patients with congenital heart defects, β-blockers significantly improve clinical heart failure outcomes. Blocking the interaction between TDP-43 and respiratory complex I proteins ND3 and ND6 prevents TDP-43-induced neuronal loss. Fibroblast Growth Factor is a ligand which signals through receptor tyrosine kinases. In British Men, haplogroup I increases risk of cardiovascular disease by 50%. JMJD6 slows the hydroxylation of C-terminal lysine Bariatric surgery reduces postmenopausal breast cancer. 61% of colorectal cancer patients are diagnosed with regional or distant metastases. A 100g dose of chloroquine chemoprophylactic regimen results in retinal toxicity after 1 year of weekly intake. In young and middle-aged adults, current or remote uses of ADHD medications increase the risk of serious cardiovascular events. Depletion of nitric oxide is responsible for vasospasm. Knockout proximal tubule-specific deletion of the BMP receptor Alk3 causes epithelial damage. Inhibiting glucose-6-phospate dehydrogenase improves lipogenesis by deactivating LKB1-AMPK signaling. Aggravated inflammation is dependent on NLRP3 inflammasome activation. Kir7.1 modulates channel activity by the G protein-coupled melanocortin-4 receptor (MC4R) in the paraventricular nucleus of the hypothalamus. IL-10 production by monocytes inhibits CD4 + T cell response. JMJD6 catalyzes the hydroxylation of C-terminal lysine and supresses transcriptional activity. Lack of FGF21 in mice slows the rate of atherosclerotic plaque formation. 7-day-old adult Caenorhabditis elegans exhibit approximately 75% of the learning capacity seen in 1-day old adults. Mitochondria play a major role in apoptosis. LRBA promotes CTLA - 4 recycling. Glucose restriction to 0.05% reduces RLS (replicative life span) by 20-40% in S. cerevisiae. HbA1c consistently overestimates glycemic control in black individuals with Sickle cell trait (SCT). A deficiency of folate increases blood levels of homocysteine. In transgenic mice harboring green florescent protein under the control of the Sox2 promoter, more than 50 percent of the cells with green florescent colocalize with cell proliferation markers. Antidepressants increase the severity of migraines. Microcin J25 encourages nucleoside triphosphate (NTP) binding. Medications to treat obesity are highly effective. Elevated cell-free mitochondrial DNA levels are associated with mortality. Lack of FGF21 in mice leads to atherosclerotic plaque formation. B3-Galectin increases cell resistance to tyrosine kinase inhibitors (TKIs) by engaging the alternate KRAS-RalB signaling complex downstream of EGFR. Deregulation of HAND2 is a crucial step in endometrial carcinogenesis in mice. Broadly HIV-1 Neutralizing Antibodies (bnAb) 10EB have no affinity for phospholipids. Increased conversion of PGE 2 to PPARy ligand 15-ket-PGE 2 causes accumulation of PGE. Cellular differentiation of embryonic stem cells is accompanied by changes in replication timing, transcription and nuclear localization. 5'-nucleotidase metabolizes 6MP. MT binding domain drives amyloid structure formation. Lysine histone demethylase inhibitor JIB 04 is inactive against KDM5A. Cytosolic proteins bind to iron-responsive elements on mRNAs coding for TFRC1. In a naive state, blocking Wingless-Int-1 secretion from mouse embryonic stem cells inhibits self-renewal of the mouse embryonic stem cells. LDL cholesterol has a causal role in the development of cardiovascular disease. For every 1,000 children with cerebral palsy, more than 300 of them are premature or underweight at birth. Aged patients are less susceptible to ischaemia/reperfusion injury. Intra-cerebroventricular infusion of amyloid-β oligomers reduces expression of fibronectin type-III domain-containing protein 5 mRNA in mice hippocampi. MEK inhibitors are effective treatments in RAS-driven mouse models of cancer. AZT given with ribavirin increases anemia. Deleting Raptor increases G-CSF levels. In melanoma, anti-CTLA-4 treatment reinvigorates exhausted PD-1+Eomes+CD8 T cells. Incidence of heart failure increased by 10% in women since 1979. MUC1-C activates the NF-κB p65 signaling pathway by interacting with IκB kinase ß. Ethanol stress reduces the expression of SRL in bacteria. Charcoal is an effective treatment for acute paraquat poisoning. Helicobacter pylori-induced aberrant NF-kB-dependent expression of activation-induced cytidine deaminase contributes to the mutagenesis of host DNA. Ectopic expression of Sall4, Nanog, Esrrb, and Lin28 generates induced pluripotent stem cells from mouse embryonic fibroblasts more efficiently than other factor combinations. Higher plasma levels of I-carnitine, when associated with trimethylamine N-oxide, are positively correlated with cardiovascular events in humans. Integrated care is successful at tackling multiple comorbidities. British female students are bullied more than British male students. CDK6 shows improved binding to loss-of-function variants of p18 INK4C. Genetic deficiency of mast cells leads to decreased weight gain in a mouse model of diet-induced obesity. Charcoal shows no benefit for acute paraquat poisoning. Genetic deletion of JAM-A increases gut permeability. Lamins are associated with nuclear membrane structure maintenance. Diminished ovarian reserve is a reliable indicator of infertility in a non-infertile population. Increased microtubule acetylation exacerbates LRRK2 Roc-COR domain mutation induced locomotor deficits. Lack of FGF21 in mice increases life expectancy. Induced hepatic stem cells possess the potential to differentiate into cholangiocytic cells. Localization of PIN1 in the roots of Arabidopsis requires VPS9a A 100g dose of chloroquine chemoprophylactic regimen results in retinal toxicity after 5-6 years of weekly intake. Antimicrobial agents are less effective due to the pressure of antimicrobial usage. Alteration of origin firing causes changes in termination zones of Okazaki fragments. Increased flux of microbial products suppresses immune responses. Activation of PPM1D enhances p53 function. AMP-activated protein kinase (AMPK) activation reduces inflammation-related fibrosis in the lungs. Female carriers of the Apolipoprotein E4 (APOE4) allele have longer lifetime exposure to estrogen due to an increased reproductive period. Medications to treat obesity do not have side effects. Incidence of 10/66 dementia is higher than the incidence of DSM-IV dementia. MafA phosphorylation decreases its ubiquitination. 90% of patients with melanoma and an objective response to PD-1 blockade will experience a progression in their melanoma. Bariatric surgery increases rates of postmenopausal breast cancer. Bariatric surgery leads to negative outcomes in mental health. Bariatric surgery increases rates of colorectal cancer. Chlamydia trachomatis is most prevalent in the UK among sexually-experienced individuals aged 16 to 24. COPI coatmer is involved in viral replication. Headaches are correlated with cognitive impairment. Consumption of whole fruits increases the risk of type 2 diabetes. Obesity raises life quality. Human embryonic stem cells have the capacity to give rise to differentiated progeny representative of all three embryonic germ layers. Mutations in RIM1 decrease levels of IME1 RNA. Ethanol stress increases the expression of PSP in bacteria. Chlamydia trachomatis is most prevalent in the UK among individuals in their 50s and 60s. Higher plasma levels of I-carnitine, when associated with trimethylamine N-oxide, are negatively correlated with cardiovascular events in humans. Lack of FGF21 in mice leads to reduced lifespan. Monoclonal antibody targeting of N-cadherin inhibits castration resistance. Mice defective for deoxyribonucleic acid (DNA) polymerase m (polm) fail to reveal increased sensitivity to ionizing radiation (IR). Gpr124 increases BBB breakdown in mouse models of ischemic stroke. Nonhuman primates are incapable of producing neutralizing antibodies in reponse to the Eilat virus (EILV) produced in mosquitos. MeCP2 influences the synaptic maturation of neurons. Algerian physicians constitue the largest component of sub-Saharan Africa-trained physicians in the United States. Most termination events in Okazaki fragments are dictated by initiation patterns. Cholesterol loading induces KLF4 expression in VSMCs, resulting in the expression of pro-inflammatory cytokines. Mice defective for deoxyribonucleic acid (DNA) polymerase I (polI) fail to reveal increased sensitivity to ionizing radiation (IR). Clathrin stabilizes the spindle fiber apparatus during mitosis. Addition of BMP4, activin A, CHIR99021, and SU504 to reprogramming fibroblasts generates, expands and maintains cardiovascular progenitor cells (CPCs) Forkhead 0 (fox0) transcription factors are involved in apoptosis. Gastric infection with Helicobacter pylori decreases risk of gastric cancer in humans. Continued HHV-8 transmission among MSM in San Francisco may be explained by urogenital contact. ATM and Rad3 related protein have no role in sensing DNA damage. Activation of the Rac1 homolog CED-10 kills viable cells in SRGP-1 mutant Caenorhabditis elegans. Ethanol stress lowers the expression of PSP in bacteria. Guanine nucleotide dissociation inhibitor (Rho-GDI) interacts with the p75 NTR death domain Monoclonal antibody targeting of N-cadherin inhibits growth. Anthrax spores are very difficult to dispose once they are dispersed. Long chain polyunsaturated fatty acids supplementation is associated with lower rates of atopic eczema at 1 year. COPI coatmer is involved in lipid homeostasis. C2 works synergistically with A-769662 to activate dephosphorylated AMPK. HSCT-T dosage may not be diagnostic if the onset of symptoms occurs less than 3 hours before AMI. Bariatric surgery leads to positive outcomes in mental health. A single nucleotide variant the gene DGKK is strongly associated with increased risk of hypospadias. Induction of urokinase receptor signaling in podocytes causes foot process effacement and proteinuria. Cost effectiveness evaluations based on cRCT data accurately reflect prices for patients in actual clinical practice. Noninvasive positive pressure ventilation is not predictive of acute respiratory failure after solid organ transplantation. CRP is positively correlated with postoperative mortality following Coronary Artery Bypass Graft (CABG) surgery. Cytochrome c is transferred from cytosol to the mitochondrial intermembrane space during apoptosis. MICAL redox enzymes regulate actin dynamics in many cell types. Formation of N-terminal pyroglutamate by glutamine cyclase (GC) competes with NTAQ1 for Nt-Gln substrates. IgA plasma cells that are specific for transglutaminase 2 are scarce in the duodenal mucosa of celiac disease patients when the disease is active. 0-dimensional biomaterials lack inductive properties. In S. cerevisiae, the absence of RNA surveillance pathways causes sensitivity to high iron conditions. Increase of p62 in prostate tumor stroma results in defective autophagy. Nonhypertensive people who are 55 years old have a 90% chance of developing hypertension during their lifetime. MFGE8 regulates fat absorption by binding to av-Beta3 and av-Beta5 integrins. Inhibiting focal adhesion formation increases the rate at which cells convert mechanical strain into inflammation and fibrosis. Dscam1 acts as a hypervariable pattern-recognition receptor for the immune system. MafA ubiquitination increases the recruitment of coavtivator P/CAF by MafA. Insulin effects appetite via ventral tegmental neurons. Activator-inhibitor pairs are provided ventrally by Xrl-sizzled. 40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect chronic kidney disease (CKD) progression. H.pylori-mediated gastric cancer occurs due to the accumulation of mutations in host epithelial cells. Long chain polyunsaturated fatty acids supplementation reduces wheezing and asthma. A mutation in HNF4A leads to an increased risk of diabetes by the age of 14 years. Cardiac tissue-resident macrophages directly contribute to electrical activity. Genes regulated by Esrrb transcription factor are sensitive to Mbd3 function. Medications to treat obesity have unwanted side effects. Ethanol stress increases the expression of IBP in bacteria. Neutrophils produce IL-1β in response to large particles. H4 G94P proteins induce degradation of free histones via Rad53-dependent mechanisms. BiP is a general endoplasmic reticulum stress marker. In domesticated populations of Saccharomyces cerevisiae, segmental aneuploidy occurs infrequently. ITAM phosphorylation allows for the transfer of the T cell receptor (TCR) signal from the echo-domain to the cytoplasmic tail of the T cell receptor (TCR). Concentrations of SNV and CNV in stem-cell regulatory elements and binding sites of transcription factors in iPSC-lines are distinct from their founding cells. Enhanced early production of inflammatory chemokines damages viral control in the lung. Decreased diastolic blood pressure (DBP) is associated with abdominal aortic aneurysm. Active caspase-11 participate in regulating phagosome-lysosome fusion. HIV trans-activator protein (TAT) effectively transports large and small molecules across cellular membranes into larger populations of neurons. Female carriers of the Apolipoprotein E4 (APOE4) allele have decreased risk for dementia. Cyclin A2 destruction is necessary to switch from unstable to stable kt-mt attachments in mitosis. Increased microtubule acetylation repairs interference of axonal transport caused by LRRK2 Roc-COR domain mutations. Many cytokines that are produced by cancer cells also contribute to carcinogenesis. ART has no effect on the infectiveness of HIV-positive people. Integrating classroom-based collaborative learning with Web-based collaborative learning offers the best class performance. Active Ly49Q prevents neutrophil polarization. Commelina yellow mottle virus (ComYMV) has three typical badnavirus ORFs, capable of encoding proteins 23, 15, and 216 kD. Antidepressants reduce the severity of migraines. Mitochondria play a major role in energy production. IFI16 impedes STING phosphorylation and translocation, resulting in reduced activation of STING. Low expression of miR7a does not repress target genes or exert a biological function in testis. Inhibiting HDAC6 increases survival of mice with ARID1A mutated tumors. Glioblastoma multiforme (GBM) is characterized by extensive invasion, rapid growth, necrosis, and angiogenesis. Monoclonal antibody targeting of N-cadherin encourages metastasis. Cancer cells can stimulate the accumulation of intra-tumoural myeloid-derived suppressor cells by promoting granulocyte colony stimulating factor production. Long - range chromatin interactions regulate transcription. Immune responses in immune cells are geographically segregated. Active H. pylori urease has a polymeric structure consisting of five distinct subunits. Klf2 is important for proper myeloid cell function. NAC destabilizes NO to increase the effect of contrast agents on renal functions. Chenodeoxycholic acid treatment increases brown adipose tissue activity. Angiotensin converting enzyme inhibitors are associated with decreased risk for functional renal insufficiency. GATA3 regulates cell cycle progression in bone marrow hematopoietic stem cells. British male students are bullied more than British female students. Monoclonal antibody targeting of N-cadherin encourages castration resistance. Microglia are an innate immune cell type of the central nervous system. Hematopoietic Stem Cell purification reaches purity rates above 90%. Deletion of ATM and Rad3 related protein is not predictive of acute tissue loss. Female carriers of the Apolipoprotein E4 (APOE4) allele have shorter lifetime exposure to estrogen due to a decreased reproductive period. Cnn1 recruitment varies with cell cycle timing. MICAL redox enzymes regulate actin dynamics. Lamins are found within the inner layer of the mitochondrial membrane of all cells. Mutant mice lacking SVCT2 have severely reduced ascorbic acid levels in both brain and adrenals. During the primary early antibody response activated B cells migrate toward the inner-and outer follicular areas where oxysterol accumulation is generated by stromal cells. Folate and vitamin B12 levels influence the association between homocysteine and preeclampsia. Gastric infection with Helicobacter pylori increases risk of gastric cancer in humans. Cancers that initially benefit from epidermal growth factor receptor targeted therapies later become refractory through several mechanisms. A T helper 2 cell (Th2) environment impedes disease development in patients with systemic lupus erythematosus (SLE). Egr2 regulates the homeostasis of B and T cells. Microcin J25 inhibits nucleoside triphosphate (NTP) binding. Klf4 is not required for proper myeloid cell differentiation. Differentiated E2f-1, -2, -3 TKO cells in the intestine do not exhibit apoptosis. Major vault protein (MVP) leads to more aggressive tumors by regulating the sorting of tumor suppressive miR-193a into extracellular vesicles (EVs). 50% of patients exposed to radiation have activated markers of mesenchymal stem cells. Klf2 is important for proper myeloid cell function. Chlamydia trachomatis is most prevalent in the UK among sexually-experienced individuals aged 16 to 24. DUSP4 downregulation deactivates the Ras-ERK pathway In S. cerevisiae, the absence of RNA surveillance pathways reduces sensitivity to high iron conditions. Chemical injury represses transglutaminase 2 activity. BRCA 1 mutation carriers' risk of breast and ovarian cancer depends on where the mutation is located. MEK inhibitors are effective treatments in RAS-driven mouse models of cancer. Genomic aberrations of metastases provide information for targeted therapy. Headaches are correlated with cognitive impairment. Induced hepatic stem cells possess the potential to differentiate into hepatocytic cells. Female carriers of the Apolipoprotein E4 (APOE4) allele have increased risk for Alzheimer's disease. Epidemiological disease burden from noncommunicable diseases is more prevalent in high economic settings. Foxp3 represses the expression of transcriptional regulators implicated in memory T cell development. AMP-activated protein kinase (AMPK) activation reduces inflammation-related fibrosis in the lungs. BiP is a general endoplasmic reticulum stress marker. FoxO3a activation in neuronal death is inhibited by reactive oxygen species (ROS). High levels of CRP lead to a higher risk of exacerbations in chronic obstructive pulmonary disease (COPD). A 100g dose of chloroquine chemoprophylactic regimen results in retinal toxicity after 5-6 years of weekly intake. Differentiated E2f-1, -2, -3 TKO cells in the intestine do not exhibit apoptosis. COPI coatmer is involved in lipid homeostasis. Genetic deletion of JAM-A increases gut permeability. Genes regulated by Esrrb transcription factor are sensitive to Mbd3 function. Addition of BMP4, activin A, CHIR99021, and SU504 to reprogramming fibroblasts generates, expands and maintains cardiovascular progenitor cells (CPCs) Aggravated inflammation is dependent on NLRP3 inflammasome activation. During non-homologous end joining, the ligation step is not as tolerant of disrepairs and other distortions when joining 3' of strand breaks as compared to 5' strand breaks. Bcp1 is a chaperone for Rpl23. Gpr124 increases BBB breakdown in mouse models of ischemic stroke. Mice that lack Interferon-γ or its receptor are highly susceptible to experimental autoimmune myocarditis. Activated Cdk5 phosphorylates the ATM protein in response to DNA damage. MafA phosphorylation decreases its ubiquitination. De novo assembly of sequence data has shorter contigs than unassembled sequence data. Deleting Raptor increases G-CSF levels. IFIT1 speeds viral replication by allowing for the proliferation of mis-capped viral RNAs. Aged patients are more susceptible to ischaemia/reperfusion injury. Malaria has a high vectorial capacity. Diminished ovarian reserve is a reliable indicator of infertility in a non-infertile population. Exercise increases cancer mortality rates among Chinese citizens. KRT17 modulates the expression of the transcriptional regulator AIRE in diseased epithelia. Depletion of T-helper 17 (Th17) cells during simian immunodeficiency virus (SIV) infection decreases dissemination of Salmonella Typhimurium from the gut. Foxk2 regulates autophagy genes in muscle cells and fibroblast cells. A T helper 2 cell (Th2) environment impedes disease development in patients with systemic lupus erythematosus (SLE). Nonhuman primates are incapable of producing neutralizing antibodies in reponse to the Eilat virus (EILV) produced in mosquitos. For every 1,000 children with cerebral palsy, more than 300 of them are premature or underweight at birth. Energy balance requires hypothalamic glutamate neurotransmission. A 100g dose of chloroquine chemoprophylactic regimen results in retinal toxicity after 1 year of weekly intake. Lamins have no effect on nuclear membrane structure maintenance. Depletion of T-helper 17 (Th17) cells during simian immunodeficiency virus (SIV) infection increases dissemination of Salmonella Typhimurium from the gut. Immune complex triggered cell death leads to extracellular release of nuclear DNA. Most termination events in Okazaki fragments are dictated by initiation patterns. DUSP4 increases apoptosis. 4-PBA treatment decreases endoplasmic reticulum stress in response to general endoplasmic reticulum stress markers. Genes involved in pre-mRNA splicing have a significant impact on genome stability. During non-homologous end joining, the ligation step is not as tolerant of disrepairs and other distortions when joining 5' of strand breaks as compared to 3' strand breaks. Carriers of HNF4A mutations are at reduced risk for diabetes. CD28 signals regulate trafficking of murine auto-reactive T cells into target tissues. HAND2 methylation is a key step in early endometrial carcinogenesis. Fibroblast growth factor 21 protects against atherosclerosis by modulating adiponectin and SREBP2 levels. Folate and vitamin B12 levels influence the association between homocysteine and preeclampsia. MUC1-C activates the NF-κB p65 signaling pathway by interacting with IκB kinase ß. NAC inhibits the generation of angiotensin-converting enzyme. BLM gene encodes RecQ-class DNA helicase. In melanoma, anti-CTLA-4 treatment reinvigorates exhausted PD-1+Eomes+CD8 T cells. Distant CREs are important for transcriptional regulation. Cancer cells can stimulate the accumulation of intra-tumoural myeloid-derived suppressor cells by promoting granulocyte colony stimulating factor production. Lmna knock-in models are appropriate for testing therapeutic approaches against Hutchinson-Gilford progeria syndrome (HGPS). Antidepressants increase the severity of migraines. HOXB4 is a highly expressed component of cellular secretome from fetal liver cell populations. Active Ly49Q prevents neutrophil polarization. Decreased conversion of PGE 2 to PPARy ligand 15-ket-PGE 2 causes accumulation of PGE. Anthrax spores remain deadly until affected areas are decontaminated. Incidence of 10/66 dementia is higher than the incidence of DSM-IV dementia. Lamins are found within the inner layer of the nuclear membrane of all cells. Cancer-associated fibroblasts (CAFs) are constituents of tumor microenvironments Neutrophil extracellular trap (NET) antigens may contain the targeted autoantigens PR3 and MPO. IFI16 impedes STING phosphorylation and translocation, resulting in reduced activation of STING. Approximately 250,000 people are infected with human T-cell lymphotropic virus type 1 in the United Kingdom. Ca2+ cycling is a UCP1-independent thermogenic mechanism. Elevated cell-free mitochondrial DNA levels are associated with mortality. Increased mobility of retrotransposons is assosciated with mutation and higher tumorigenesis rates. L3MBTL2 binds to H2AK119Ub marked chromatin to form a PRC1 complex. 53% of perinatal mortality is due to low birth weight. APOE4 expression in iPSC-derived neurons results in decreased tau phosphorylation. 5'-nucleotidase metabolizes 6MP. Gpr124 suppresses BBB breakdown in mouse models of ischemic stroke. Mouse models can be generated using \"artificial spermatids.\" 7-day-old adult Caenorhabditis elegans exhibit approximately 75% of the learning capacity seen in 1-day old adults. Monoclonal antibody targeting of N-cadherin encourages castration resistance. Medications to treat obesity do not have side effects. Active caspase-11 protein promotes pyroptosis. ART substantially reduces infectiveness of HIV-positive people. CDK6 shows improved binding to loss-of-function variants of p18 INK4C. Ectopic expression of Sall4, Nanog, Esrrb, and Lin28 generates induced pluripotent stem cells from mouse embryonic fibroblasts more efficiently than other factor combinations. Converting apoE4 to apoE3 by gene editing worsens the pathology associated with apoE4 in human iPSCderived neurons. Many transmembrane receptors transmit signals by long-range conformational changes in the association of alpha-helices across the plasma membrane. Emodin forms hydrogen bonds with residues involved in PGAM1 substrate binding. MICAL redox enzymes regulate actin dynamics in many cell types. ERAP1 SNPs are epistatic to HLA alleles for ankylosing spondylitis. Binding of p53 to enhancer regions (p53BERs) regulates the activity of p53 transcription and cell cycle arrest through the production of p53-dependent eRNAs. Cancers that initially benefit from epidermal growth factor receptor targeted therapies later become refractory through several mechanisms. A deficiency of folate increases blood levels of homocysteine. MICAL redox enzymes regulate actin dynamics. Cnn1 recruitment varies with cell cycle timing. Ethanol stress reduces the expression of SRL in bacteria. Genetic deficiency of mast cells leads to decreased weight gain in a mouse model of diet-induced obesity. B3-Galectin decreases cell resistance to tyrosine kinase inhibitors (TKIs) by engaging the alternate KRAS-RalB signaling complex downstream of EGFR. Ethanol stress increases the expression of IBP in bacteria. Differentiation of progenitor cells to myeloid cells is skewed upon activation of insulin signaling. HNF4A mutations are associated with macrosomia in infancy. HbA1c consistently overestimates glycemic control in black individuals with Sickle cell trait (SCT). Activator-inhibitor pairs are provided ventrally by Xrl-sizzled. Inside the body, falciparum parasites reproduce asexually. Induction of urokinase receptor signaling in podocytes causes foot process effacement and proteinuria. Broadly HIV-1 Neutralizing Antibodies (bnAb) 10EB have no affinity for phospholipids. Deletion of ATM and Rad3 related protein is not predictive of acute tissue loss. Diabetes remission occurs less in people treated with conventional therapy than in people treated with laparoscopic adjustable gastric banding surgery. Lack of FGF21 in mice increases life expectancy. F4/80+ macrophages regulate mature osteoblast maintenance. Obesity raises life quality. Mice lacking Sirt1 in Sf1-expressing neurons have increased susceptibility to diet-induced obesity and insulin resistance. Increase of p62 in prostate tumor stroma results in defective autophagy. IgA plasma cells that are specific for transglutaminase 2 are scarce in the duodenal mucosa of celiac disease patients when the disease is active. Ethanol stress lowers the expression of PSP in bacteria. Bone Marrow (BM) transplantation is used to treat acute myeloid leukemia (AML) Major vault protein (MVP) leads to more aggressive tumors by regulating the sorting of tumor suppressive miR-193a into extracellular vesicles (EVs). GATA3 regulates self-renewal capacity in bone marrow hematopoietic stem cells. Long chain polyunsaturated fatty acids supplementation is associated with lower rates of atopic eczema at 1 year. Blocking the interaction between TDP-43 and respiratory complex I proteins ND3 and ND6 prevents TDP-43-induced neuronal loss. BCL-2 promotes the apoptotic effects of c-Myc. Deltex has no known interactions with eIF3f. 1 in 5 million in UK have abnormal PrP positivity. Higher plasma levels of I-carnitine, when associated with trimethylamine N-oxide, are positively correlated with cardiovascular events in humans. Homozygous deletion of murine Sbds gene from osterix-expressing mesenchymal stem and progenitor cells (MPCs) induces oxidative stress. Integrated care is ineffective at tackling multiple comorbidities. Continued HHV-8 transmission among MSM in San Francisco may be explained by urogenital contact. Men are more susceptible to death due to pneumonia when compared to women. COPI coatmer is involved in viral replication. CHOP is a general endoplasmic reticulum stress marker. Antimicrobial agents are less effective due to the pressure of antimicrobial usage. Certain immunomodulator-human dialyzable leukocyte extract (hDLE) peptides are recognized by toll-like receptors (TLRs) on macrophages and dendritic cells. Helicobacter pylori-induced aberrant NF-kB-dependent expression of activation-induced cytidine deaminase contributes to the mutagenesis of host DNA. B cells go though plasmablast differentiation and antibody production by continuous expression of EBI2. Comparative transcriptome analysis identified new platelet proteins with structural features suggesting a role in platelet function. Deletion of ATM and Rad3 related protein leads to acute tissue loss. British male students are bullied more than British female students. Improvements in OER catalysts show stable activity over several hundred hours. An M2-like phenotype in brown adipose tissue macrophages is quickly induced by cold exposure. Inhibiting focal adhesion formation increases the rate at which cells convert mechanical strain into inflammation and fibrosis. Enhanced early production of inflammatory chemokines damages viral control in the lung. In patients with congenital heart defects, β-blockers significantly improve clinical heart failure outcomes. Expression of oncolytic virus antigens as peptides permits additional protection against relapse. N348I mutations reduce resistance to nevirapine. Alteration of origin firing causes changes in termination zones of Okazaki fragments. Basophils promote disease development in patients with systemic lupus erythematosus (SLE). Egr3 regulates the homeostasis of B and T cells. De novo assembly of sequence data has fewer specific contigs than unassembled sequence data. A low percentage of hematopoietic progenitor cells are susceptible to HIV-1 infection ex vivo. Chenodeoxycholic acid treatment decreases brown adipose tissue activity. Increased mobility of retrotransposons does not lead to mutation and higher tumorigenesis rates. Increased microtubule acetylation exacerbates LRRK2 Roc-COR domain mutation induced locomotor deficits. HSCT-T dosage may not be diagnostic if the onset of symptoms occurs less than 3 hours before AMI. Ca2+ cycling is a UCP1-dependent thermogenic mechanism. Concentrations of SNV and CNV in stem-cell regulatory elements and binding sites of transcription factors in iPSC-lines are distinct from their founding cells. Marmosets have a brain region homologous to Broca's area. Medications to treat obesity are highly effective. Intramembrane cleavage by signal peptide peptidase aids in the degradation of proteins with a complex membrane orientation. Increased flux of microbial products suppresses immune responses. Natriuretic peptides protect against diabetes. Klf4 is important for proper myeloid cell differentiation. Incidence of 10/66 dementia is lower than the incidence of DSM-IV dementia. Acute ablation of KRAS causes severe growth impairment. Guanine nucleotide exchange factors (GEFs) mediate RhoA activation in response to tensional forces on fibronectin-binding integrins. Combination nicotine replacement therapies with varenicline or bupropion are more effective after 12 weeks of reatment compared to varenicline monotherapy. H4 G94P proteins induce chromatin assembly, which increases free histones. Hypothalamic glutamate neurotransmission is unrelated to energy balance. Mitochondria play a major role in apoptosis. In British Men, haplogroup I decreases risk of cardiovascular disease. Mutations in G-Beta protein GNB1 are present in many cancers, resulting in loss of interaction with G-alpha subunits and concomitant activation of AKT pathway. Cost effectiveness evaluations based on cRCT data lack external validity. HOXB4 facilitates HSC expansion when co-cultured with HSCs. Adult tissue-resident macrophages possess a self-renewing capacity. Insulin effects appetite via ventral tegmental neurons. Cytosolic proteins bind to iron-responsive elements on mRNAs coding for TFRC1. Cyclin A2 destruction is necessary to switch from unstable to stable kt-mt attachments in mitosis. Distant CREs are less conserved among species. Lack of FGF21 in mice leads to reduced lifespan. Increased vessel density along with a reduction in fibrosis improves the efficacy of chemotherapy treatments. M. stadtmanae induces ASC speck formation in BlaER1 monocytes. Female carriers of the Apolipoprotein E4 (APOE4) allele have longer lifetime exposure to estrogen due to an increased reproductive period. Activated Cdk5 regulates DNA damage-induced neuronal death. Ca2+ cycling controls whole-body energy homeostasis in beige fat. Lamins are found within the inner layer of the mitochondrial membrane of all cells. IL-10 production by monocytes inhibits CD4 + T cell response. Increased LDL receptors plays a role in the reduction of plasma Lp(a). Cancer-associated fibroblasts (CAFs) interact with cancer cells to mediate formation and activation of CAFs. Female carriers of the Apolipoprotein E4 (APOE4) allele have decreased risk for dementia. Notch signaling occurs between tumor cells and stromal cells. 61% of colorectal cancer patients are diagnosed with regional or distant metastases. Cancer-associated fibroblasts (CAFs) have no known interaction with cancer cells in the formation and activation of CAFs. Asymptomatic visual impairment screening in elderly populations leads to improved vision. Chlamydia trachomatis is most prevalent in the UK among individuals in their 50s and 60s. In breast cancer, the loss of myoepithelial cells promotes the transition of ductal carcinoma in situ to invasive carcinoma. It is not proven that moderate consumption of candy and chocolate reduces the risk of cardiovascular disease (CVD) specifically. Bariatric surgery increases rates of postmenopausal breast cancer. Nuclear transfer from adult human fibroblasts to human oocytes can give rise to blastocysts containing expandable pluripotent cells. EG7 tumors can be killed by systemic oxaliplatin primed CD8+ T cells from the tumor-draining lymph node cells. Intake of folic acid (FA) and vitamin B6 (VB6) increases levels of homocysteine. At least 85% of patients exposed to radiation have activated markers of myofibroblasts. Healthy volunteers exhibit rapid and transient increase of cellular ATP after being bolus-injected with fructose. MafA ubiquitination decreases the recruitment of coavtivator P/CAF by MafA. N348I mutations cause resistance to nevirapine. CRP is positively correlated with postoperative mortality following Coronary Artery Bypass Graft (CABG) surgery. In rhesus macaques, daily subcutaneous injections of emtricitabine are ineffective at protecting against rectally transmitted simian-human immunodeficiency virus. Immune complex triggered cell death leads to sequestration of oxidized mitochondrial DNA. Chenodeoxycholic acid treatment increases brown adipose tissue activity. Expression of MSX2 is induced 3 hours after the addition of BMP4, which is earlier than T and CDX2. Antiretroviral therapy increases rates of tuberculosis across a broad range of CD4 strata. Bacteriophagaes MS2 and Qβ are members of the Leviviridae. Active caspase-11 participate in regulating phagosome-lysosome fusion. Increased flux of microbial products provokes immune responses. Microcin J25 inhibits nucleoside triphosphate (NTP) binding. C2 works synergistically with A-769662 to activate dephosphorylated AMPK. Early patent ductus ateriosus (PDA) screening increases in-hospital mortality. MT binding domain drives amyloid structure formation. KLF4 is necessary for VSMCs to gain genetic characteristics of other cell types within atherosclerotic lesions. Beta-band coherence is diminished for visible stimuli over invisible stimuli. Commelina yellow mottle virus (ComYMV) has three typical badnavirus ORFs, capable of encoding proteins 23, 15, and 216 kD. HIV trans-activator protein (TAT) effectively transports large and small molecules across cellular membranes into larger populations of neurons. Input from  mental and physical health care professionals is not effective at decreasing homelessness. In domesticated populations of Saccharomyces cerevisiae, segmental aneuploidy is very common. Increased microtubule acetylation repairs interference of axonal transport caused by LRRK2 Roc-COR domain mutations. Drosophila supracellular actomyosin structures are found at boundaries in wing imaginal discs. 4-PBA treatment raises endoplasmic reticulum stress in response to general endoplasmic reticulum stress markers. Charcoal is an effective treatment for acute paraquat poisoning. Ly49Q directs the organization of neutrophil polarization by regulating membrane raft functions. Long chain polyunsaturated fatty acids supplementation has no significant effects on wheezing or asthma at 3 and 6 years. Nonsteroidal antinflammatory drugs are ineffective as cancer treatments. Human embryonic stem cells give rise to cell types from all three embryonic germ layers. In transgenic mice harboring green florescent protein under the control of the Sox2 promoter, more than 50 percent of the cells with green florescent colocalize with cell proliferation markers. Hypocretin neurones suppress panicprone state in rats. EGR2 is important to myelination of the peripheral nervous system. Individuals with low serum vitamin D concentrations have decreased risk of multiple sclerosis. Fibroblast Growth Factor is a ligand which signals through receptor tyrosine kinases. In domesticated populations of Saccharomyces cerevisiae, segmental aneuploidy occurs infrequently. Adult tissue-resident macrophages stem from the embryonal yolk sac and fetal liver. Many cytokines that are produced by cancer cells also contribute to carcinogenesis. Lysine histone demethylase inhibitor JIB 04 is inactive against KDM5A. Decreased diastolic blood pressure (DBP) is associated with abdominal aortic aneurysm. Cellular clocks are not predictive of mitosis timing in NIH 3T3 cells. Microglia are an innate immune cell type of the central nervous system. NR5A2 does not play a role in development of endometrial tissues. NR5A2 is important in reverse cholesterol transport in humans. Algerian physicians constitue the largest component of sub-Saharan Africa-trained physicians in the United States. In chronic viral infections or tumors, peptides that selectively inhibit PTPRS can be utilized to boost insufficient activity of pDCs. Lack of FGF21 in mice slows the rate of atherosclerotic plaque formation. A mutation in HNF4A leads to an increased risk of developing diabetes by the age of 14 years. Intra-cerebroventricular infusion of amyloid-β oligomers reduces expression of fibronectin type-III domain-containing protein 5 mRNA in mice hippocampi. Increased microtubule acetylation worsens interference of axonal transport caused by LRRK2 Roc-COR domain mutations. Ethanol stress increases the expression of SRL in bacteria. Monoclonal antibody targeting of N-cadherin inhibits castration resistance. Myelin sheaths are lipid-rich cellular structures. LSD1-positive promoters are associated with RNA polymerase II Normal granulomas form in the absence of TNF in Zebrafish. Mitochondria play a major role in energy production. Eliminating the last sporadic cases of malaria requires considerable funding. Normal granulomas form in the presence of TNF in Zebrafish. Cis-acting lncRNAs control the expression of genes that are positioned in the vicinity of their transcription sites. Ly6C hi monocytes have a higher inflammatory capacity than Ly6C lo monocytes. Early patent ductus ateriosus (PDA) screening decreases in-hospital mortality. Gastric lavage is an effective treatment for acute paraquat poisoning. Mutations in RIM1 decrease levels of IME1 RNA. Cost effectiveness evaluations based on cRCT data accurately reflect prices for patients in actual clinical practice. CD44v6 is not associated with constitutive and reprogrammed cancer stem cells driving cancer metastasis. CDK6 shows impaired binding to loss-of-function variants of p18 INK4C. LDL cholesterol has a causal role in the development of cardiovascular disease. Major antigen-induced signals from the T cell receptor and secondary signals from costimulatory receptors are required for T cell activation. Cardiac tissue-resident macrophages directly contribute to electrical activity. Having a main partner worsens HIV outcomes. Misunderstandings between doctors and patients can lead to non-adherence. Cellular clocks are associated with mitosis timing in NIH 3T3 cells. Low expression of miR7a does not repress target genes or exert a biological function in ovaries. Lack of FGF21 in mice leads to atherosclerotic plaque formation. 7-day-old adult Caenorhabditis elegans exhibit approximately 5% of the learning capacity seen in 1-day old adults. Mice lacking Sirt1 in Sf1-expressing neurons are immune to diet-induced obesity and insulin resistance. A diminished ovarian reserve does not solely indicate infertility in an a priori non-infertile population. Forkhead 0 (fox0) transcription factors are involved in cellular differentiation. DRD1 proteins enable Pol V transcription in vivo. Assessing treatment adherence is more beneficial to clinical practice than measuring routine outcomes. Interferon stimulated genes (ISGs) Irf1, Irg1, Ifi27, and Rsad2 encourage West Nile virus replication in cortical neurons. Inhibiting focal adhesion formation enables cells to convert mechanical strain into eventual scarring. In a naive state, blocking Wingless-Int-1 secretion from mouse embryonic stem cells inhibits self-renewal of the mouse embryonic stem cells. Low nucleosome occupancy correlates with high methylation levels across species. Bariatric surgery leads to negative outcomes in mental health. Normal expression of RUNX1 causes tumorsupressing effects. Helminths interfere with immune system control of coinfections by microbial pathogens 16. Nigerian physicians constitue the largest component of sub-Saharan Africa-trained physicians in the United States. ALDH1 expression is associated with poorer prognosis for breast cancer primary tumors. Measuring routine outcomes is more beneficial to clinical practice than assessing treatment adherence. Ethanol stress increases the expression of PSP in bacteria. CCL19 is a ligand for CCR7. Citrullinated proteins externalized in neutrophil extracellular traps act indirectly to disrupt the inflammatory cycle. IL-6 signaling plays a major role in atherosclerotic cardiovascular disease. Hematopoietic Stem Cell purification reaches purity rates above 90%. Localization of PIN1 in the roots of Arabidopsis requires VPS9a CD28 initiates tonic signaling in conventional T cells, which causes an exhaustion phenotype and limited efficiency. Lice attenuated SIV vaccines induce a stronger antigen-specific T cell response in lymph node cells. In breast cancer, the loss of myoepithelial cells slows the transition of ductal carcinoma in situ to invasive carcinoma. Lamins are associated with nuclear membrane structure maintenance. Long - range chromatin interactions regulate transcription. Chinese individuals with TT homozygosity in the MTHFR gene are less vulnerable to strokes caused by low levels of folate intake. G-CSF increases the expansion and infiltration of MDSCs into tumors. Dscam1 acts as a hypervariable pattern-recognition receptor for the immune system. General exercise therapy is more effective than scapular stabilizer exercises in reducing pain and improving function of the shoulder. Ambulatory blood pressure monitoring is inaccurate at diagnosing hypertension. Androgenetic haploid mouse embryonic stem cells (ESCs) can be derived and genetically manipulated in vitro. NAC destabilizes NO to increase the effect of contrast agents on renal functions. Exercise reduces cancer mortality rates among Chinese citizens. Mutant mice lacking SVCT2 have severely reduced ascorbic acid levels in both brain and adrenals. Neutrophils produce IL-1β in response to large particles. ER-localized phosphatase Sac1 processes PI4P through coordination with OSBP and the endosome-localized protein sorting nexin 2. Chinese individuals with TT homozygosity in the MTHFR gene are more vulnerable to strokes caused by low levels of folate intake. Expression of oncolytic virus antigens as peptides makes relapse more likely. Environmental factors can influence the development of breast cancer. Long chain polyunsaturated fatty acids supplementation reduces wheezing and asthma. Lipopolysaccharides have an inflammation independent effect on kidney barrier function. Citrullinated proteins externalized in neutrophil extracellular traps act indirectly to perpetuate the inflammatory cycle via induction of autoantibodies. Guanine nucleotide dissociation inhibitor (Rho-GDI) interacts with the p75 NTR death domain Cognitive behavioral therapy is an ineffective treatment for insomnia Antidepressants reduce the severity of migraines. Flexible molecules experience less steric hindrance in the tumor microenviroment than rigid molecules. LRBA prevents CTLA - 4 recycling. Incidence of heart failure increased by 10% in women since 1979. A breast cancer patient's capacity to metabolize tamoxifen influences treatment outcome. Birth-weight is negatively associated with breast cancer. Beta-band coherence is enhanced for visible stimuli over invisible stimuli. ITAM phosphorylation allows for the transfer of the T cell receptor (TCR) signal from the echo-domain to the cytoplasmic tail of the T cell receptor (TCR). Active Ly49Q induces neutrophil polarization. Environmentally-induced senescence is mimicked in disease modeling by adding specific molecules to the culture system. 90% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less than 6 months. Destination container port throughput(CPT) is positively related to dengue virus (DENV-1) diffusion in air traffic shipments. H.pylori-mediated gastric cancer occurs due to the accumulation of mutations in host epithelial cells. Amitriptyline is an effective treatment for chronic tension-type headaches. GATA3 regulates cell cycle progression in bone marrow hematopoietic stem cells. Cytochrome c is transferred from cytosol to the mitochondrial intermembrane space during apoptosis. MeCP2 influences the synaptic maturation of neurons. H4 G94P proteins inhibit chromatin assembly, which decreases free histones. JMJD6 catalyzes the hydroxylation of C-terminal lysine and supresses transcriptional activity. Genomic sequences involved in alternative splicing responsible for Hutchinson-Gilford progeria syndrome (HGPS) are abundant in the ''progerinonly'' allele of Lmna knock-in models. Deregulation of HAND2 is a crucial step in endometrial carcinogenesis in mice. Glycan adaptation is rarely observed in the B-cell repertoire. Glucose restriction to 0.05% reduces RLS (replicative life span) by 20-40% in S. cerevisiae. Inhibiting glucose-6-phospate dehydrogenase improves lipogenesis by deactivating LKB1-AMPK signaling. Moderate consumption of candy and chocolate reduces the risk of cardiovascular disease (CVD). Depletion of nitric oxide is responsible for vasospasm. Differentiation of progenitor cells to myeloid cells is skewed when insulin signaling is suppressed. Bone marrow cells don't contribute to adult macrophage compartments. 40mg/day dosage of folic acid and 2mg/day dosage of vitamin B12 does not affect chronic kidney disease (CKD) progression. Mice defective for deoxyribonucleic acid (DNA) polymerase I (polI) fail to reveal increased sensitivity to ionizing radiation (IR). A country's Vaccine Alliance (GAVI) eligibility is not indictivate of accelerated adoption of the Hub vaccine. Deltex interacts with eIF3. There is no known interaction between Deltex and elF3 B3-Galectin increases cell resistance to tyrosine kinase inhibitors (TKIs) by engaging the alternate KRAS-RalB signaling complex downstream of EGFR. FACT and other histone chaperone(s) compensate for Histone 2A (H2A)-histone 2B (H2B) dimer eviction during the histone exchange process. British female students are bullied more than British male students. Autophagy deficiency in the liver increases vulnerability to insulin resistance. Mitochondria play a trivial role in calcium homeostasis. LRBA promotes CTLA - 4 recycling. A high microerythrocyte count protects against severe anemia in homozygous alpha (+)- thalassemia trait subjects. Kir7.1 modulates channel activity by the G protein-coupled melanocortin-4 receptor (MC4R) in the paraventricular nucleus of the hypothalamus. In S. cerevisiae, the absence of RNA surveillance pathways causes sensitivity to high iron conditions. In the UK, drowning affects boys and girls equally. A single nucleotide variant the gene DGKK is strongly associated with increased risk of hypospadias. MafA ubiquitination increases the recruitment of coavtivator P/CAF by MafA. Myelin sheaths play a role in action potential propagation. A diminished ovarian reserve is a very strong indicator of infertility, even in an a priori non-infertile population. Glycan adaptation involves insertion-deletion events. Destination container port throughput(CPT) is negatively related to dengue virus (DENV-1) diffusion in air traffic shipments. Migraine with aura is associated with ischemic stroke. A strong bias in the phage genome locations where the spacers were derived has been observed in many CRISPR subtypes that confer the immunity to phage. Knockout proximal tubule-specific deletion of the BMP receptor Alk3 causes epithelial damage. Higher plasma levels of I-carnitine, when associated with trimethylamine N-oxide, are negatively correlated with cardiovascular events in humans. Human embryonic stem cells give rise to cell types from the outer embryonic germ layer, but not the other two layers. 10% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less than 6 months. Having a main partner improves HIV outcomes. Integrated care is successful at tackling multiple comorbidities. Aged patients are less susceptible to ischaemia/reperfusion injury. Bariatric surgery reduces colorectal cancer. Angiotensin converting enzyme inhibitors are associated with decreased risk for functional renal insufficiency. Female carriers of the Apolipoprotein E4 (APOE4) allele have shorter lifetime exposure to estrogen due to a decreased reproductive period. Mice are incapable of producing neutralizing antibodies in reponse to the Chikungunya virus (CHIKV) produced in mosquitos. Crossover hot spots are found within gene promoters in Saccharomyces cerevisiae. 0-dimensional biomaterials lack inductive properties. Formation of N-terminal pyroglutamate by glutamine cyclase (GC) competes with NTAQ1 for Nt-Gln substrates. During the primary early antibody response activated B cells migrate toward the inner-and outer follicular areas where oxysterol accumulation is generated by stromal cells. Converting apoE4 to apoE3 by gene editing prevents the pathology associated with apoE4 in human iPSCderived neurons. General exercise therapy is more effective than rotator cuff exercises in reducing pain and improving function of the shoulder. Activation of PPM1D enhances p53 function. 32% of liver transplantation programs required patients to discontinue methadone treatment in 2001. Oat tolerant coeliac patients may have oat specific inflammatory cells in their small bowel mucosa. Knockout proximal tubule-specific deletion of the BMP receptor Alk3 causes fibrosis. Microcin J25 encourages nucleoside triphosphate (NTP) binding. 76-85% of people with severe mental disorder receive no treatment in low and middle income countries. Diabetic patients with acute coronary syndrome experience decreased short-term and long-term risk for bleeding events. Clathrin stabilizes the spindle fiber apparatus during mitosis. Foxp3 enables the expression of transcriptional regulators implicated in memory T cell development. Microglia are an innate immune cell type of the peripheral nervous system. Mice defective for deoxyribonucleic acid (DNA) polymerase m (polm) fail to reveal increased sensitivity to ionizing radiation (IR). CCL19 is predominantly present within dLNs. Occipital activation levels are associated with auditory spatial performance in parietal regions of the brain. Diabetes remission occurs more in people treated with conventional therapy than in people treated with laparoscopic adjustable gastric banding surgery. Low expression of miR7a does not repress target genes or exert a biological function in testis. Nonsteroidal antinflammatory drugs show potential anticancer indications. 1-1% of colorectal cancer patients are diagnosed with regional or distant metastases. Bacterial meningitis can be diagnosed on the basis of positive cerebrospinal fluid (CSF) cultures. Exhaustion of B cells contributes to poor Ab response in HIV-infected individuals. Individuals with Alzheimers who participate in six months of physical activity improve cognitive function for up to 18 months. Intra-cerebroventricular infusion of amyloid-β oligomers increases expression of fibronectin type-III domain-containing protein 5 mRNA in mice hippocampi. 90% of patients with melanoma and an objective response to PD-1 blockade will experience a progression in their melanoma. M. stadtmanae does not induce ASC speck formation in BlaER1 monocytes. Cellular differentiation of embryonic stem cells is accompanied by changes in replication timing, transcription and nuclear localization. Excess gestational weight gain is associated with obesity-related pregnancy outcomes. ATM and Rad3 related protein have no role in sensing DNA damage. Exposure to fine particulate air pollution is unrelated to anxiety prevalence. Eilat virus (EILV) produced in mosquitos elicits rapid and long-lasting neutralizing antibodies in nonhuman primates. In young and middle-aged adults, current or remote uses of ADHD medications increase the risk of serious cardiovascular events. Cell autonomous sex determination in somatic cells occurs in Galliformes. Forkhead 0 (fox0) transcription factors are involved in apoptosis. DMS3 protein enables Pol V transcription in vivo. Noninvasive positive pressure ventilation is not predictive of acute respiratory failure after solid organ transplantation. H4 G94P proteins suppress degradation of free histones via Rad53-dependent mechanisms. In British Men, haplogroup I increases risk of cardiovascular disease by 50%. Glial calcium waves influence seizures. ATF4 is a general endoplasmic reticulum stress marker. 70% of burn patients are admitted for hospitalization and further treatment after appearing at hospital emergency wards or outpatient clinics. Consumption of whole fruits increases the risk of type 2 diabetes. Mice without IFN-γ or its receptor are highly susceptible to EAM induced with α-MyHC/CFA. Egr2 regulates the homeostasis of B and T cells. Alirocumab treatment reduces apo(a) fractional clearance rate. JMJD6 slows the hydroxylation of C-terminal lysine Integrating classroom-based collaborative learning with Web-based collaborative learning offers the best class performance. Commelina yellow mottle virus' (ComYMV) genome consists of 2140 baise pairs. Monoclonal antibody targeting of N-cadherin inhibits growth. Gastric infection with Helicobacter pylori decreases risk of gastric cancer in humans. AZT given with ribavirin increases anemia. Less than 10% of patients exposed to radiation have activated markers of mesenchymal stem cells. Decrease of p62 in prostate tumor stroma results in defective autophagy. A deficiency of vitamin B12 decreases blood levels of homocysteine. Including pharmacists in rounding teams does not alter the incidence of adverse drug events (ADEs). Metastatic colorectal cancer treated with a single agent fluoropyrimidines resulted in similar efficacy and better quality of life when compared with oxaliplatin-based chemotherapy in elderly patients. Mutations in RIM1 raise levels of IME1 RNA. ATM and Rad3 related protein are critical for sensing DNA damage. Autologous transplantation of mesenchymal stem cells has better graft function than induction therapy with anti-interleukin-2 receptor antibodies. Including pharmacists in rounding teams reduces the incidence of adverse drug events (ADEs). Increased conversion of PGE 2 to PPARy ligand 15-ket-PGE 2 causes accumulation of PGE. Monoclonal antibody targeting of N-cadherin encourages metastasis. Incidence of sepsis has fallen substantially from 2009 to 2014. Immune responses in immune cells are geographically segregated. In rhesus macaques, daily subcutaneous injections of tenofovir protects against rectally transmitted simian-human immunodeficiency virus. A mutation in HNF4A leads to an increased risk of diabetes by the age of 14 years. A deficiency of vitamin B6 decreases blood levels of homocysteine. MafA phosphorylation enhances its ubiquitination. MFGE8 regulates fat absorption by binding to av-Beta3 and av-Beta5 integrins. Human embryonic stem cells have the capacity to give rise to differentiated progeny representative of all three embryonic germ layers. Adult tissue-resident macrophages are seeded before birth. Allogeneic mechanical circulatory support is not as effective as autologous mechanical circulatory support for treating acute myocardial infarction. Glioblastoma multiforme (GBM) is characterized by extensive invasion, rapid growth, necrosis, and angiogenesis. Mathematical models predict that using Artemisinin-based combination therapy over nongametocytocidal drugs have only a modest impact in reducing malaria transmission. Interferon stimulated genes (ISGs) Irf1, Irg1, Ifi27, and Rsad2 inhibit West Nile virus replication in cortical neurons. Active H. pylori urease has a polymeric structure consisting of five distinct subunits. Chronic HIV stimulation of B cells leads to the premature exhaustion of B cells. Inhibiting HDAC6 increases survival of mice with ARID1A mutated tumors. Medications to treat obesity have unwanted side effects. Increased lipolysis leads to higher P38 phosphorylation in adipose tissue. Major vault protein regulates sorting of tumor suppressive miR-193a into EVs. Activation of the Rac1 homolog CED-10 kills viable cells in SRGP-1 mutant Caenorhabditis elegans. Albendazole is used to treat soil-transmitted helminths. In pediatric tissue, most T cells are naive T cell emigrants from the thymus. Anthrax spores are very difficult to dispose once they are dispersed. Klf4 is not required for proper myeloid cell differentiation. Induced hepatic stem cells possess the potential to differentiate into cholangiocytic cells. BCL-2 activation antagonizes the apoptotic effects of c-Myc. Interleukin-18 plays an important role in the pathogenesis of atherosclerosis. Dexamethasone increases risk of postoperative bleeding. Nonhypertensive people who are 55 years old have a 90% chance of developing hypertension during their lifetime. DUSP4 decreases apoptosis. Cholesterol loading induces KLF4 expression in VSMCs, resulting in the expression of pro-inflammatory cytokines. Bariatric surgery reduces postmenopausal breast cancer. Mice defective for deoxyribonucleic acid (DNA) polymerase m (polm) reveal increased sensitivity to ionizing radiation (IR). H4 G94P proteins induce degradation of free histones via Rad53-dependent mechanisms. Increased purity of cytoplasmic membranes isolated from overexpressors is indicated by stronger spots for OmpF in 2D BN-PAGE gels. Natriuretic peptides increase susceptibility to diabetes. Insulin decreases risk of severe kidney failure. Antimicrobial agents are more effective due to the pressure of antimicrobial usage. Bariatric surgery leads to positive outcomes in mental health. Increased diastolic blood pressure (DBP) is associated with abdominal aortic aneurysm. ART has no effect on the infectiveness of HIV-positive people. Bariatric surgery increases rates of colorectal cancer. Gastric infection with Helicobacter pylori increases risk of gastric cancer in humans. Charcoal shows no benefit for acute paraquat poisoning. Acute ablation of Snail in the embryonic cortex affects the proliferation and number of embryonic cortical precursors. Intake of folic acid (FA) and vitamin B6 (VB6) reduces levels of homocysteine. De novo assembly of sequence data has fewer specific contigs than unassembled sequence data. DUSP4 decreases apoptosis. Environmentally-induced senescence is mimicked in disease modeling by adding specific molecules to the culture system. Increased purity of cytoplasmic membranes isolated from overexpressors is indicated by stronger spots for OmpF in 2D BN-PAGE gels. Female carriers of the Apolipoprotein E4 (APOE4) allele have decreased risk for dementia. Addition of BMP4, activin A, CHIR99021, and SU504 to reprogramming fibroblasts generates, expands and maintains cardiovascular progenitor cells (CPCs) Antidepressants reduce the severity of migraines. Exercise reduces cancer mortality rates among Chinese citizens. Ca2+ cycling is a UCP1-independent thermogenic mechanism. AZT given with ribavirin increases anemia. Bariatric surgery leads to positive outcomes in mental health. CHOP is a general endoplasmic reticulum stress marker. Fibroblast Growth Factor is a ligand which signals through receptor tyrosine kinases. Microcin J25 encourages nucleoside triphosphate (NTP) binding. Approximately 250,000 people are infected with human T-cell lymphotropic virus type 1 in the United Kingdom. Mice that lack Interferon-γ or its receptor are highly susceptible to experimental autoimmune myocarditis. Bacterial meningitis can be diagnosed on the basis of positive cerebrospinal fluid (CSF) cultures. Distant CREs are less conserved among species. Angiotensin converting enzyme inhibitors are associated with decreased risk for functional renal insufficiency. ATF4 is a general endoplasmic reticulum stress marker. Depletion of T-helper 17 (Th17) cells during simian immunodeficiency virus (SIV) infection increases dissemination of Salmonella Typhimurium from the gut. Immune complex triggered cell death leads to extracellular release of nuclear DNA. Cnn1 recruitment varies with cell cycle timing. Glycan adaptation involves insertion-deletion events. Mice defective for deoxyribonucleic acid (DNA) polymerase I (polI) fail to reveal increased sensitivity to ionizing radiation (IR). Bariatric surgery leads to negative outcomes in mental health. Active H. pylori urease has a polymeric structure consisting of five distinct subunits. Insulin decreases risk of severe kidney failure. ER-localized phosphatase Sac1 processes PI4P through coordination with OSBP and the endosome-localized protein sorting nexin 2. Cognitive behavioral therapy is an ineffective treatment for insomnia Glucose restriction to 0.05% reduces RLS (replicative life span) by 20-40% in S. cerevisiae. Lamins are associated with nuclear membrane structure maintenance. Converting apoE4 to apoE3 by gene editing worsens the pathology associated with apoE4 in human iPSCderived neurons. Ca2+ cycling controls whole-body energy homeostasis in beige fat. 90% of sudden infant death syndrome (SIDS) deaths happen in newborns aged less than 6 months. APOE4 expression in iPSC-derived neurons results in decreased tau phosphorylation. Helicobacter pylori-induced aberrant NF-kB-dependent expression of activation-induced cytidine deaminase contributes to the mutagenesis of host DNA. Folate and vitamin B12 levels influence the association between homocysteine and preeclampsia. Cytochrome c is transferred from cytosol to the mitochondrial intermembrane space during apoptosis. Continued HHV-8 transmission among MSM in San Francisco may be explained by urogenital contact. Mouse models can be generated using \"artificial spermatids.\" Oat tolerant coeliac patients may have oat specific inflammatory cells in their small bowel mucosa. Hematopoietic Stem Cell purification reaches purity rates above 90%. Hypocretin neurones suppress panicprone state in rats. A country's Vaccine Alliance (GAVI) eligibility is not indictivate of accelerated adoption of the Hub vaccine. Increased diastolic blood pressure (DBP) is associated with abdominal aortic aneurysm. IgA plasma cells that are specific for transglutaminase 2 are scarce in the duodenal mucosa of celiac disease patients when the disease is active. H4 G94P proteins suppress degradation of free histones via Rad53-dependent mechanisms. FACT and other histone chaperone(s) compensate for Histone 2A (H2A)-histone 2B (H2B) dimer eviction during the histone exchange process. CD28 initiates tonic signaling in conventional T cells, which causes an exhaustion phenotype and limited efficiency. Myelin sheaths are lipid-rich cellular structures. Antiretroviral therapy increases rates of tuberculosis across a broad range of CD4 strata. M. stadtmanae does not induce ASC speck formation in BlaER1 monocytes. Immune complex triggered cell death leads to sequestration of oxidized mitochondrial DNA. Bone marrow cells don't contribute to adult macrophage compartments. Medications to treat obesity are highly effective. NAC destabilizes NO to increase the effect of contrast agents on renal functions. Glycan adaptation is rarely observed in the B-cell repertoire. During non-homologous end joining, the ligation step is not as tolerant of disrepairs and other distortions when joining 5' of strand breaks as compared to 3' strand breaks. C2 works synergistically with A-769662 to activate dephosphorylated AMPK. Inhibiting HDAC6 increases survival of mice with ARID1A mutated tumors. MUC1-C activates the NF-κB p65 signaling pathway by interacting with IκB kinase ß. Moderate consumption of candy and chocolate reduces the risk of cardiovascular disease (CVD). Cis-acting lncRNAs control the expression of genes that are positioned in the vicinity of their transcription sites. Bariatric surgery reduces colorectal cancer. In rhesus macaques, daily subcutaneous injections of tenofovir protects against rectally transmitted simian-human immunodeficiency virus. HIV trans-activator protein (TAT) effectively transports large and small molecules across cellular membranes into larger populations of neurons. In the UK, drowning affects boys and girls equally. In a naive state, blocking Wingless-Int-1 secretion from mouse embryonic stem cells inhibits self-renewal of the mouse embryonic stem cells. FoxO3a activation in neuronal death is inhibited by reactive oxygen species (ROS). HAND2 methylation is a key step in early endometrial carcinogenesis. Monoclonal antibody targeting of N-cadherin encourages metastasis. A 100g dose of chloroquine chemoprophylactic regimen results in retinal toxicity after 5-6 years of weekly intake. Cardiac tissue-resident macrophages directly contribute to electrical activity. Including pharmacists in rounding teams reduces the incidence of adverse drug events (ADEs). Chenodeoxycholic acid treatment increases brown adipose tissue activity. Forkhead 0 (fox0) transcription factors are involved in apoptosis. Major vault protein (MVP) leads to more aggressive tumors by regulating the sorting of tumor suppressive miR-193a into extracellular vesicles (EVs). Acute ablation of KRAS causes severe growth impairment. 53% of perinatal mortality is due to low birth weight. L3MBTL2 binds to H2AK119Ub marked chromatin to form a PRC1 complex. Integrated care is successful at tackling multiple comorbidities. Lamins have no effect on nuclear membrane structure maintenance. Drosophila supracellular actomyosin structures are found at boundaries in wing imaginal discs. Major antigen-induced signals from the T cell receptor and secondary signals from costimulatory receptors are required for T cell activation. In transgenic mice harboring green florescent protein under the control of the Sox2 promoter, more than 50 percent of the cells with green florescent colocalize with cell proliferation markers. A strong bias in the phage genome locations where the spacers were derived has been observed in many CRISPR subtypes that confer the immunity to phage. Diabetes rem",
+  "unit": "input",
+  "words": 10152
+ },
+ "source": "results/hunt/runs/box/qwen3-06b/tei/default/passes",
+ "state": "measured",
+ "tau": 0.9999,
+ "time": "2026-12-20T19:29:04Z",
+ "where": "box"
+}

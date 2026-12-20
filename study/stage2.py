@@ -76,7 +76,16 @@ def main() -> None:
         "by_engine": {e: sum(row["engine"] == e for row in rows) for e in ENGINES},
         "explained": sum(row["cause"] is not None for row in rows),
     }
-    print(json.dumps({"summary": summary, "findings": rows}, indent=1, default=str))
+    table = {
+        engine: {
+            **{v: counted[engine, v] for v in shown},
+            "all": sum(row["engine"] == engine for row in rows),
+            "proven": sum(row["proven"] for row in rows if row["engine"] == engine),
+        }
+        for engine in ENGINES
+    }
+    # Only the quantities the paper prints: a results file of raw rows lets a typed number match by chance
+    print(json.dumps({"summary": summary, "table": table}, indent=1, default=str))
     if args.macros:
         macros = {
             "HuntFindings": summary["findings"],
@@ -95,12 +104,11 @@ def main() -> None:
         lines.append("engine & " + " & ".join(v.replace("-", " ") for v in shown) + r" & all & proven \\")
         lines.append(r"\midrule")
         for engine in ENGINES:
-            mine = [row for row in rows if row["engine"] == engine]
-            cells = [str(counted[engine, v]) for v in shown]
+            cells = [str(table[engine][v]) for v in shown]
             lines.append(
                 f"{HEADERS[engine]} & "
                 + " & ".join(cells)
-                + f" & {len(mine)} & {sum(r['proven'] for r in mine)}"
+                + f" & {table[engine]['all']} & {table[engine]['proven']}"
                 + r" \\"
             )
         lines += [r"\bottomrule", r"\end{tabular}"]

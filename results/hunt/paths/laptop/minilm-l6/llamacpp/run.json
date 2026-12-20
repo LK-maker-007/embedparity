@@ -1,0 +1,1375 @@
+{
+ "model": "minilm-l6",
+ "engine": "llamacpp",
+ "where": "laptop",
+ "images": {
+  "serve": "ghcr.io/ggml-org/llama.cpp:server-v1.2.0@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca",
+  "convert": "ghcr.io/ggml-org/llama.cpp:full-v1.2.0@sha256:e3db2e54fd94373e50a1a2b225a6b910a34006e5f670b37ab509bc90944ce1a7"
+ },
+ "revision": "8b3219a92973c328a8e22fadcfa821b5dc75636a",
+ "machine": {
+  "code": "unrecorded",
+  "device": "cpu",
+  "cpus": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "memory": "8g",
+  "torch": "2.15.0+cpu",
+  "threads": 4
+ },
+ "code": {
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "7112652ded19632517e13ac1c4ce0d9fe681ef87a2f34310766ca265d7bcd5a4",
+  "embedparity/hunt/applied.py": "f7612dbcd518b45e79ee68d563718d3b9ec2cebb61a1eee47b6d997d75d188bb",
+  "embedparity/hunt/client.py": "677bc62e08f16362390b430bf0e12fc65cac27280d7ee9bc175df7e72e42e109",
+  "embedparity/hunt/evaluate.py": "1e798e1c5b7610351c7ada16c68254145153a13322a778d2d640ce8af90a77ee",
+  "embedparity/hunt/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/mutate.py": "466036c950d11d09631e85533dd573ffe4af05c77596d14ac0ade90fe744385e",
+  "embedparity/hunt/oracles.py": "824a27688c12e22cc2a83d7d89e773c9ab7665f27a59f98ae0a3da355ebf01bf",
+  "embedparity/hunt/passes.py": "b2ed355a207f323e6e31c646261c71523942374eeb1276ea8eb4440483c07b92",
+  "embedparity/hunt/paths.py": "2ae8cafe253566f2cfbe39ae3570d2767d26564b6b88f7f7b75ace5e0bd9936c",
+  "embedparity/hunt/shrink.py": "f09c4cdc4b12df15bcc18364a403a2858bfba58ac4d960e4b5ba1f54df55f401",
+  "embedparity/hunt/traces.py": "990bee9d73ec24bd896d3bf80f931b7e3e4e1b243aa1efdfff184ace3a6aa2c2",
+  "embedparity/hunt/triage.py": "e6eb54b8c7d1cff3208a414d4bd6c54dffb435d77d999ef86e8fdf38ae640634",
+  "embedparity/engines.py": "42ddc9658efa284cc7ac3818f865f529802a74e640544b094963f516a1a6ad6a"
+ },
+ "paths": {
+  "default:default": {
+   "status": "ok",
+   "settings": {
+    "props": {
+     "default_generation_settings": {
+      "params": {
+       "seed": 4294967295,
+       "temperature": 0.800000011920929,
+       "dynatemp_range": 0.0,
+       "dynatemp_exponent": 1.0,
+       "top_k": 40,
+       "top_p": 0.949999988079071,
+       "min_p": 0.05000000074505806,
+       "top_n_sigma": -1.0,
+       "xtc_probability": 0.0,
+       "xtc_threshold": 0.10000000149011612,
+       "typical_p": 1.0,
+       "repeat_last_n": 64,
+       "repeat_penalty": 1.0,
+       "presence_penalty": 0.0,
+       "frequency_penalty": 0.0,
+       "dry_multiplier": 0.0,
+       "dry_base": 1.75,
+       "dry_allowed_length": 2,
+       "dry_penalty_last_n": 64,
+       "mirostat": 0,
+       "mirostat_tau": 5.0,
+       "mirostat_eta": 0.10000000149011612,
+       "adaptive_target": -1.0,
+       "adaptive_decay": 0.8999999761581421,
+       "max_tokens": -1,
+       "n_predict": -1,
+       "n_keep": 0,
+       "n_discard": 0,
+       "ignore_eos": false,
+       "stream": false,
+       "n_probs": 0,
+       "min_keep": 0,
+       "chat_format": "Content-only",
+       "reasoning_format": "none",
+       "reasoning_in_content": false,
+       "generation_prompt": "",
+       "samplers": [
+        "penalties",
+        "dry",
+        "top_n_sigma",
+        "top_k",
+        "typ_p",
+        "top_p",
+        "min_p",
+        "xtc",
+        "temperature"
+       ],
+       "speculative.types": "none",
+       "timings_per_token": false,
+       "post_sampling_probs": false,
+       "backend_sampling": false,
+       "lora": []
+      },
+      "n_ctx": 512
+     },
+     "total_slots": 4,
+     "model_alias": "/models/minilm-l6.gguf",
+     "model_ftype": "F16",
+     "model_path": "/models/minilm-l6.gguf",
+     "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+     },
+     "media_marker": "<__media_Uz3zwNWbCz3OlCGQs7QNUibUBML68wmX__>",
+     "endpoint_slots": true,
+     "endpoint_props": false,
+     "endpoint_metrics": false,
+     "ui": true,
+     "ui_settings": {},
+     "chat_template": "{%- for message in messages -%}\n  {{- '<|im_start|>' + message.role + '\n' + message.content + '<|im_end|>\n' -}}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n  {{- '<|im_start|>assistant\n' -}}\n{%- endif -%}",
+     "chat_template_caps": {
+      "supports_object_arguments": false,
+      "supports_parallel_tool_calls": false,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": false,
+      "supports_tools": false,
+      "supports_typed_content": false,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+     },
+     "bos_token": "[CLS]",
+     "eos_token": "[SEP]",
+     "build_info": "b13368-7b923e60a",
+     "is_sleeping": false,
+     "cors_proxy_enabled": false
+    },
+    "models": {
+     "models": [
+      {
+       "name": "/models/minilm-l6.gguf",
+       "model": "/models/minilm-l6.gguf",
+       "modified_at": "",
+       "size": "",
+       "digest": "",
+       "type": "model",
+       "description": "",
+       "tags": [
+        ""
+       ],
+       "capabilities": [
+        "completion"
+       ],
+       "parameters": "",
+       "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "",
+        "families": [
+         ""
+        ],
+        "parameter_size": "",
+        "quantization_level": ""
+       }
+      }
+     ],
+     "object": "list",
+     "data": [
+      {
+       "id": "/models/minilm-l6.gguf",
+       "aliases": [
+        "/models/minilm-l6.gguf"
+       ],
+       "tags": [],
+       "object": "model",
+       "architecture": {
+        "input_modalities": [
+         "text"
+        ],
+        "output_modalities": [
+         "text"
+        ]
+       },
+       "created": 1797500089,
+       "owned_by": "llamacpp",
+       "meta": {
+        "vocab_type": 3,
+        "n_vocab": 30522,
+        "n_ctx": 512,
+        "n_ctx_train": 512,
+        "n_embd": 384,
+        "n_params": 22565376,
+        "size": 45586944,
+        "ftype": "F16"
+       }
+      }
+     ]
+    },
+    "n_ctx_train": 512,
+    "gguf_sha256": "496281adacdc45ab07198cc7b8da189152329fa603b11c685a64d56b37e67fe6"
+   },
+   "statuses": {
+    "served": {
+     "200": 987,
+     "500": 41
+    },
+    "repeat": {
+     "200": 987,
+     "500": 41
+    },
+    "alone": {
+     "200": 987,
+     "500": 41
+    }
+   }
+  },
+  "route:/embeddings": {
+   "status": "ok",
+   "settings": {
+    "props": {
+     "default_generation_settings": {
+      "params": {
+       "seed": 4294967295,
+       "temperature": 0.800000011920929,
+       "dynatemp_range": 0.0,
+       "dynatemp_exponent": 1.0,
+       "top_k": 40,
+       "top_p": 0.949999988079071,
+       "min_p": 0.05000000074505806,
+       "top_n_sigma": -1.0,
+       "xtc_probability": 0.0,
+       "xtc_threshold": 0.10000000149011612,
+       "typical_p": 1.0,
+       "repeat_last_n": 64,
+       "repeat_penalty": 1.0,
+       "presence_penalty": 0.0,
+       "frequency_penalty": 0.0,
+       "dry_multiplier": 0.0,
+       "dry_base": 1.75,
+       "dry_allowed_length": 2,
+       "dry_penalty_last_n": 64,
+       "mirostat": 0,
+       "mirostat_tau": 5.0,
+       "mirostat_eta": 0.10000000149011612,
+       "adaptive_target": -1.0,
+       "adaptive_decay": 0.8999999761581421,
+       "max_tokens": -1,
+       "n_predict": -1,
+       "n_keep": 0,
+       "n_discard": 0,
+       "ignore_eos": false,
+       "stream": false,
+       "n_probs": 0,
+       "min_keep": 0,
+       "chat_format": "Content-only",
+       "reasoning_format": "none",
+       "reasoning_in_content": false,
+       "generation_prompt": "",
+       "samplers": [
+        "penalties",
+        "dry",
+        "top_n_sigma",
+        "top_k",
+        "typ_p",
+        "top_p",
+        "min_p",
+        "xtc",
+        "temperature"
+       ],
+       "speculative.types": "none",
+       "timings_per_token": false,
+       "post_sampling_probs": false,
+       "backend_sampling": false,
+       "lora": []
+      },
+      "n_ctx": 512
+     },
+     "total_slots": 4,
+     "model_alias": "/models/minilm-l6.gguf",
+     "model_ftype": "F16",
+     "model_path": "/models/minilm-l6.gguf",
+     "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+     },
+     "media_marker": "<__media_QuK3s3cArPJmppm2Qx4hNmxXvFweDKPC__>",
+     "endpoint_slots": true,
+     "endpoint_props": false,
+     "endpoint_metrics": false,
+     "ui": true,
+     "ui_settings": {},
+     "chat_template": "{%- for message in messages -%}\n  {{- '<|im_start|>' + message.role + '\n' + message.content + '<|im_end|>\n' -}}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n  {{- '<|im_start|>assistant\n' -}}\n{%- endif -%}",
+     "chat_template_caps": {
+      "supports_object_arguments": false,
+      "supports_parallel_tool_calls": false,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": false,
+      "supports_tools": false,
+      "supports_typed_content": false,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+     },
+     "bos_token": "[CLS]",
+     "eos_token": "[SEP]",
+     "build_info": "b13368-7b923e60a",
+     "is_sleeping": false,
+     "cors_proxy_enabled": false
+    },
+    "models": {
+     "models": [
+      {
+       "name": "/models/minilm-l6.gguf",
+       "model": "/models/minilm-l6.gguf",
+       "modified_at": "",
+       "size": "",
+       "digest": "",
+       "type": "model",
+       "description": "",
+       "tags": [
+        ""
+       ],
+       "capabilities": [
+        "completion"
+       ],
+       "parameters": "",
+       "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "",
+        "families": [
+         ""
+        ],
+        "parameter_size": "",
+        "quantization_level": ""
+       }
+      }
+     ],
+     "object": "list",
+     "data": [
+      {
+       "id": "/models/minilm-l6.gguf",
+       "aliases": [
+        "/models/minilm-l6.gguf"
+       ],
+       "tags": [],
+       "object": "model",
+       "architecture": {
+        "input_modalities": [
+         "text"
+        ],
+        "output_modalities": [
+         "text"
+        ]
+       },
+       "created": 1797500127,
+       "owned_by": "llamacpp",
+       "meta": {
+        "vocab_type": 3,
+        "n_vocab": 30522,
+        "n_ctx": 512,
+        "n_ctx_train": 512,
+        "n_embd": 384,
+        "n_params": 22565376,
+        "size": 45586944,
+        "ftype": "F16"
+       }
+      }
+     ]
+    },
+    "n_ctx_train": 512,
+    "gguf_sha256": "496281adacdc45ab07198cc7b8da189152329fa603b11c685a64d56b37e67fe6"
+   },
+   "statuses": {
+    "served": {
+     "200": 987,
+     "500": 41
+    },
+    "alone": {
+     "200": 987,
+     "500": 41
+    }
+   }
+  },
+  "route:/embedding": {
+   "status": "ok",
+   "settings": {
+    "props": {
+     "default_generation_settings": {
+      "params": {
+       "seed": 4294967295,
+       "temperature": 0.800000011920929,
+       "dynatemp_range": 0.0,
+       "dynatemp_exponent": 1.0,
+       "top_k": 40,
+       "top_p": 0.949999988079071,
+       "min_p": 0.05000000074505806,
+       "top_n_sigma": -1.0,
+       "xtc_probability": 0.0,
+       "xtc_threshold": 0.10000000149011612,
+       "typical_p": 1.0,
+       "repeat_last_n": 64,
+       "repeat_penalty": 1.0,
+       "presence_penalty": 0.0,
+       "frequency_penalty": 0.0,
+       "dry_multiplier": 0.0,
+       "dry_base": 1.75,
+       "dry_allowed_length": 2,
+       "dry_penalty_last_n": 64,
+       "mirostat": 0,
+       "mirostat_tau": 5.0,
+       "mirostat_eta": 0.10000000149011612,
+       "adaptive_target": -1.0,
+       "adaptive_decay": 0.8999999761581421,
+       "max_tokens": -1,
+       "n_predict": -1,
+       "n_keep": 0,
+       "n_discard": 0,
+       "ignore_eos": false,
+       "stream": false,
+       "n_probs": 0,
+       "min_keep": 0,
+       "chat_format": "Content-only",
+       "reasoning_format": "none",
+       "reasoning_in_content": false,
+       "generation_prompt": "",
+       "samplers": [
+        "penalties",
+        "dry",
+        "top_n_sigma",
+        "top_k",
+        "typ_p",
+        "top_p",
+        "min_p",
+        "xtc",
+        "temperature"
+       ],
+       "speculative.types": "none",
+       "timings_per_token": false,
+       "post_sampling_probs": false,
+       "backend_sampling": false,
+       "lora": []
+      },
+      "n_ctx": 512
+     },
+     "total_slots": 4,
+     "model_alias": "/models/minilm-l6.gguf",
+     "model_ftype": "F16",
+     "model_path": "/models/minilm-l6.gguf",
+     "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+     },
+     "media_marker": "<__media_pTF9fCRR5WwgyjOPMEMZQtF595aMKkXW__>",
+     "endpoint_slots": true,
+     "endpoint_props": false,
+     "endpoint_metrics": false,
+     "ui": true,
+     "ui_settings": {},
+     "chat_template": "{%- for message in messages -%}\n  {{- '<|im_start|>' + message.role + '\n' + message.content + '<|im_end|>\n' -}}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n  {{- '<|im_start|>assistant\n' -}}\n{%- endif -%}",
+     "chat_template_caps": {
+      "supports_object_arguments": false,
+      "supports_parallel_tool_calls": false,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": false,
+      "supports_tools": false,
+      "supports_typed_content": false,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+     },
+     "bos_token": "[CLS]",
+     "eos_token": "[SEP]",
+     "build_info": "b13368-7b923e60a",
+     "is_sleeping": false,
+     "cors_proxy_enabled": false
+    },
+    "models": {
+     "models": [
+      {
+       "name": "/models/minilm-l6.gguf",
+       "model": "/models/minilm-l6.gguf",
+       "modified_at": "",
+       "size": "",
+       "digest": "",
+       "type": "model",
+       "description": "",
+       "tags": [
+        ""
+       ],
+       "capabilities": [
+        "completion"
+       ],
+       "parameters": "",
+       "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "",
+        "families": [
+         ""
+        ],
+        "parameter_size": "",
+        "quantization_level": ""
+       }
+      }
+     ],
+     "object": "list",
+     "data": [
+      {
+       "id": "/models/minilm-l6.gguf",
+       "aliases": [
+        "/models/minilm-l6.gguf"
+       ],
+       "tags": [],
+       "object": "model",
+       "architecture": {
+        "input_modalities": [
+         "text"
+        ],
+        "output_modalities": [
+         "text"
+        ]
+       },
+       "created": 1797500155,
+       "owned_by": "llamacpp",
+       "meta": {
+        "vocab_type": 3,
+        "n_vocab": 30522,
+        "n_ctx": 512,
+        "n_ctx_train": 512,
+        "n_embd": 384,
+        "n_params": 22565376,
+        "size": 45586944,
+        "ftype": "F16"
+       }
+      }
+     ]
+    },
+    "n_ctx_train": 512,
+    "gguf_sha256": "496281adacdc45ab07198cc7b8da189152329fa603b11c685a64d56b37e67fe6"
+   },
+   "statuses": {
+    "served": {
+     "200": 987,
+     "500": 41
+    },
+    "alone": {
+     "200": 987,
+     "500": 41
+    }
+   }
+  },
+  "switch:--cache-idle-slots=off": {
+   "status": "ok",
+   "settings": {
+    "props": {
+     "default_generation_settings": {
+      "params": {
+       "seed": 4294967295,
+       "temperature": 0.800000011920929,
+       "dynatemp_range": 0.0,
+       "dynatemp_exponent": 1.0,
+       "top_k": 40,
+       "top_p": 0.949999988079071,
+       "min_p": 0.05000000074505806,
+       "top_n_sigma": -1.0,
+       "xtc_probability": 0.0,
+       "xtc_threshold": 0.10000000149011612,
+       "typical_p": 1.0,
+       "repeat_last_n": 64,
+       "repeat_penalty": 1.0,
+       "presence_penalty": 0.0,
+       "frequency_penalty": 0.0,
+       "dry_multiplier": 0.0,
+       "dry_base": 1.75,
+       "dry_allowed_length": 2,
+       "dry_penalty_last_n": 64,
+       "mirostat": 0,
+       "mirostat_tau": 5.0,
+       "mirostat_eta": 0.10000000149011612,
+       "adaptive_target": -1.0,
+       "adaptive_decay": 0.8999999761581421,
+       "max_tokens": -1,
+       "n_predict": -1,
+       "n_keep": 0,
+       "n_discard": 0,
+       "ignore_eos": false,
+       "stream": false,
+       "n_probs": 0,
+       "min_keep": 0,
+       "chat_format": "Content-only",
+       "reasoning_format": "none",
+       "reasoning_in_content": false,
+       "generation_prompt": "",
+       "samplers": [
+        "penalties",
+        "dry",
+        "top_n_sigma",
+        "top_k",
+        "typ_p",
+        "top_p",
+        "min_p",
+        "xtc",
+        "temperature"
+       ],
+       "speculative.types": "none",
+       "timings_per_token": false,
+       "post_sampling_probs": false,
+       "backend_sampling": false,
+       "lora": []
+      },
+      "n_ctx": 512
+     },
+     "total_slots": 4,
+     "model_alias": "/models/minilm-l6.gguf",
+     "model_ftype": "F16",
+     "model_path": "/models/minilm-l6.gguf",
+     "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+     },
+     "media_marker": "<__media_PWzsVUua2LTKAy4F7r3Gjq0ABF6ShmNc__>",
+     "endpoint_slots": true,
+     "endpoint_props": false,
+     "endpoint_metrics": false,
+     "ui": true,
+     "ui_settings": {},
+     "chat_template": "{%- for message in messages -%}\n  {{- '<|im_start|>' + message.role + '\n' + message.content + '<|im_end|>\n' -}}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n  {{- '<|im_start|>assistant\n' -}}\n{%- endif -%}",
+     "chat_template_caps": {
+      "supports_object_arguments": false,
+      "supports_parallel_tool_calls": false,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": false,
+      "supports_tools": false,
+      "supports_typed_content": false,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+     },
+     "bos_token": "[CLS]",
+     "eos_token": "[SEP]",
+     "build_info": "b13368-7b923e60a",
+     "is_sleeping": false,
+     "cors_proxy_enabled": false
+    },
+    "models": {
+     "models": [
+      {
+       "name": "/models/minilm-l6.gguf",
+       "model": "/models/minilm-l6.gguf",
+       "modified_at": "",
+       "size": "",
+       "digest": "",
+       "type": "model",
+       "description": "",
+       "tags": [
+        ""
+       ],
+       "capabilities": [
+        "completion"
+       ],
+       "parameters": "",
+       "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "",
+        "families": [
+         ""
+        ],
+        "parameter_size": "",
+        "quantization_level": ""
+       }
+      }
+     ],
+     "object": "list",
+     "data": [
+      {
+       "id": "/models/minilm-l6.gguf",
+       "aliases": [
+        "/models/minilm-l6.gguf"
+       ],
+       "tags": [],
+       "object": "model",
+       "architecture": {
+        "input_modalities": [
+         "text"
+        ],
+        "output_modalities": [
+         "text"
+        ]
+       },
+       "created": 1797500184,
+       "owned_by": "llamacpp",
+       "meta": {
+        "vocab_type": 3,
+        "n_vocab": 30522,
+        "n_ctx": 512,
+        "n_ctx_train": 512,
+        "n_embd": 384,
+        "n_params": 22565376,
+        "size": 45586944,
+        "ftype": "F16"
+       }
+      }
+     ]
+    },
+    "n_ctx_train": 512,
+    "gguf_sha256": "496281adacdc45ab07198cc7b8da189152329fa603b11c685a64d56b37e67fe6"
+   },
+   "statuses": {
+    "served": {
+     "200": 987,
+     "500": 41
+    },
+    "alone": {
+     "200": 987,
+     "500": 41
+    }
+   }
+  },
+  "switch:--cache-prompt=off": {
+   "status": "ok",
+   "settings": {
+    "props": {
+     "default_generation_settings": {
+      "params": {
+       "seed": 4294967295,
+       "temperature": 0.800000011920929,
+       "dynatemp_range": 0.0,
+       "dynatemp_exponent": 1.0,
+       "top_k": 40,
+       "top_p": 0.949999988079071,
+       "min_p": 0.05000000074505806,
+       "top_n_sigma": -1.0,
+       "xtc_probability": 0.0,
+       "xtc_threshold": 0.10000000149011612,
+       "typical_p": 1.0,
+       "repeat_last_n": 64,
+       "repeat_penalty": 1.0,
+       "presence_penalty": 0.0,
+       "frequency_penalty": 0.0,
+       "dry_multiplier": 0.0,
+       "dry_base": 1.75,
+       "dry_allowed_length": 2,
+       "dry_penalty_last_n": 64,
+       "mirostat": 0,
+       "mirostat_tau": 5.0,
+       "mirostat_eta": 0.10000000149011612,
+       "adaptive_target": -1.0,
+       "adaptive_decay": 0.8999999761581421,
+       "max_tokens": -1,
+       "n_predict": -1,
+       "n_keep": 0,
+       "n_discard": 0,
+       "ignore_eos": false,
+       "stream": false,
+       "n_probs": 0,
+       "min_keep": 0,
+       "chat_format": "Content-only",
+       "reasoning_format": "none",
+       "reasoning_in_content": false,
+       "generation_prompt": "",
+       "samplers": [
+        "penalties",
+        "dry",
+        "top_n_sigma",
+        "top_k",
+        "typ_p",
+        "top_p",
+        "min_p",
+        "xtc",
+        "temperature"
+       ],
+       "speculative.types": "none",
+       "timings_per_token": false,
+       "post_sampling_probs": false,
+       "backend_sampling": false,
+       "lora": []
+      },
+      "n_ctx": 512
+     },
+     "total_slots": 4,
+     "model_alias": "/models/minilm-l6.gguf",
+     "model_ftype": "F16",
+     "model_path": "/models/minilm-l6.gguf",
+     "modalities": {
+      "vision": false,
+      "video": false,
+      "audio": false
+     },
+     "media_marker": "<__media_7V6ATvcp8LwqvNPszr916oM45nMNcXV0__>",
+     "endpoint_slots": true,
+     "endpoint_props": false,
+     "endpoint_metrics": false,
+     "ui": true,
+     "ui_settings": {},
+     "chat_template": "{%- for message in messages -%}\n  {{- '<|im_start|>' + message.role + '\n' + message.content + '<|im_end|>\n' -}}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n  {{- '<|im_start|>assistant\n' -}}\n{%- endif -%}",
+     "chat_template_caps": {
+      "supports_object_arguments": false,
+      "supports_parallel_tool_calls": false,
+      "supports_preserve_reasoning": false,
+      "supports_reasoning_effort": false,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": false,
+      "supports_tools": false,
+      "supports_typed_content": false,
+      "reasoning_effort_levels": [],
+      "reasoning_effort_rejected": []
+     },
+     "bos_token": "[CLS]",
+     "eos_token": "[SEP]",
+     "build_info": "b13368-7b923e60a",
+     "is_sleeping": false,
+     "cors_proxy_enabled": false
+    },
+    "models": {
+     "models": [
+      {
+       "name": "/models/minilm-l6.gguf",
+       "model": "/models/minilm-l6.gguf",
+       "modified_at": "",
+       "size": "",
+       "digest": "",
+       "type": "model",
+       "description": "",
+       "tags": [
+        ""
+       ],
+       "capabilities": [
+        "completion"
+       ],
+       "parameters": "",
+       "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "",
+        "families": [
+         ""
+        ],
+        "parameter_size": "",
+        "quantization_level": ""
+       }
+      }
+     ],
+     "object": "list",
+     "data": [
+      {
+       "id": "/models/minilm-l6.gguf",
+       "aliases": [
+        "/models/minilm-l6.gguf"
+       ],
+       "tags": [],
+       "object": "model",
+       "architecture": {
+        "input_modalities": [
+         "text"
+        ],
+        "output_modalities": [
+         "text"
+        ]
+       },
+       "created": 1797500213,
+       "owned_by": "llamacpp",
+       "meta": {
+        "vocab_type": 3,
+        "n_vocab": 30522,
+        "n_ctx": 512,
+        "n_ctx_train": 512,
+        "n_embd": 384,
+        "n_params": 22565376,
+        "size": 45586944,
+        "ftype": "F16"
+       }
+      }
+     ]
+    },
+    "n_ctx_train": 512,
+    "gguf_sha256": "496281adacdc45ab07198cc7b8da189152329fa603b11c685a64d56b37e67fe6"
+   },
+   "statuses": {
+    "served": {
+     "200": 987,
+     "500": 41
+    },
+    "alone": {
+     "200": 987,
+     "500": 41
+    }
+   }
+  }
+ },
+ "oracles": {
+  "S7/default:default/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/default:default/repeat": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/default:default/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/route:/embeddings/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/route:/embeddings/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/route:/embedding/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/route:/embedding/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/switch:--cache-idle-slots=off/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/switch:--cache-idle-slots=off/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/switch:--cache-prompt=off/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "S7/switch:--cache-prompt=off/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "nonfinite": [],
+    "zero": [],
+    "width": 384,
+    "expected_width": 384
+   }
+  },
+  "R/default:default": {
+   "checked": 987,
+   "failing": 19,
+   "ids": [
+    "length-255-00",
+    "length-255-01",
+    "length-255-02",
+    "length-255-03",
+    "length-255-04",
+    "length-255-05",
+    "length-255-06",
+    "length-255-07",
+    "length-255-08",
+    "length-255-09",
+    "length-255-10",
+    "length-255-12",
+    "length-255-13",
+    "length-255-14",
+    "length-255-16",
+    "length-255-17",
+    "length-255-18",
+    "length-255-19",
+    "edge-repeat"
+   ],
+   "detail": {
+    "d_ref": 0,
+    "n": 987,
+    "unstable": [],
+    "min": 0.16091018285727365
+   }
+  },
+  "R/route:/embeddings": {
+   "checked": 987,
+   "failing": 19,
+   "ids": [
+    "length-255-00",
+    "length-255-01",
+    "length-255-02",
+    "length-255-03",
+    "length-255-04",
+    "length-255-05",
+    "length-255-06",
+    "length-255-07",
+    "length-255-08",
+    "length-255-09",
+    "length-255-10",
+    "length-255-12",
+    "length-255-13",
+    "length-255-14",
+    "length-255-16",
+    "length-255-17",
+    "length-255-18",
+    "length-255-19",
+    "edge-repeat"
+   ],
+   "detail": {
+    "d_ref": 0,
+    "n": 987,
+    "unstable": [],
+    "min": 0.16091018285727365
+   }
+  },
+  "P/route:/embeddings/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999711184776
+   }
+  },
+  "P/route:/embeddings/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999999999988
+   }
+  },
+  "R/route:/embedding": {
+   "checked": 987,
+   "failing": 19,
+   "ids": [
+    "length-255-00",
+    "length-255-01",
+    "length-255-02",
+    "length-255-03",
+    "length-255-04",
+    "length-255-05",
+    "length-255-06",
+    "length-255-07",
+    "length-255-08",
+    "length-255-09",
+    "length-255-10",
+    "length-255-12",
+    "length-255-13",
+    "length-255-14",
+    "length-255-16",
+    "length-255-17",
+    "length-255-18",
+    "length-255-19",
+    "edge-repeat"
+   ],
+   "detail": {
+    "d_ref": 0,
+    "n": 987,
+    "unstable": [],
+    "min": 0.16091018285727365
+   }
+  },
+  "P/route:/embedding/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999711184776
+   }
+  },
+  "P/route:/embedding/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999999999988
+   }
+  },
+  "R/switch:--cache-idle-slots=off": {
+   "checked": 987,
+   "failing": 19,
+   "ids": [
+    "length-255-00",
+    "length-255-01",
+    "length-255-02",
+    "length-255-03",
+    "length-255-04",
+    "length-255-05",
+    "length-255-06",
+    "length-255-07",
+    "length-255-08",
+    "length-255-09",
+    "length-255-10",
+    "length-255-12",
+    "length-255-13",
+    "length-255-14",
+    "length-255-16",
+    "length-255-17",
+    "length-255-18",
+    "length-255-19",
+    "edge-repeat"
+   ],
+   "detail": {
+    "d_ref": 0,
+    "n": 987,
+    "unstable": [],
+    "min": 0.16091018285727365
+   }
+  },
+  "P/switch:--cache-idle-slots=off/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999711184776
+   }
+  },
+  "P/switch:--cache-idle-slots=off/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999999999988
+   }
+  },
+  "R/switch:--cache-prompt=off": {
+   "checked": 987,
+   "failing": 19,
+   "ids": [
+    "length-255-00",
+    "length-255-01",
+    "length-255-02",
+    "length-255-03",
+    "length-255-04",
+    "length-255-05",
+    "length-255-06",
+    "length-255-07",
+    "length-255-08",
+    "length-255-09",
+    "length-255-10",
+    "length-255-12",
+    "length-255-13",
+    "length-255-14",
+    "length-255-16",
+    "length-255-17",
+    "length-255-18",
+    "length-255-19",
+    "edge-repeat"
+   ],
+   "detail": {
+    "d_ref": 0,
+    "n": 987,
+    "unstable": [],
+    "min": 0.16091018285727365
+   }
+  },
+  "P/switch:--cache-prompt=off/served": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999711184776
+   }
+  },
+  "P/switch:--cache-prompt=off/alone": {
+   "checked": 987,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "excluded": [],
+    "min": 0.9999999999999988
+   }
+  },
+  "A-reported/switch:--cache-idle-slots=off": {
+   "checked": 0,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "not_reported": "--cache-idle-slots"
+   }
+  },
+  "A-reported/switch:--cache-prompt=off": {
+   "checked": 0,
+   "failing": 0,
+   "ids": [],
+   "detail": {
+    "not_reported": "--cache-prompt"
+   }
+  }
+ },
+ "findings": {
+  "R/default:default": [
+   "length-255-00",
+   "length-255-01",
+   "length-255-02",
+   "length-255-03",
+   "length-255-04",
+   "length-255-05",
+   "length-255-06",
+   "length-255-07",
+   "length-255-08",
+   "length-255-09",
+   "length-255-10",
+   "length-255-12",
+   "length-255-13",
+   "length-255-14",
+   "length-255-16",
+   "length-255-17",
+   "length-255-18",
+   "length-255-19",
+   "edge-repeat"
+  ],
+  "R/route:/embeddings": [
+   "length-255-00",
+   "length-255-01",
+   "length-255-02",
+   "length-255-03",
+   "length-255-04",
+   "length-255-05",
+   "length-255-06",
+   "length-255-07",
+   "length-255-08",
+   "length-255-09",
+   "length-255-10",
+   "length-255-12",
+   "length-255-13",
+   "length-255-14",
+   "length-255-16",
+   "length-255-17",
+   "length-255-18",
+   "length-255-19",
+   "edge-repeat"
+  ],
+  "R/route:/embedding": [
+   "length-255-00",
+   "length-255-01",
+   "length-255-02",
+   "length-255-03",
+   "length-255-04",
+   "length-255-05",
+   "length-255-06",
+   "length-255-07",
+   "length-255-08",
+   "length-255-09",
+   "length-255-10",
+   "length-255-12",
+   "length-255-13",
+   "length-255-14",
+   "length-255-16",
+   "length-255-17",
+   "length-255-18",
+   "length-255-19",
+   "edge-repeat"
+  ],
+  "R/switch:--cache-idle-slots=off": [
+   "length-255-00",
+   "length-255-01",
+   "length-255-02",
+   "length-255-03",
+   "length-255-04",
+   "length-255-05",
+   "length-255-06",
+   "length-255-07",
+   "length-255-08",
+   "length-255-09",
+   "length-255-10",
+   "length-255-12",
+   "length-255-13",
+   "length-255-14",
+   "length-255-16",
+   "length-255-17",
+   "length-255-18",
+   "length-255-19",
+   "edge-repeat"
+  ],
+  "R/switch:--cache-prompt=off": [
+   "length-255-00",
+   "length-255-01",
+   "length-255-02",
+   "length-255-03",
+   "length-255-04",
+   "length-255-05",
+   "length-255-06",
+   "length-255-07",
+   "length-255-08",
+   "length-255-09",
+   "length-255-10",
+   "length-255-12",
+   "length-255-13",
+   "length-255-14",
+   "length-255-16",
+   "length-255-17",
+   "length-255-18",
+   "length-255-19",
+   "edge-repeat"
+  ]
+ },
+ "seconds": 154.77634048461914
+}

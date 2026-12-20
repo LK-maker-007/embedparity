@@ -1,0 +1,1481 @@
+{
+ "code": {
+  "embedparity/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/core/encoders.py": "eaedd809728d8de92ce35c275dd1bc985e2567cae311a9f6e0f428155306b2d2",
+  "embedparity/core/engines.py": "482959861dfc7bcce000b70978f4e8773bf1e5277688b9f6fe97d0559c36a1c5",
+  "embedparity/core/gate.py": "7d1391414e6c37bc71705acae24c7c67079a70927a700cb2bdb9f777a572276d",
+  "embedparity/core/guard.py": "d8cb755db360032df93aa873c5849aa578a7c638f8ca77453a18b0c5ad96ec56",
+  "embedparity/core/held_out.py": "ec0c4aaf687bc2daac4d87485cd09a98389651188d04f9bb17e2d81a6371d2cd",
+  "embedparity/core/machine.py": "39bc756de58a9a326dfcaa791b59db58819596afdb31da00ecd73a5d7c53efb2",
+  "embedparity/core/reference.py": "aef5403580457cbc90995d7c97f54f03507e4741cc67809c843556c0d86ee488",
+  "embedparity/core/scoring.py": "4bbba1ef11370273247201be19a2c5b939d7a62f24b3193ee5029f118cd390fc",
+  "embedparity/core/tei.py": "5861836800fab6f74a166c57cbe2ff0be097927c69aa8ca3d2c037fab8651efc",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "c3ae87640b5bcf7c821bc0117556a7b9a6dfba1872fe5e5d45cd3301b5413744",
+  "embedparity/hunt/attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/attack/applied.py": "47a5c30c0e990ab287896b50418281809e2ee3dd077dea1709d6e599ae68afeb",
+  "embedparity/hunt/attack/client.py": "f4f1dde49a5ab206523d746e20498754db2f6244a11fd34c3b9229bf99df29ef",
+  "embedparity/hunt/attack/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/attack/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/attack/mutate.py": "775d55164385fd3133f14931026b0a55969063a810bf495e8661ee5bd831186a",
+  "embedparity/hunt/attack/passes.py": "e1829690d7aef6ab40329376455876521d63d7230343bb87be55739c019ed318",
+  "embedparity/hunt/attack/paths.py": "8a6cae10aded23380f6cf142fb43d945a0fc629683b6580fba16c57fdaa8e586",
+  "embedparity/hunt/attack/traces.py": "34d6bd4805cbb0b032f8dc7363ffb782607e4b3f965be8ba0d6774191b0662ea",
+  "embedparity/hunt/base.py": "42fb1471998f342f238d67dc5a7a780209176fc8ec947e85ebad438b1dda2fd8",
+  "embedparity/hunt/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/commands/attack.py": "fbe9ea0619164807dc17f2608a67e7bf3c9b53b2cf2de3b479ea8fa56e8900dd",
+  "embedparity/hunt/commands/prepare.py": "93d83f5c65625692b74663d47de121094d135801519f4430e12514329d3c7eb8",
+  "embedparity/hunt/commands/prove.py": "93146bc5a20df028f8b1f0560e3f5140f8ea4893eeda9f292eee848e7ef8cf1f",
+  "embedparity/hunt/commands/report.py": "f2f030df7a303657a2f7bd1b291b0614781906a69224a9dc96cf5314f0715808",
+  "embedparity/hunt/judge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/judge/declared.py": "df390437681ef27fed9d903350a8e4c34c0691bd7f564d23820c91ed4f657c70",
+  "embedparity/hunt/judge/disputes.py": "d47f47f45fdf72125ba66886293ee161ce9994dda968ae77bcaeac9f0fdef81a",
+  "embedparity/hunt/judge/evaluate.py": "52010d7ff93a08578fbcd9593e5d796e1da527af8cc25973b4cab647bf0f3ef2",
+  "embedparity/hunt/judge/loud.py": "bf41abca0394ebaeb9541bfd72d52b020ccf4fecc83314c408fd60828814d4a0",
+  "embedparity/hunt/judge/oracles.py": "17c21dac73a790691a56738d44e09cfbb9f70e074862041d02e6d973b5076fb2",
+  "embedparity/hunt/judge/own_code.py": "7c589f45155341f32387da012fd28466e243f5cfba24572e6a5aabe1dc70f935",
+  "embedparity/hunt/judge/own_reference.py": "a92d034b51399c5b258c53ca0a14b1e05881e859c42979613cf8e8982a5fcbbf",
+  "embedparity/hunt/ledger.py": "6474a3a803cbffe2d8f694b2fa3bed5d8fe1b5c92d4aed277eb580772d505e09",
+  "embedparity/hunt/models.py": "21883705af3a482a12fa70cfb31488ca6a7576f896106eb7de014d72b16c1f92",
+  "embedparity/hunt/prove/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/prove/bench.py": "0c739bfcb461a5defd2b86e2b92790a021c15ea01e60a210d0530c30b4c8673f",
+  "embedparity/hunt/prove/confirm.py": "07a0df7fe8bc3288ad3ba1f633f00570a9e12ab465d3821d26239b94de460e75",
+  "embedparity/hunt/prove/harm.py": "693f78e2e2ca15b6582e72541a9e4d24eb951dceab3e7bb3afb7fd343d007436",
+  "embedparity/hunt/prove/imitate.py": "f6d5f2a2b5a44c125419c75af0d6ca158e7f2b5e942797d6f2643a3c6384c6c4",
+  "embedparity/hunt/prove/localise.py": "7c3fb2ad7bb81e17c2d9b5d4590998f229db3c6b89a971fd7e4296836447d187",
+  "embedparity/hunt/prove/loud.py": "dab135dcc8792a9d457ab5707bd1a544e6a3ce1748a093d3e031e995ab7c0983",
+  "embedparity/hunt/prove/repro.py": "547e2301c61d374caff2b28a157730be8aa36104797909c4d828026c91f7c748",
+  "embedparity/hunt/prove/scan.py": "942e3b738587ab88e13b1158c88302c6b0695d0efac9d7974a190921e3456ae2",
+  "embedparity/hunt/prove/sequence.py": "fc047b7b85cc1e67b5160d01203fc53ae8cc993c383106c41c7bf42c107aabeb",
+  "embedparity/hunt/prove/session.py": "cb27e68d983ebd25c5245a68c7eb4579b27f59ddad06580f10b141f5b62c5777",
+  "embedparity/hunt/prove/shrink.py": "e5474a753a696a12da28ebf6ab22c73bc9d96e48e926b9d38de1877df6496648",
+  "embedparity/hunt/triage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/triage/catalog.py": "e01872bb2a440e5cce039dad0c58f32637d22c782a15b156086ed3323f8c218a",
+  "embedparity/hunt/triage/tracker.py": "3e8021bc034bebf4ad2ab6125d4aaf3957e8bc7a79784cdce7b588d6f569b908",
+  "embedparity/hunt/triage/verify.py": "9db07d5e065609210392961d9aa0604cb01d0e29232468df7040110a330ac0c7"
+ },
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "length-2046-05"
+   ],
+   [
+    "length-2046-05"
+   ],
+   [
+    "length-2046-05"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "length-2046-05"
+  ]
+ },
+ "engine": "tei",
+ "failing": [
+  "length-2045-18",
+  "length-2046-05"
+ ],
+ "family": "length",
+ "files": "hub",
+ "id": "92b40fd23dd5",
+ "imitate": {
+  "candidates": [
+   {
+    "hidden_act": [
+     "gelu",
+     "gelu_pytorch_tanh"
+    ]
+   },
+   {
+    "hidden_act": [
+     "gelu",
+     "gelu_new"
+    ]
+   }
+  ],
+  "cause": null,
+  "inputs": 22,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "token_type_ids": [
+      0,
+      1
+     ]
+    },
+    "lowest_cosine": 0.43299462032655717,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.5427047723570217,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.9260024974857939,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.5552836132500192,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.9906029133987595,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.43072746337347423,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      2
+     ]
+    },
+    "lowest_cosine": 0.55881034693113,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      14
+     ]
+    },
+    "lowest_cosine": 0.5841412901120089,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      16
+     ]
+    },
+    "lowest_cosine": 0.5978678962110794,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      22
+     ]
+    },
+    "lowest_cosine": 0.6495794007769815,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      24
+     ]
+    },
+    "lowest_cosine": 0.6664350501353017,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1022
+     ]
+    },
+    "lowest_cosine": 0.9532763442506387,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.9550426892377437,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "cls",
+      "max"
+     ]
+    },
+    "lowest_cosine": 0.32284328737977225,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.8953998931873778,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "cls",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.8953998948703266,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "cls",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8702547106828721,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.9076054780482372,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.9990059594613491,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.9998512554978407,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float64"
+     ]
+    },
+    "lowest_cosine": 0.9996336912661423,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.9906312349762633,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      8192,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.9551046651152905,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "max_length": [
+      8192,
+      1022
+     ]
+    },
+    "lowest_cosine": 0.9533000105887512,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.926250745537122,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.9064191607104465,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.8960207084786684,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.8960175719536986,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8708327719524405,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.9906288705449033,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      8192,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.9559942468451578,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      8192,
+      1022
+     ]
+    },
+    "lowest_cosine": 0.9545797211651896,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.9267255938518763,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.9061853953009679,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.8949129502810006,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.894973153185908,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "pooling_mode": [
+      "cls",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.86964057297339,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.9501083995664616,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      1022
+     ]
+    },
+    "lowest_cosine": 0.9520157939542121,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "[SEP]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.9789584305087078,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.9071851492347014,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.8909188330013398,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.8909188336855741,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8674294465711228,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      1024
+     ]
+    },
+    "lowest_cosine": 0.9260024974857939,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1024
+     ],
+     "pooling_mode": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.9051873231767481,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1024
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.8941418366340441,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1024
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.8941418366340441,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1024
+     ],
+     "pooling_mode": [
+      "cls",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8844994385088825,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      1022
+     ]
+    },
+    "lowest_cosine": 0.9260024974857939,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1022
+     ],
+     "pooling_mode": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.9038003666384189,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1022
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.892362470060428,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1022
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.8923624695327013,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1022
+     ],
+     "pooling_mode": [
+      "cls",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8824211164491746,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.9060829246106771,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.8947758439577888,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.8947758444221096,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "cls",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8684389154175801,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "is_causal": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.5134672379472568,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "attention_probs_dropout_prob": [
+      0.0,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "silu"
+     ]
+    },
+    "lowest_cosine": 0.5388904939186132,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": true,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.9999123931319004,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": true,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "gelu_new"
+     ]
+    },
+    "lowest_cosine": 0.9999123723435165,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_dropout_prob": [
+      0.1,
+      0.0
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.01
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-12,
+      1e-05
+     ]
+    },
+    "lowest_cosine": 0.9996550992410347,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-12,
+      1e-07
+     ]
+    },
+    "lowest_cosine": 0.9996460572751805,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      512
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      514
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      32768
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      40960
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      8194
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      2048
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      131072
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      8192,
+      7999
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      16,
+      32
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      16,
+      2
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      16,
+      4
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 704.00 KiB is free. Including non-PyTorch memory, this process has 23.51 GiB memory in use. Of the allocated memory 22.94 GiB is allocated by PyTorch, and 87.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      16,
+      8
+     ]
+    },
+    "lowest_cosine": 0.4980432837401348,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      0,
+      1
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      0,
+      3
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      0,
+      2
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      0,
+      11
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tie_word_embeddings": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.7.0"
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.8.2"
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.51.3"
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.11.3"
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.51.0"
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.57.1"
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.36.2"
+     ]
+    },
+    "lowest_cosine": 0.9996327532573055,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.23.0",
+      "4.52.4"
+     ]
+    },
+    "failed": "OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 4.69 MiB is free. Including non-PyTorch memory, this process has 23.50 GiB memory in use. Of the allocated memory 22.95 GiB is allocated by PyTorch, and 66.86 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "phase": 2
+   }
+  ]
+ },
+ "kind": "",
+ "localise": {
+  "separates": [
+   "setting=default"
+  ],
+  "table": [
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "--dtype=float16"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "--dtype=float32"
+   },
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "without-exports",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "vllm",
+    "fails": null,
+    "files": "hub",
+    "note": "the engine did not start",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": null,
+    "files": "hub",
+    "note": "the engine did not start",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   }
+  ]
+ },
+ "model": "gte-large-en-v1-5",
+ "oracle": "R",
+ "path": "default:default",
+ "reproduce": {
+  "detail": "",
+  "files": "results/hunt/prove/box/gte-large-en-v1-5/tei/repro/92b40fd23dd5",
+  "kind": "reference",
+  "shown": false
+ },
+ "request": {},
+ "route": "/embed",
+ "shrink": {
+  "characters": 6642,
+  "detail": {
+   "characters": {
+    "budget": 400,
+    "calls": 400,
+    "minimal": false
+   },
+   "words": {
+    "budget": 400,
+    "calls": 400,
+    "minimal": false
+   }
+  },
+  "from": "length-2046-05",
+  "text": "encoding proteins 23, 15, and 216 kD. HIV trans-activator protein (TAT) effectively transports large and small molecules across cellular membranes into larger populations of neurons. Input from mental and physical health care professionals is not effective at decreasing homelessness. In domesticated populations of Saccharomyces cerevisiae, segmental aneuploidy is very common. Increased microtubule acetylation repairs interference of axonal transport caused by LRRK2 Roc-COR domain mutations. Drosophila supracellular actomyosin structures are found at boundaries in wing imaginal discs. 4-PBA treatment raises endoplasmic reticulum stress in response to general endoplasmic reticulum stress markers. Charcoal is an effective treatment for acute paraquat poisoning. Ly49Q directs the organization of neutrophil polarization by regulating membrane raft functions. Long chain polyunsaturated fatty acids supplementation has no significant effects on wheezing or asthma at 3 and 6 years. Nonsteroidal antinflammatory drugs are ineffective as cancer treatments. Human embryonic stem cells give rise to cell types from all three embryonic germ layers. In transgenic mice harboring green florescent protein under the control of the Sox2 promoter, more than 50 percent of the cells with green florescent colocalize with cell proliferation markers. Hypocretin neurones suppress panicprone state in rats. EGR2 is important to myelination of the peripheral nervous system. Individuals with low serum vitamin D concentrations have decreased risk of multiple sclerosis. Fibroblast Growth Factor is a ligand which signals through receptor tyrosine kinases. In domesticated populations of Saccharomyces cerevisiae, segmental aneuploidy occurs infrequently. Adult tissue-resident macrophages stem from the embryonal yolk sac and fetal liver. Many cytokines that are produced by cancer cells also contribute to carcinogenesis. Lysine histone demethylase inhibitor JIB 04 is inactive against KDM5A. Decreased diastolic blood pressure (DBP) is associated with abdominal aortic aneurysm. Cellular clocks are not predictive of mitosis timing in NIH 3T3 cells. Microglia are an innate immune cell type of the central nervous system. NR5A2 does not play a role in development of endometrial tissues. NR5A2 is important in reverse cholesterol transport in humans. Algerian physicians constitue the largest component of sub-Saharan Africa-trained physicians in the United States. In chronic viral infections or tumors, peptides that selectively inhibit PTPRS can be utilized to boost insufficient activity of pDCs. Lack of FGF21 in mice slows the rate of atherosclerotic plaque formation. A mutation in HNF4A leads to an increased risk of developing diabetes by the age of 14mice hippocampi. Increased microtubule acetylation worsens interference of axonal transport caused by LRRK2 Roc-COR domain mutations. Ethanol stress increases the expression of SRL in bacteria. Monoclonal antibody targeting of N-cadherin inhibits castration resistance. Myelin sheaths are lipid-rich cellular structures. LSD1-positive promoters are associated with RNA polymerase II Normal granulomas form in the absence of TNF in Zebrafish. Mitochondria play a major role in energy production. Eliminating the last sporadic cases of malaria requires considerable funding. Normal granulomas form in the presence of TNF in Zebrafish. Cis-acting lncRNAs control the expression of genes that are positioned in the vicinity of their transcription sites. Ly6C hi monocytes have a higher inflammatory capacity than Ly6C lo monocytes. Early patent ductus ateriosus (PDA) 44v6 is not associated with constitutive and reprogrammed cancer stem cells driving cancer metastasis. CDK6 shows impaired binding to loss-of-function variants of p18 INK4C. LDL cholesterol has a causal role in the development of cardiovascular disease. Major antigen-induced signals from the T cell receptor and secondary signals from costimulatory receptors are required for T cell activation. Cardiac tissue-resident macrophages directly contribute to electrical activity. Having a main partner worsens HIV outcomes. Misunderstandings between doctors and patients can lead to non-adherence. Cellular clocks are associated with mitosis timing in NIH 3T3 cells. Low expression of miR7a does not repress target genhelial cells slows the transition of ductal carcinoma in situ to invasive carcinoma. Lamins are associated with nuclear membrane structure maintenance. Long - range chromatin interactions regulate transcription. Chinese individuals with TT homozygosity in the MTHFR gene are less vulnerable to strokes caused by low levels of folate intake. G-CSF increases the expansion and infiltration of MDSCs into tumors. Dscam1 acts as a hypervariable pattern-recognition receptor for the immune system. General exercise therapy is more effective than scapular stabilizer exercises in reducing pain and improving function of the shoulder. Ambulatory blood pressure monitoring is inaccurate at diagnosing hypertension. Androgenetic haploid mouse embryonic stem cells (ESCs) can be derived and genetically manipulated in vitro. NAC destabilizes NO to increase the effect of contrast agents on renal functions. Exercise reduces cancer mortality rates among Chinese citizens. Mutant mice lacking SVCT2 have severely reduced ascorbic acid levels in both brain and adrenals. Neutrophils produce IL-1β in response to large particles. ER-localized phosphatase Sac1 processes PI4P through coordination with OSBP and the endosome-localized protein sorting nexin 2. Chinese individuals with TT homozygosity in the MTHFR gene are more vulnerable to strokes caused by low levels of folate intake. Expression of oncolytic virus antigens as peptides makes relapse more likely. Environmental factors can influence the development of breast cancer. Long chain polyunsaturated fatty acids supplementation reduces wheezing and asthma. Lipopolysaccharides have an inflammation independent effect on kidney barrier function. Citrullinated proteins externalized in neutrophil extracellular traps act indirectly to perpetuate the inflammatory cycle via induction of autoantibodies. Guanine nucleotide dissociation inhibitor (Rho-GDI) interacts with the p75 NTR death domain Cognitive behavioral therapy is an ineffective treatment for insomnia Antidepressants reduce the severity of migraines. Flexible molecules experience less steric hindrance in the tumor microenviroment than rigid molecules. LRBA prevents CTLA - 4 recycling. Incidence of heart failure increased by 10% in women since 1979. A breast cancer patient's capacity to metabolize",
+  "unit": "input",
+  "words": 919
+ },
+ "source": "results/hunt/runs/box/gte-large-en-v1-5/tei/default/passes",
+ "state": "confirmed",
+ "tau": 0.9999,
+ "time": "2026-12-20T19:08:32Z",
+ "where": "box"
+}

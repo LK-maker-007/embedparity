@@ -1,0 +1,18 @@
+warn: LLAMA_ARG_HOST environment variable is set, but will be overwritten by command line argument --host
+warn: LLAMA_ARG_PORT environment variable is set, but will be overwritten by command line argument --port
+0.00.003.503 I srv  llama_server: initializing ...
+0.00.034.332 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.063.541 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.065.528 I srv    load_model: loading model '/models/granite-r2.gguf'
+0.00.188.462 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.00.206.255 I cmn          init: llama threadpool init, n_threads = 11
+0.00.206.358 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.00.239.152 W srv    load_model: speculative decoding not supported by this context
+0.00.239.160 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+0.00.241.578 I srv  server_run_i: model loaded
+0.00.241.765 I srv  server_on_li: listening on http://0.0.0.0:8080
+0.02.125.440 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.02.125.541 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.02.125.642 E srv    send_error: task id = 0, error: input (16386 tokens) is too large to process. increase the physical batch size (current batch size: 8192)
+0.02.125.667 I slot      release: id  0 | task 0 | stop processing: n_tokens = 0, truncated = 0
+0.02.125.827 W srv          stop: cancel task, id_task = 0

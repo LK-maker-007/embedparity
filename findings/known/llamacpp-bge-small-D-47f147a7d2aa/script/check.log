@@ -1,0 +1,6 @@
+width served: 384 expected: 192
+engine against sentence-transformers, cosine: [0.0]
+SHOWN
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 11888.99it/s]

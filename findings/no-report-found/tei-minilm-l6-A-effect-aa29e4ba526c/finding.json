@@ -57,6 +57,26 @@
  ],
  "family": "",
  "files": "hub",
+ "harm": [
+  {
+   "confirmatory": false,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "mean_change": 0.0,
+   "p": 1.0,
+   "queries": 50,
+   "reference": 0.20516,
+   "served": 0.20516,
+   "subsets": [
+    "default"
+   ],
+   "task": "AILAStatutes",
+   "texts": 132,
+   "wrong_texts": 0
+  }
+ ],
  "id": "aa29e4ba526c",
  "kind": "normalisation",
  "localise": {
@@ -93,13 +113,156 @@
   "normalize": false
  },
  "route": "/embed",
+ "scan": {
+  "chosen": {
+   "task": "AILAStatutes",
+   "why": "the highest rate that fits"
+  },
+  "rates": {
+   "AILAStatutes": {
+    "affected": 132,
+    "interval": [
+     0.9717210132013917,
+     1.0
+    ],
+    "judged": 132,
+    "rate": 1.0
+   },
+   "ArguAna": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "CQADupstackGamingRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "CQADupstackUnixRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "FiQA2018": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "HagridRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "LEMBPasskeyRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "LegalBenchCorporateLobbying": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "MLQARetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "SCIDOCS": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "SpartQA": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "StackOverflowQA": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "StatcanDialogueDatasetRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "TempReasonL1": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "WinoGrande": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   }
+  }
+ },
  "shrink": {
   "reason": "a setting that is ignored or misreported is already the smallest case",
   "unit": null
  },
  "source": "results/hunt/applied/laptop/minilm-l6/tei",
- "state": "read",
- "time": "2026-12-17T22:34:08Z",
+ "state": "measured",
+ "time": "2026-12-20T16:52:55Z",
  "verdict": {
   "link": null,
   "reader": "first reader",

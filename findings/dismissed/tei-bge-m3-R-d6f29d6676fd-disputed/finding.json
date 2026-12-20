@@ -1,0 +1,36 @@
+{
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "engine": "tei",
+ "failing": [
+  "edge-repeat~r1-cut~r2-insert~r3-whitespace",
+  "edge-repeat~r1-cut~r2-repeat~r3-whitespace",
+  "edge-repeat~r1-insert~r2-cut~r3-whitespace",
+  "edge-repeat~r1-insert~r2-insert~r3-whitespace",
+  "edge-repeat~r1-insert~r2-repeat~r3-whitespace",
+  "edge-repeat~r1-repeat~r2-cut~r3-whitespace",
+  "edge-repeat~r1-repeat~r2-insert~r3-whitespace",
+  "edge-repeat~r1-repeat~r2-repeat~r3-whitespace",
+  "unicode-arabic-16~r1-cut~r2-case~r3-whitespace"
+ ],
+ "family": "mutant",
+ "files": "hub",
+ "id": "d6f29d6676fd-disputed",
+ "kind": "",
+ "model": "bge-m3",
+ "oracle": "R",
+ "path": "default:default round-3",
+ "reason": "the reference tokenizer disagrees with the model's own tokenizer.json",
+ "request": {},
+ "route": "/embed",
+ "source": "results/hunt/runs/box/bge-m3/tei/default/mutation/round-3/passes",
+ "state": "dismissed",
+ "tau": 0.9999,
+ "time": "2026-12-18T03:07:34Z",
+ "where": "box"
+}

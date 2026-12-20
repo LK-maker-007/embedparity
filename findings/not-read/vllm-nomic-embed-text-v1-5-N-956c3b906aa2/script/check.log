@@ -1,0 +1,5 @@
+width served: 768 expected: 768
+engine against sentence-transformers, cosine: [0.9999259795074323]
+vector length, engine and sentence-transformers: [(23.847136304543724, 23.84648323059082)]
+SHOWN
+<All keys matched successfully>

@@ -1,0 +1,395 @@
+{
+ "code": {
+  "embedparity/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/core/encoders.py": "eaedd809728d8de92ce35c275dd1bc985e2567cae311a9f6e0f428155306b2d2",
+  "embedparity/core/engines.py": "c32fa11da97853e42b375f598ec3eee12a6c6d67ff2dc87ca6ea79f17433ce5d",
+  "embedparity/core/gate.py": "7d1391414e6c37bc71705acae24c7c67079a70927a700cb2bdb9f777a572276d",
+  "embedparity/core/held_out.py": "ec0c4aaf687bc2daac4d87485cd09a98389651188d04f9bb17e2d81a6371d2cd",
+  "embedparity/core/machine.py": "39bc756de58a9a326dfcaa791b59db58819596afdb31da00ecd73a5d7c53efb2",
+  "embedparity/core/reference.py": "d1c2df93d3fd0a584f89b421b5febcc8837526aa13c8dd920624277597827c13",
+  "embedparity/core/scoring.py": "40d152c4522c0b5b609e36eb24145577a106b8ac4bdb3d6b762fd04d47f058bd",
+  "embedparity/core/tei.py": "5861836800fab6f74a166c57cbe2ff0be097927c69aa8ca3d2c037fab8651efc",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "bc303c2b0a142f609e7fc294f2fdd95daa27e4cfd289928a1ced980e1664e948",
+  "embedparity/hunt/attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/attack/applied.py": "47a5c30c0e990ab287896b50418281809e2ee3dd077dea1709d6e599ae68afeb",
+  "embedparity/hunt/attack/client.py": "3a65383a3799557c8dab294f5207e55bfdd0b75842b1177521f8fdce708ecd83",
+  "embedparity/hunt/attack/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/attack/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/attack/mutate.py": "55a1f817c851fe08ccf7138c34923d12ea57c0eaec9d6c42250f3e8688067432",
+  "embedparity/hunt/attack/passes.py": "585d88e44c2d8c73ede96b116b5a2d5d3c8e53b758cdecc778aad76a6f59a976",
+  "embedparity/hunt/attack/paths.py": "5bb40d8536dc02eb834b2577959ecdd97f8e92652961fb8b84e2374566bb16d6",
+  "embedparity/hunt/attack/traces.py": "e8118d0ed7a517b05c8bf4f88e5c2e6204b6370b219c005437c19c74a00db661",
+  "embedparity/hunt/base.py": "896151c56c248790b8e256e83996cd9159d0070736545ea8c667f20a7ec326f3",
+  "embedparity/hunt/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/commands/attack.py": "89befcb1938b09244fee0d056a7451eef18825ee2c20859ff25a3aa3efdd158a",
+  "embedparity/hunt/commands/prepare.py": "a18b9ba1e6158f03a9d7cffe55c259b0ddc68b91e48e8d1deff872d655f79ca2",
+  "embedparity/hunt/commands/prove.py": "951e20c815e94b912d4beb9f310ab6163c7f72519f9e6f7f00260f088454b3ce",
+  "embedparity/hunt/commands/report.py": "f2f030df7a303657a2f7bd1b291b0614781906a69224a9dc96cf5314f0715808",
+  "embedparity/hunt/judge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/judge/declared.py": "df390437681ef27fed9d903350a8e4c34c0691bd7f564d23820c91ed4f657c70",
+  "embedparity/hunt/judge/disputes.py": "d47f47f45fdf72125ba66886293ee161ce9994dda968ae77bcaeac9f0fdef81a",
+  "embedparity/hunt/judge/evaluate.py": "f32643c7b1f3592cfb6d72286f3c8958966e76fa55a3f102456ab6f017fbf545",
+  "embedparity/hunt/judge/oracles.py": "d47b84e89927bc4eaf893a33edfcfdc52667ef8ada9e9f73994a0a72ebcdbfe3",
+  "embedparity/hunt/judge/own_code.py": "f4676b3b90cb8507255f135dca9417f26d056ed18058394b19918d0cac0d0658",
+  "embedparity/hunt/judge/own_reference.py": "a92d034b51399c5b258c53ca0a14b1e05881e859c42979613cf8e8982a5fcbbf",
+  "embedparity/hunt/ledger.py": "6474a3a803cbffe2d8f694b2fa3bed5d8fe1b5c92d4aed277eb580772d505e09",
+  "embedparity/hunt/models.py": "1b868541ede1ead30ee7e5805f4ba36129598f042c915409d1b4a94e73479ba3",
+  "embedparity/hunt/prove/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/prove/bench.py": "66b00fe71abb6c89c4d528280d59d9680a4f751fb7395fce705dda1e5ec8b031",
+  "embedparity/hunt/prove/confirm.py": "07a0df7fe8bc3288ad3ba1f633f00570a9e12ab465d3821d26239b94de460e75",
+  "embedparity/hunt/prove/harm.py": "8bf1b0193d1dde89e862b3bc8a04d5012aaab16a00150be2eabc2ea82f84d152",
+  "embedparity/hunt/prove/imitate.py": "75d3ae36b3fff29e6cc3fc8797962689ba5731012654d3075fe205ae36981468",
+  "embedparity/hunt/prove/localise.py": "7c3fb2ad7bb81e17c2d9b5d4590998f229db3c6b89a971fd7e4296836447d187",
+  "embedparity/hunt/prove/repro.py": "f4b0329c73c1eb205c5bf18470f9371d7a4b930d56c2b5c523ac8122eb418530",
+  "embedparity/hunt/prove/sequence.py": "fc047b7b85cc1e67b5160d01203fc53ae8cc993c383106c41c7bf42c107aabeb",
+  "embedparity/hunt/prove/session.py": "6b03882c97a50e8e15f386ec512c3ba211e8b3995cc37303d415e92889bff3c5",
+  "embedparity/hunt/prove/shrink.py": "62d7de0818895f6276f0d6348cb3a70e6fc945a44fbad7288a6969c9a97a50d4",
+  "embedparity/hunt/triage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/triage/catalog.py": "04b797e5f51847ba4bd82a9c421065f1bf71d5f79337f91a02e24af7788f5bbf",
+  "embedparity/hunt/triage/tracker.py": "4198a6bfe37fc4487471f880210af8a24f478d153dc2c616ce49527aef1c3f0a",
+  "embedparity/hunt/triage/verify.py": "0241e44152b30435d0d7541c0b20adfffc51dba56ec0a393461e3850ee51e31b"
+ },
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "llamacpp",
+  "env": {},
+  "value": null
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "edge-repeat"
+   ],
+   [
+    "edge-repeat"
+   ],
+   [
+    "edge-repeat"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "edge-repeat"
+  ]
+ },
+ "engine": "llamacpp",
+ "failing": [
+  "edge-repeat"
+ ],
+ "family": "edge",
+ "files": "hub",
+ "harm": [
+  {
+   "confirmatory": true,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "mean_change": 0.0,
+   "p": 1.0,
+   "queries": 300,
+   "reference": 0.71271,
+   "served": 0.71271,
+   "task": "SciFact",
+   "texts": 5483,
+   "wrong_texts": 0
+  }
+ ],
+ "id": "d0d60796ba46",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 21,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.619661002303296,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "direction": [
+      "both ways",
+      "left to right"
+     ]
+    },
+    "lowest_cosine": 0.37079436509938435,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "cls",
+      "mean"
+     ]
+    },
+    "lowest_cosine": 0.560026787497918,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "cls",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.6196649458821505,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "positions": [
+      "the model's own",
+      "straight from 0"
+     ]
+    },
+    "lowest_cosine": 0.619661002303296,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "none"
+     ]
+    },
+    "lowest_cosine": 0.5872198063772581,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first missing"
+     ]
+    },
+    "lowest_cosine": 0.5872037021399136,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first twice"
+     ]
+    },
+    "lowest_cosine": 0.6300396454825165,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last missing"
+     ]
+    },
+    "lowest_cosine": 0.619297991619751,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last twice"
+     ]
+    },
+    "lowest_cosine": 0.6198847395767908,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last three times"
+     ]
+    },
+    "lowest_cosine": 0.620872662020689,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "tokenizer.json alone"
+     ]
+    },
+    "lowest_cosine": 0.619661002303296,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "activation": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.6195820930531271,
+    "visible": false
+   }
+  ]
+ },
+ "kind": "",
+ "localise": {
+  "separates": [
+   "engine=llamacpp"
+  ],
+  "table": [
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/embedding",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "--cache-idle-slots=off"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "--cache-prompt=off"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   }
+  ]
+ },
+ "model": "bge-small",
+ "oracle": "R",
+ "path": "default:default",
+ "reproduce": {
+  "detail": "width served: 384 expected: 384\nengine against sentence-transformers, cosine: [0.6987508141466815]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/bge-small/llamacpp/repro/d0d60796ba46",
+  "kind": "reference",
+  "shown": true
+ },
+ "request": {},
+ "route": "/v1/embeddings",
+ "shrink": {
+  "characters": 101,
+  "detail": {
+   "characters": {
+    "budget": 400,
+    "calls": 400,
+    "minimal": false
+   }
+  },
+  "from": "edge-repeat",
+  "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": "input",
+  "words": 1
+ },
+ "source": "results/hunt/runs/laptop/bge-small/llamacpp/default/passes",
+ "state": "read",
+ "tau": 0.9999,
+ "time": "2026-12-20T17:36:10Z",
+ "verdict": {
+  "link": null,
+  "reader": "first reader",
+  "reason": "The failing input shrinks to a 101-character word: llama.cpp's WordPiece loop splits words over 100 characters where the model's tokenizer maps them to [UNK], the cause named for all-MiniLM-L6-v2 (FINDINGS N3); the first 5 reports ranked for this finding describe other things (#34146 GTE support, #11196 a quantize segfault, #22716 granite support), and N3's own searches (40 ranked reports read, 6 hand query strings, 14 more on 2026-12-20) found no report",
+  "verdict": "no report found"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": null,
+   "reader": "first reader",
+   "reason": "The failing input shrinks to a 101-character word: llama.cpp's WordPiece loop splits words over 100 characters where the model's tokenizer maps them to [UNK], the cause named for all-MiniLM-L6-v2 (FINDINGS N3); the first 5 reports ranked for this finding describe other things (#34146 GTE support, #11196 a quantize segfault, #22716 granite support), and N3's own searches (40 ranked reports read, 6 hand query strings, 14 more on 2026-12-20) found no report",
+   "verdict": "no report found"
+  }
+ },
+ "verify": {
+  "file": "results/hunt/verify/d0d60796ba46.json",
+  "match": "every word, best passage",
+  "nearest": [
+   {
+    "number": 34146,
+    "passage": "The converter splits the fused `up_gate_proj` tensor into `ffn_up` and `ffn_gate`, and picks the WordPiece or Unigram vocabulary from `tokenizer.json`, as `NomicBertModel` does. The second commit handles older checkpoints that still use the remote-code `NewModel` config: their NTK rope scaling becomes linear scaling with a rescaled base, the same rewrite transformers made when it added `gte`. A checkpoint with a sentence-transformers Dense head (such as stella_en_400M_v5) stops with an error instead of silently losing that layer.",
+    "score": 6.051,
+    "state": "open",
+    "title": "model : add GTE embedding models",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/34146"
+   },
+   {
+    "number": 11196,
+    "passage": "just try to quantize a model and you'll get the segfault\r\n```shell\r\n❯ docker run --rm -it \\                                    \r\n  -v ./models:/models \\\r\n  ghcr.io/ggerganov/llama.cpp:full \\\r\n  --quantize /models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-f32.gguf /models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-Q4_K_M.gguf Q4_K_M\r\nmain: build = 4460 (ba8a1f9c)\r\nmain: built with cc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0 for x86_64-linux-gnu\r\nmain: quantizing '/models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-f32.gguf' to '/models/BAAI/bge-small-en-v1.5/bge-small-en-v1.5-Q4_K_M.gguf' as Q4_K_M\r\nlla",
+    "score": 5.052,
+    "state": "closed",
+    "title": "Misc. bug: Docker Image llama-quantize Segmentation fault",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/11196"
+   },
+   {
+    "number": 22716,
+    "passage": "gabe-l-hart 2026-05-05T19:10:08Z: I've confirmed that the inference is working as intended. Here was my process:\r\n\r\n## Conversion\r\n\r\n```sh\r\n(cd ~/models && hf download ibm-granite/granite-embedding-97m-multilingual-r2 --local-dir ibm-granite/granite-embedding-97m-multilingual-r2)\r\npython convert_hf_to_gguf.py ~/models/ibm-granite/granite-embedding-97m-multilingual-r2/\r\n```\r\n\r\n## Baseline w/ Sentence Transformers\r\n\r\nI used this script to compare the results of running with `sentence-transformers`\r\n\r\n<details>\r\n<summary>granite_embed.py</summary>\r\n\r\n```py\r\nfrom sentence_transformers import Sente",
+    "score": 3.914,
+    "state": "merged",
+    "title": "Adding support for the granite multilingual embeddings R2 (ibm-granite/granite-embedding-{97,311}m-multilingual-r2 models)",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/22716"
+   },
+   {
+    "number": 5423,
+    "passage": "cebtenzzre 2024-02-19T21:42:33Z: > Just tried google bert uncased and raised `NotImplementedError: Architecture \"BertForMaskedLM\" not supported!` I probably miss something here.\r\n> \r\n> another model `NotImplementedError: Architecture \"BertForSequenceClassification\" not supported!`\r\n\r\nThese are BERT models that have been pretrained to create embeddings for individual words, but this PR is for BERT models that have been trained to generate embeddings for entire sentences and paragraphs, and those will not produce good results here.\r\n\r\nThe keyword you are looking for is \"SBert\", or Sentence Trans",
+    "score": 3.914,
+    "state": "merged",
+    "title": "Add support for BERT embedding models",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/5423"
+   },
+   {
+    "number": 14029,
+    "passage": "CISC 2025-06-05T13:09:25Z: See `BertModel` for how they are set:\r\nhttps://github.com/ggml-org/llama.cpp/blob/5e1c3aed4074480f63e914d6c44c93536ed1452a/convert_hf_to_gguf.py#L3700-L3713",
+    "score": 3.854,
+    "state": "closed",
+    "title": "llama : support qwen3 rerank and embeddings",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/14029"
+   }
+  ],
+  "terms": [
+   "embedding different sentence-transformers",
+   "embedding wrong results",
+   "embeddings mismatch",
+   "BertModel embedding wrong",
+   "bge-small-en-v1.5",
+   "embedding edge"
+  ]
+ },
+ "where": "laptop"
+}

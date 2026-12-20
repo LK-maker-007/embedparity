@@ -1,0 +1,18 @@
+warn: LLAMA_ARG_HOST environment variable is set, but will be overwritten by command line argument --host
+warn: LLAMA_ARG_PORT environment variable is set, but will be overwritten by command line argument --port
+0.00.003.974 I srv  llama_server: initializing ...
+0.00.036.881 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.047.977 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.050.063 I srv    load_model: loading model '/models/nomic-embed-text-v1-5.gguf'
+0.00.109.592 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.00.139.024 I cmn          init: llama threadpool init, n_threads = 10
+0.00.139.209 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.00.181.704 W srv    load_model: speculative decoding not supported by this context
+0.00.181.716 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 2048, kv_unified = 'true'
+0.00.184.624 I srv  server_run_i: model loaded
+0.00.184.921 I srv  server_on_li: listening on http://0.0.0.0:8080
+0.02.073.246 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.02.073.316 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.02.073.403 E srv    send_error: task id = 0, error: input (2049 tokens) is too large to process. increase the physical batch size (current batch size: 2048)
+0.02.073.430 I slot      release: id  0 | task 0 | stop processing: n_tokens = 0, truncated = 0
+0.02.073.605 W srv          stop: cancel task, id_task = 0

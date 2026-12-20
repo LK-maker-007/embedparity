@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export CACHE="${CACHE:-$PWD/cache}" HF_HUB="${HF_HUB:-$HOME/.cache/huggingface/hub}"
+trap 'docker rm -f embedparity-repro-cpu > /dev/null 2>&1 || true' EXIT
+docker rm -f embedparity-repro-cpu > /dev/null 2>&1 || true
+docker run --rm --cpuset-cpus 0-4 -v "$HF_HUB:/hub:ro" -v "$CACHE/llamacpp/cpu:/out" ghcr.io/ggml-org/llama.cpp:full-v1.2.0@sha256:e3db2e54fd94373e50a1a2b225a6b910a34006e5f670b37ab509bc90944ce1a7 --convert /hub/models--ibm-granite--granite-embedding-small-english-r2/snapshots/54a8d2616a0844355a5164432d3f6dafb37b17a3 --outfile /out/granite-r2.gguf
+docker run -d --name embedparity-repro-cpu --cpuset-cpus 0-4 -p 127.0.0.1:54517:8080 -v "$CACHE/llamacpp/cpu:/models:ro" ghcr.io/ggml-org/llama.cpp:server-v1.2.0@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca -m /models/granite-r2.gguf --embedding --host 0.0.0.0 --port 8080 -ub 8192 -b 8192
+until curl -sf http://127.0.0.1:54517/health > /dev/null; do sleep 2; done
+curl -s http://127.0.0.1:54517/v1/embeddings -H 'Content-Type: application/json' -d @request-0.json > reply-0.json

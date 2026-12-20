@@ -1,0 +1,7 @@
+width served: 384 expected: 384
+engine against sentence-transformers, cosine: [0.779488046411754]
+SHOWN
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/74 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 74/74 [00:00<00:00, 1750.46it/s]

@@ -1,0 +1,30 @@
+{
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "engine": "tei",
+ "failing": [
+  "edge-newline",
+  "edge-space",
+  "edge-tab"
+ ],
+ "family": "edge",
+ "files": "hub",
+ "id": "738a9f29d527-disputed",
+ "kind": "",
+ "model": "me5-small",
+ "oracle": "T",
+ "path": "default:default",
+ "reason": "the reference tokenizer disagrees with the model's own tokenizer.json",
+ "request": {},
+ "route": "/embed",
+ "source": "results/hunt/runs/laptop/me5-small/tei/default/passes",
+ "state": "dismissed",
+ "tau": 0.9999,
+ "time": "2026-12-18T02:58:02Z",
+ "where": "laptop"
+}

@@ -1,0 +1,32 @@
+{
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "engine": "tei",
+ "failing": [
+  "special-00-inside",
+  "special-01-inside",
+  "special-02-inside",
+  "special-03-inside",
+  "special-04-inside"
+ ],
+ "family": "special",
+ "files": "hub",
+ "id": "687db033ec36-disputed",
+ "kind": "",
+ "model": "me5-small",
+ "oracle": "R",
+ "path": "default:default",
+ "reason": "the reference tokenizer disagrees with the model's own tokenizer.json",
+ "request": {},
+ "route": "/embed",
+ "source": "results/hunt/runs/laptop/me5-small/tei/default/passes",
+ "state": "dismissed",
+ "tau": 0.9999,
+ "time": "2026-12-18T02:58:02Z",
+ "where": "laptop"
+}

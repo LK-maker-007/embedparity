@@ -1,0 +1,1 @@
+{"model": "nomic-ai/nomic-embed-text-v1.5", "input": ["t"], "encoding_format": "float", "truncate_prompt_tokens": -1}

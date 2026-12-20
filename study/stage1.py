@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from embedparity.core.scoring import holm  # noqa: E402
 
 ENGINES = ("tei", "vllm", "sglang", "ollama", "llamacpp")
+# The largest change in SciFact nDCG@10 the paper counts as matching the reference
+WITHIN = 0.003
 HEADERS = {"tei": "TEI", "vllm": "vLLM", "sglang": "SGLang", "ollama": "Ollama", "llamacpp": "llama.cpp"}
 # Covered picks first, in the order of the coverage rule, then the earlier study's other models
 MODELS = (
@@ -131,6 +133,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase3", type=Path, required=True)
     parser.add_argument("--hunt", type=Path, nargs="+", required=True)
+    parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--tex", type=Path)
     parser.add_argument("--macros", type=Path)
     args = parser.parse_args()
@@ -157,13 +160,30 @@ def main() -> None:
         "served": len(served),
         "refused": sum(row["status"] not in ("served", "pending") for row in rows),
         "pending": sum(row["status"] == "pending" for row in rows),
-        "served_within_0.003": sum(abs(row["change"]) <= 0.003 for row in served),
+        "threshold": WITHIN,
+        "served_within": sum(abs(row["change"]) <= WITHIN for row in served),
         "largest": sorted(
             ({k: r[k] for k in ("model", "engine", "change", "p", "p_holm")} for r in served),
             key=lambda r: -abs(r["change"]),
         )[:5],
     }
-    print(json.dumps({"summary": summary, "cells": rows, "both_harnesses": both}, indent=1))
+    published = {
+        m["key"]: m["published"]["SciFact"]
+        for m in json.loads(args.pins.read_text(encoding="utf-8"))["models"]
+        if "SciFact" in (m.get("published") or {})
+    }
+    named = {}
+    for row in rows:
+        cell = {k: row.get(k) for k in ("status", "change", "p", "p_holm", "below_tau", "texts")}
+        if row["status"] == "served" and row["model"] in published:
+            # The loss as printed (a positive number) and as a share of the model's published score
+            cell |= {"loss": -row["change"], "published": published[row["model"]]}
+            cell["share_lost"] = -row["change"] / published[row["model"]]
+        named[f"{row['model']}/{row['engine']}"] = cell
+    gap = max((abs(b["phase3"] - b["hunt"]) for b in both), default=0.0)
+    harnesses = {"cells": len(both), "largest_gap": gap}
+    # Only the quantities the paper prints, each under its cell's name
+    print(json.dumps({"summary": summary, "cells": named, "both_harnesses": harnesses}, indent=1))
     if args.macros:
         # The paper's text reads its numbers from here, so a rerun changes text and table together
         top = {f"{r['model']}/{r['engine']}": r for r in summary["largest"]}
@@ -176,7 +196,7 @@ def main() -> None:
             "StageServed": summary["served"],
             "StageRefused": summary["refused"],
             "StagePending": summary["pending"],
-            "StageWithin": summary["served_within_0.003"],
+            "StageWithin": summary["served_within"],
             "StageBgeLargeSglang": change("bge-large/sglang"),
             "StageBgeBaseSglang": change("bge-base/sglang"),
             "StageMinilmLlamacpp": change("minilm-l6/llamacpp"),
@@ -186,7 +206,7 @@ def main() -> None:
             "StageQwenSglangHolm": f"{top['qwen3-06b/sglang']['p_holm']:.2f}" if "qwen3-06b/sglang" in top else "?",
             "StageHolmBelow": sum(r["p_holm"] < 0.05 for r in served),
             "StageBoth": len(both),
-            "StageHarnessGap": f"{max((abs(b['phase3'] - b['hunt']) for b in both), default=0.0):.4f}",
+            "StageHarnessGap": f"{gap:.4f}",
         }
         args.macros.write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()), encoding="utf-8")
     if args.tex:

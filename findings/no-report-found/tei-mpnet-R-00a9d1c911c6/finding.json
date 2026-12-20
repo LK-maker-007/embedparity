@@ -89,10 +89,223 @@
  "family": "special",
  "files": "without-exports",
  "id": "00a9d1c911c6",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 23,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.6345746994504914,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "mean",
+      "cls"
+     ]
+    },
+    "lowest_cosine": 0.5338815463658764,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.46729524771901704,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "positions": [
+      "the model's own",
+      "straight from 0"
+     ]
+    },
+    "lowest_cosine": 0.24596306264658516,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "positions": [
+      "the model's own",
+      "straight from 2"
+     ]
+    },
+    "lowest_cosine": 0.9988133672919044,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "none"
+     ]
+    },
+    "lowest_cosine": 0.10862207861151506,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first missing"
+     ]
+    },
+    "lowest_cosine": 0.20276707178013242,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first twice"
+     ]
+    },
+    "lowest_cosine": 0.3337942831239317,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last missing"
+     ]
+    },
+    "lowest_cosine": 0.20280079355493047,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last twice"
+     ]
+    },
+    "lowest_cosine": 0.33088036376293745,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last three times"
+     ]
+    },
+    "lowest_cosine": 0.31041635700855913,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "tokenizer.json alone"
+     ]
+    },
+    "lowest_cosine": 0.6345746994504914,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "activation": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.6345046946334011,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "limit": [
+      384,
+      512
+     ]
+    },
+    "lowest_cosine": 0.6345746994504914,
+    "visible": true
+   }
+  ]
+ },
  "kind": "",
+ "localise": {
+  "separates": [
+   "files=without-exports"
+  ],
+  "table": [
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "--dtype=float16"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "--dtype=float32"
+   },
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "without-exports",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": null,
+    "files": "hub",
+    "note": "the engine did not start",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   }
+  ]
+ },
  "model": "mpnet",
  "oracle": "R",
  "path": "files:without onnx openvino",
+ "reproduce": {
+  "detail": "width served: 768 expected: 768\nengine against sentence-transformers, cosine: [0.9988144432158317]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/mpnet/tei/repro/00a9d1c911c6",
+  "kind": "reference",
+  "shown": true
+ },
  "request": {},
  "route": "/embed",
  "shrink": {
@@ -110,8 +323,8 @@
   "words": 1
  },
  "source": "results/hunt/paths/laptop/mpnet/tei/files_without_onnx_openvino",
- "state": "read",
- "time": "2026-12-17T23:21:20Z",
+ "state": "proven",
+ "time": "2026-12-18T03:02:12Z",
  "verdict": {
   "link": null,
   "reader": "first reader",

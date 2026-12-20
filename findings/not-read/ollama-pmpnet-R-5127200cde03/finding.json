@@ -1,0 +1,2442 @@
+{
+ "code": {
+  "embedparity/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/core/encoders.py": "eaedd809728d8de92ce35c275dd1bc985e2567cae311a9f6e0f428155306b2d2",
+  "embedparity/core/engines.py": "482959861dfc7bcce000b70978f4e8773bf1e5277688b9f6fe97d0559c36a1c5",
+  "embedparity/core/gate.py": "7d1391414e6c37bc71705acae24c7c67079a70927a700cb2bdb9f777a572276d",
+  "embedparity/core/guard.py": "d8cb755db360032df93aa873c5849aa578a7c638f8ca77453a18b0c5ad96ec56",
+  "embedparity/core/held_out.py": "ec0c4aaf687bc2daac4d87485cd09a98389651188d04f9bb17e2d81a6371d2cd",
+  "embedparity/core/machine.py": "39bc756de58a9a326dfcaa791b59db58819596afdb31da00ecd73a5d7c53efb2",
+  "embedparity/core/reference.py": "aef5403580457cbc90995d7c97f54f03507e4741cc67809c843556c0d86ee488",
+  "embedparity/core/scoring.py": "4bbba1ef11370273247201be19a2c5b939d7a62f24b3193ee5029f118cd390fc",
+  "embedparity/core/tei.py": "5861836800fab6f74a166c57cbe2ff0be097927c69aa8ca3d2c037fab8651efc",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "c3ae87640b5bcf7c821bc0117556a7b9a6dfba1872fe5e5d45cd3301b5413744",
+  "embedparity/hunt/attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/attack/applied.py": "47a5c30c0e990ab287896b50418281809e2ee3dd077dea1709d6e599ae68afeb",
+  "embedparity/hunt/attack/client.py": "f4f1dde49a5ab206523d746e20498754db2f6244a11fd34c3b9229bf99df29ef",
+  "embedparity/hunt/attack/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/attack/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/attack/mutate.py": "775d55164385fd3133f14931026b0a55969063a810bf495e8661ee5bd831186a",
+  "embedparity/hunt/attack/passes.py": "e1829690d7aef6ab40329376455876521d63d7230343bb87be55739c019ed318",
+  "embedparity/hunt/attack/paths.py": "8a6cae10aded23380f6cf142fb43d945a0fc629683b6580fba16c57fdaa8e586",
+  "embedparity/hunt/attack/traces.py": "34d6bd4805cbb0b032f8dc7363ffb782607e4b3f965be8ba0d6774191b0662ea",
+  "embedparity/hunt/base.py": "42fb1471998f342f238d67dc5a7a780209176fc8ec947e85ebad438b1dda2fd8",
+  "embedparity/hunt/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/commands/attack.py": "fbe9ea0619164807dc17f2608a67e7bf3c9b53b2cf2de3b479ea8fa56e8900dd",
+  "embedparity/hunt/commands/prepare.py": "93d83f5c65625692b74663d47de121094d135801519f4430e12514329d3c7eb8",
+  "embedparity/hunt/commands/prove.py": "93146bc5a20df028f8b1f0560e3f5140f8ea4893eeda9f292eee848e7ef8cf1f",
+  "embedparity/hunt/commands/report.py": "f2f030df7a303657a2f7bd1b291b0614781906a69224a9dc96cf5314f0715808",
+  "embedparity/hunt/judge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/judge/declared.py": "df390437681ef27fed9d903350a8e4c34c0691bd7f564d23820c91ed4f657c70",
+  "embedparity/hunt/judge/disputes.py": "d47f47f45fdf72125ba66886293ee161ce9994dda968ae77bcaeac9f0fdef81a",
+  "embedparity/hunt/judge/evaluate.py": "52010d7ff93a08578fbcd9593e5d796e1da527af8cc25973b4cab647bf0f3ef2",
+  "embedparity/hunt/judge/loud.py": "bf41abca0394ebaeb9541bfd72d52b020ccf4fecc83314c408fd60828814d4a0",
+  "embedparity/hunt/judge/oracles.py": "17c21dac73a790691a56738d44e09cfbb9f70e074862041d02e6d973b5076fb2",
+  "embedparity/hunt/judge/own_code.py": "7c589f45155341f32387da012fd28466e243f5cfba24572e6a5aabe1dc70f935",
+  "embedparity/hunt/judge/own_reference.py": "a92d034b51399c5b258c53ca0a14b1e05881e859c42979613cf8e8982a5fcbbf",
+  "embedparity/hunt/ledger.py": "6474a3a803cbffe2d8f694b2fa3bed5d8fe1b5c92d4aed277eb580772d505e09",
+  "embedparity/hunt/models.py": "21883705af3a482a12fa70cfb31488ca6a7576f896106eb7de014d72b16c1f92",
+  "embedparity/hunt/prove/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/prove/bench.py": "0c739bfcb461a5defd2b86e2b92790a021c15ea01e60a210d0530c30b4c8673f",
+  "embedparity/hunt/prove/confirm.py": "07a0df7fe8bc3288ad3ba1f633f00570a9e12ab465d3821d26239b94de460e75",
+  "embedparity/hunt/prove/harm.py": "693f78e2e2ca15b6582e72541a9e4d24eb951dceab3e7bb3afb7fd343d007436",
+  "embedparity/hunt/prove/imitate.py": "f6d5f2a2b5a44c125419c75af0d6ca158e7f2b5e942797d6f2643a3c6384c6c4",
+  "embedparity/hunt/prove/localise.py": "7c3fb2ad7bb81e17c2d9b5d4590998f229db3c6b89a971fd7e4296836447d187",
+  "embedparity/hunt/prove/loud.py": "dab135dcc8792a9d457ab5707bd1a544e6a3ce1748a093d3e031e995ab7c0983",
+  "embedparity/hunt/prove/repro.py": "547e2301c61d374caff2b28a157730be8aa36104797909c4d828026c91f7c748",
+  "embedparity/hunt/prove/scan.py": "942e3b738587ab88e13b1158c88302c6b0695d0efac9d7974a190921e3456ae2",
+  "embedparity/hunt/prove/sequence.py": "fc047b7b85cc1e67b5160d01203fc53ae8cc993c383106c41c7bf42c107aabeb",
+  "embedparity/hunt/prove/session.py": "ec5242d53ef732088df9e413aa0900250c7d42f28f22104f62ea46f87ae8624a",
+  "embedparity/hunt/prove/shrink.py": "e5474a753a696a12da28ebf6ab22c73bc9d96e48e926b9d38de1877df6496648",
+  "embedparity/hunt/triage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/triage/catalog.py": "e01872bb2a440e5cce039dad0c58f32637d22c782a15b156086ed3323f8c218a",
+  "embedparity/hunt/triage/tracker.py": "3e8021bc034bebf4ad2ab6125d4aaf3957e8bc7a79784cdce7b588d6f569b908",
+  "embedparity/hunt/triage/verify.py": "9db07d5e065609210392961d9aa0604cb01d0e29232468df7040110a330ac0c7"
+ },
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "ollama",
+  "env": {},
+  "value": null
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "unicode-combining-00-NFC~r1-insert~r2-case~r3-extend",
+    "unicode-combining-00-NFC~r1-insert~r2-case~r3-repeat"
+   ],
+   [
+    "unicode-combining-00-NFC~r1-insert~r2-case~r3-extend",
+    "unicode-combining-00-NFC~r1-insert~r2-case~r3-repeat"
+   ],
+   [
+    "unicode-combining-00-NFC~r1-insert~r2-case~r3-extend",
+    "unicode-combining-00-NFC~r1-insert~r2-case~r3-repeat"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "unicode-combining-00-NFC~r1-insert~r2-case~r3-extend",
+   "unicode-combining-00-NFC~r1-insert~r2-case~r3-repeat"
+  ]
+ },
+ "engine": "ollama",
+ "failing": [
+  "unicode-combining-00-NFC~r1-insert~r2-case~r3-extend",
+  "unicode-combining-00-NFC~r1-insert~r2-case~r3-repeat"
+ ],
+ "family": "mutant",
+ "files": "hub",
+ "id": "5127200cde03",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 22,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8611566798132784,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9275684162753747,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      2
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.9121465629846028,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.8555734784349616,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.8638307564290043,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.9678456057214224,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.712961259362532,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9667350517888178,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      1
+     ]
+    },
+    "lowest_cosine": -0.003010915055358355,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      2
+     ]
+    },
+    "lowest_cosine": -0.003010915055358355,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      10
+     ]
+    },
+    "lowest_cosine": 0.16513965900953778,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      12
+     ]
+    },
+    "lowest_cosine": 0.1842163882777758,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.9673780308748514,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      510
+     ]
+    },
+    "lowest_cosine": 0.5464242849535144,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      512
+     ]
+    },
+    "lowest_cosine": 0.5419666949703468,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "cls"
+     ]
+    },
+    "lowest_cosine": 0.6072654118302678,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "max"
+     ]
+    },
+    "lowest_cosine": 0.3717700796667163,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.9716947110921933,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.9687284249854603,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.7089109769916302,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.9726916406191305,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.9717375026285566,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float64"
+     ]
+    },
+    "lowest_cosine": 0.9716947466847227,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.9535231787765112,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.9663867558275688,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9681015716209562,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.906025204394862,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8967081213596488,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8616139153964562,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.829406703991645,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.8374007688984484,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.7088461851398792,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.9495061047826061,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9667350517888178,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9084445754619349,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "<s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.864496411544626,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8670325355987653,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "<s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.8478396522460108,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "twice"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.712961259362532,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9665604753764137,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9275684162753747,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.9121465629846028,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.8638307564290043,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8611566798132784,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.8555734784349616,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": 0.712961259362532,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      1
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9275684162753747,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9667350517888178,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9667350517888178,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      0
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.8611566798132784,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9667350517888178,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.9667350517888178,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.7885611527660356,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.7775225447954777,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.9601567165772859,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": 0.7193050877095211,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "<s>": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.712961259362532,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8405830628331633,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "dropped"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.712961259362532,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.8421464363967375,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "<s>": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.8551254580557287,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "</s>": [
+      "once",
+      "dropped"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.712961259362532,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.9051729543143633,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ],
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": 0.7341811316710078,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "<s>": [
+      "once",
+      "twice"
+     ],
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.712961259362532,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "is_causal": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.63477713180312,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "tmp/"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "nreimers/MiniLM-L6-H384-uncased"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "jinaai/jina-bert-implementation"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "microsoft/mpnet-base"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "/root/.cache/torch/sentence_transformers/BAAI_bge-small-en/"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "distilbert-base-uncased"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "prajjwal1/bert-tiny"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "_name_or_path": [
+      "old_models/paraphrase-multilingual-mpnet-base-v2/0_Transformer",
+      "sentence-transformers/all-MiniLM-L6-v2"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "attention_probs_dropout_prob": [
+      0.1,
+      0.0
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      151643
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      50281
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      2
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      1
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      128000
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      151644
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      5
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "bos_token_id": [
+      0,
+      179934
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      151645
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      1
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      50282
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      151643
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      128001
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      6
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      7
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "eos_token_id": [
+      2,
+      0
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "silu"
+     ]
+    },
+    "lowest_cosine": 0.17656546499393075,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.9714571784743616,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "gelu",
+      "gelu_new"
+     ]
+    },
+    "lowest_cosine": 0.971457182982721,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_dropout_prob": [
+      0.1,
+      0.0
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      1024
+     ]
+    },
+    "failed": "ValueError: The hidden size (1024) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      384
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      128
+     ]
+    },
+    "failed": "ValueError: The hidden size (128) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      4096
+     ]
+    },
+    "failed": "ValueError: The hidden size (4096) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      2048
+     ]
+    },
+    "failed": "ValueError: The hidden size (2048) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      2560
+     ]
+    },
+    "failed": "ValueError: The hidden size (2560) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      1536
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      256
+     ]
+    },
+    "failed": "ValueError: The hidden size (256) is not a multiple of the number of attention heads (12)",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.01
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      1536
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      4096
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      1152
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      512
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      9728
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      8960
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      12288
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      14336
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-05,
+      1e-12
+     ]
+    },
+    "lowest_cosine": 0.9716746640926471,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-05,
+      1e-07
+     ]
+    },
+    "lowest_cosine": 0.9716747764310435,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      512
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      8192
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      32768
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      40960
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      8194
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      2048
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      131072
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "max_position_embeddings": [
+      514,
+      7999
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "bert"
+     ]
+    },
+    "lowest_cosine": 0.8611566798132784,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "modernbert"
+     ]
+    },
+    "lowest_cosine": -0.04651078531298602,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "qwen3"
+     ]
+    },
+    "failed": "RuntimeError: The size of tensor a (12) must match the size of tensor b (32) at non-singleton dimension 1",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "roberta"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "distilbert"
+     ]
+    },
+    "lowest_cosine": -0.016854133522147024,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "mpnet"
+     ]
+    },
+    "lowest_cosine": -0.07697161224491612,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "gemma3_text"
+     ]
+    },
+    "lowest_cosine": -0.05838218051500106,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "model_type": [
+      "xlm-roberta",
+      "qwen3_5"
+     ]
+    },
+    "failed": "IndexError: index out of range in self",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      16
+     ]
+    },
+    "lowest_cosine": 0.5649098127583141,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      32
+     ]
+    },
+    "lowest_cosine": 0.11344087614435422,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      2
+     ]
+    },
+    "lowest_cosine": 0.19371913154895254,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      3
+     ]
+    },
+    "lowest_cosine": 0.3937420699789515,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      6
+     ]
+    },
+    "lowest_cosine": 0.6722519219503093,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      4
+     ]
+    },
+    "lowest_cosine": 0.4773349511109338,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_attention_heads": [
+      12,
+      8
+     ]
+    },
+    "lowest_cosine": 0.6558896060283356,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      28
+     ]
+    },
+    "failed": "ValueError: The hidden size (768) is not a multiple of the number of attention heads (28)",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      24
+     ]
+    },
+    "lowest_cosine": 0.19186976223368232,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      6
+     ]
+    },
+    "lowest_cosine": -0.0034023026813818614,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      28
+     ]
+    },
+    "lowest_cosine": 0.12101565377747397,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      22
+     ]
+    },
+    "lowest_cosine": 0.282828909820317,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      36
+     ]
+    },
+    "lowest_cosine": 0.055406345382876025,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      2
+     ]
+    },
+    "lowest_cosine": -0.06260387688603854,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      16
+     ]
+    },
+    "lowest_cosine": 0.6183153355447764,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "num_hidden_layers": [
+      12,
+      3
+     ]
+    },
+    "lowest_cosine": -0.07291233253811431,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      0
+     ]
+    },
+    "lowest_cosine": 0.8611566798132784,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      50283
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      151643
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      3
+     ]
+    },
+    "lowest_cosine": -0.039702909684985105,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      2
+     ]
+    },
+    "lowest_cosine": 0.8558521732465388,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      128001
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pad_token_id": [
+      1,
+      11
+     ]
+    },
+    "lowest_cosine": -0.06897107025744577,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      1,
+      151645
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "sans_pos"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "rope"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "alibi"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "rotary"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_embedding_type": [
+      "absolute",
+      "relative_key_query"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.8.2"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.51.3"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.11.3"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.51.0"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.57.1"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.36.2"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.52.4"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "transformers_version": [
+      "4.7.0",
+      "4.57.0.dev0"
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      1,
+      2
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      1,
+      0
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      1,
+      4
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "use_cache": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.9716947114573987,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      30522
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      50368
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      151936
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      50265
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      30527
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      151669
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      250037
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      250002,
+      151665
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   }
+  ]
+ },
+ "kind": "",
+ "localise": {
+  "separates": [
+   "engine=ollama"
+  ],
+  "table": [
+   {
+    "engine": "ollama",
+    "fails": true,
+    "files": "hub",
+    "route": "/api/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "ollama",
+    "fails": null,
+    "files": "hub",
+    "route": "/api/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "ollama",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "ollama",
+    "fails": true,
+    "files": "hub",
+    "route": "/api/embed",
+    "setting": "OLLAMA_NOPRUNE=on"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   }
+  ]
+ },
+ "model": "pmpnet",
+ "oracle": "R",
+ "path": "default:default round-3",
+ "reproduce": {
+  "detail": "width served: 768 expected: 768\nengine against sentence-transformers, cosine: [0.9544924678851162]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/pmpnet/ollama/repro/5127200cde03",
+  "kind": "reference",
+  "shown": true
+ },
+ "request": {},
+ "route": "/api/embed",
+ "shrink": {
+  "characters": 158,
+  "detail": {
+   "characters": {
+    "budget": 400,
+    "calls": 400,
+    "minimal": false
+   },
+   "words": {
+    "budget": 400,
+    "calls": 102,
+    "minimal": true
+   }
+  },
+  "from": "unicode-combining-00-NFC~r1-insert~r2-case~r3-repeat",
+  "text": "x͎b͈q͔p̴ enhregions ïb̪aͬm̰n͠ fͩmͩ e͞y̹te͞y̹te͞y̹te͞y̹te͞y̹te͞y̹t̑z̈́h͢v͉ ĺ ṿe̔ qͮy͋bͅp̖m̿gͅ h͂xͥn̨ u̿ṙ x̐a̗g̫ļz͈ j̉ arr̼e u͋ľx͗ä́sͦhe d̶mͪk̇y̢w̴ of c̨ ernas.",
+  "unit": "input",
+  "words": 18
+ },
+ "source": "results/hunt/runs/laptop/pmpnet/ollama/default/mutation/round-3/passes",
+ "state": "proven",
+ "tau": 0.9999,
+ "time": "2026-12-20T19:42:18Z",
+ "where": "laptop"
+}

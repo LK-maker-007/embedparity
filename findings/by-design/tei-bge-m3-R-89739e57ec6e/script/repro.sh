@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export CACHE="${CACHE:-$PWD/cache}" HF_HUB="${HF_HUB:-$HOME/.cache/huggingface/hub}"
+trap 'docker rm -f embedparity-repro > /dev/null 2>&1 || true' EXIT
+docker rm -f embedparity-repro > /dev/null 2>&1 || true
+docker run -d --name embedparity-repro --gpus all -p 127.0.0.1:54615:80 -v "$CACHE/tei:/data" ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a --model-id BAAI/bge-m3 --revision 5617a9f61b028005a4858fdac845db406aefb181 --dtype float32
+until curl -sf http://127.0.0.1:54615/health > /dev/null; do sleep 2; done
+curl -s http://127.0.0.1:54615/embed -H 'Content-Type: application/json' -d @request-0.json > reply-0.json

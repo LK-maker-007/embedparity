@@ -137,10 +137,223 @@
  "family": "length",
  "files": "hub",
  "id": "d1b762f801f3",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 32,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.999872797900216,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "mean",
+      "cls"
+     ]
+    },
+    "lowest_cosine": 0.6727012412511214,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.6155939907970744,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "positions": [
+      "the model's own",
+      "straight from 0"
+     ]
+    },
+    "lowest_cosine": 0.14713309801007254,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "positions": [
+      "the model's own",
+      "straight from 2"
+     ]
+    },
+    "lowest_cosine": 0.999872797900216,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "none"
+     ]
+    },
+    "lowest_cosine": 0.14745320783399368,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first missing"
+     ]
+    },
+    "lowest_cosine": 0.1474460579889748,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "first twice"
+     ]
+    },
+    "lowest_cosine": 0.7998081376208803,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last missing"
+     ]
+    },
+    "lowest_cosine": 0.1474505470385884,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last twice"
+     ]
+    },
+    "lowest_cosine": 0.9816997892856162,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "last three times"
+     ]
+    },
+    "lowest_cosine": 0.8899657487969421,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokens": [
+      "reference",
+      "tokenizer.json alone"
+     ]
+    },
+    "lowest_cosine": 0.9953759800156982,
+    "visible": true
+   },
+   {
+    "agrees": true,
+    "change": {
+     "activation": [
+      "gelu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.9999105932897179,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "limit": [
+      384,
+      512
+     ]
+    },
+    "lowest_cosine": 0.9592450175426585,
+    "visible": true
+   }
+  ]
+ },
  "kind": "",
+ "localise": {
+  "separates": [
+   "files=without-exports"
+  ],
+  "table": [
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "--dtype=float16"
+   },
+   {
+    "engine": "tei",
+    "fails": false,
+    "files": "hub",
+    "route": "/embed",
+    "setting": "--dtype=float32"
+   },
+   {
+    "engine": "tei",
+    "fails": true,
+    "files": "without-exports",
+    "route": "/embed",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": null,
+    "files": "hub",
+    "note": "the engine did not start",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   }
+  ]
+ },
  "model": "mpnet",
  "oracle": "R",
  "path": "precision:--dtype=float16",
+ "reproduce": {
+  "detail": "width served: 768 expected: 768\nengine against sentence-transformers, cosine: [0.9977187901856261]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/mpnet/tei/repro/d1b762f801f3",
+  "kind": "reference",
+  "shown": true
+ },
  "request": {},
  "route": "/embed",
  "shrink": {
@@ -163,8 +376,8 @@
   "words": 23
  },
  "source": "results/hunt/paths/laptop/mpnet/tei/precision_--dtype=float16",
- "state": "searched",
- "time": "2026-12-17T23:13:04Z",
+ "state": "proven",
+ "time": "2026-12-18T03:01:54Z",
  "verdict": {
   "link": null,
   "reader": "first reader",

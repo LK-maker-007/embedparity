@@ -1,0 +1,30 @@
+{
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "engine": "tei",
+ "failing": [
+  "length-1-11~r1-case~r2-case~r3-whitespace",
+  "length-1-14~r1-case~r2-case~r3-whitespace",
+  "natural-0025~r1-cut~r2-repeat~r3-whitespace"
+ ],
+ "family": "mutant",
+ "files": "hub",
+ "id": "f56de425a55f-disputed",
+ "kind": "",
+ "model": "me5-small",
+ "oracle": "R",
+ "path": "default:default round-3",
+ "reason": "the reference tokenizer disagrees with the model's own tokenizer.json",
+ "request": {},
+ "route": "/embed",
+ "source": "results/hunt/runs/laptop/me5-small/tei/default/mutation/round-3/passes",
+ "state": "dismissed",
+ "tau": 0.9999,
+ "time": "2026-12-18T02:58:05Z",
+ "where": "laptop"
+}

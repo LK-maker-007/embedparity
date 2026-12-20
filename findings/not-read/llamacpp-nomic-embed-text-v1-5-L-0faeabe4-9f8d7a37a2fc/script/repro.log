@@ -1,0 +1,162 @@
+2c22916f889b82c706b74b87dc61338c45152a21cecd25a047d487395bf66475
+INFO:hf-to-gguf:Loading model: e9b6763023c676ca8431644204f50c2b100d9aab
+WARNING:hf-to-gguf:Failed to load model config from /hub/models--nomic-ai--nomic-embed-text-v1.5/snapshots/e9b6763023c676ca8431644204f50c2b100d9aab: nomic-ai/nomic-bert-2048 You can inspect the repository content at https://hf.co//hub/models--nomic-ai--nomic-embed-text-v1.5/snapshots/e9b6763023c676ca8431644204f50c2b100d9aab.
+Please pass the argument `trust_remote_code=True` to allow custom code to be run.
+WARNING:hf-to-gguf:Trying to load config.json instead
+INFO:hf-to-gguf:Model architecture: NomicBertModel
+WARNING:hf-to-gguf:Failed to load model config from /hub/models--nomic-ai--nomic-embed-text-v1.5/snapshots/e9b6763023c676ca8431644204f50c2b100d9aab: nomic-ai/nomic-bert-2048 You can inspect the repository content at https://hf.co//hub/models--nomic-ai--nomic-embed-text-v1.5/snapshots/e9b6763023c676ca8431644204f50c2b100d9aab.
+Please pass the argument `trust_remote_code=True` to allow custom code to be run.
+WARNING:hf-to-gguf:Trying to load config.json instead
+INFO:hf-to-gguf:gguf: indexing model part 'model.safetensors'
+INFO:hf-to-gguf:heuristics unable to detect tensor dtype, defaulting to --outtype f16
+INFO:gguf.gguf_writer:gguf: This GGUF file is for Little Endian only
+INFO:hf-to-gguf:Exporting model...
+INFO:hf-to-gguf:token_embd_norm.bias,            torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:token_embd_norm.weight,          torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:token_types.weight,              torch.float32 --> F32, shape = {768, 2}
+INFO:hf-to-gguf:token_embd.weight,               torch.float32 --> F16, shape = {768, 30528}
+INFO:hf-to-gguf:blk.0.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.0.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.0.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.0.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.0.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.0.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.0.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.0.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.0.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.1.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.1.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.1.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.1.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.1.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.1.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.1.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.1.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.1.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.10.attn_qkv.weight,          torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.10.attn_output.weight,       torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.10.ffn_up.weight,            torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.10.ffn_gate.weight,          torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.10.ffn_down.weight,          torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.10.attn_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.10.attn_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.10.layer_output_norm.bias,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.10.layer_output_norm.weight, torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.11.attn_qkv.weight,          torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.11.attn_output.weight,       torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.11.ffn_up.weight,            torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.11.ffn_gate.weight,          torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.11.ffn_down.weight,          torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.11.attn_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.11.attn_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.11.layer_output_norm.bias,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.11.layer_output_norm.weight, torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.2.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.2.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.2.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.2.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.2.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.2.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.2.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.2.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.2.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.3.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.3.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.3.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.3.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.3.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.3.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.3.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.3.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.3.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.4.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.4.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.4.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.4.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.4.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.4.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.4.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.4.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.4.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.5.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.5.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.5.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.5.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.5.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.5.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.5.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.5.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.5.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.6.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.6.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.6.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.6.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.6.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.6.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.6.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.6.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.6.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.7.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.7.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.7.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.7.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.7.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.7.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.7.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.7.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.7.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.8.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.8.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.8.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.8.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.8.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.8.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.8.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.8.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.8.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.9.attn_qkv.weight,           torch.float32 --> F16, shape = {768, 2304}
+INFO:hf-to-gguf:blk.9.attn_output.weight,        torch.float32 --> F16, shape = {768, 768}
+INFO:hf-to-gguf:blk.9.ffn_up.weight,             torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.9.ffn_gate.weight,           torch.float32 --> F16, shape = {768, 3072}
+INFO:hf-to-gguf:blk.9.ffn_down.weight,           torch.float32 --> F16, shape = {3072, 768}
+INFO:hf-to-gguf:blk.9.attn_output_norm.bias,     torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.9.attn_output_norm.weight,   torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.9.layer_output_norm.bias,    torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:blk.9.layer_output_norm.weight,  torch.float32 --> F32, shape = {768}
+INFO:hf-to-gguf:Set meta model
+INFO:hf-to-gguf:Set model parameters
+INFO:hf-to-gguf:gguf: context length = 2048
+INFO:hf-to-gguf:gguf: embedding length = 768
+INFO:hf-to-gguf:gguf: feed forward length = 3072
+INFO:hf-to-gguf:gguf: head count = 12
+WARNING:hf-to-gguf:Unknown RoPE type: default
+INFO:hf-to-gguf:gguf: rope scaling type = NONE
+INFO:hf-to-gguf:gguf: rope theta = 1000.0
+INFO:hf-to-gguf:gguf: layer norm epsilon = 1e-12
+INFO:hf-to-gguf:gguf: file type = 1
+INFO:hf-to-gguf:Set model quantization version
+INFO:hf-to-gguf:Set model tokenizer
+INFO:gguf.vocab:Setting special token type bos to 101
+INFO:gguf.vocab:Setting special token type eos to 102
+INFO:gguf.vocab:Setting special token type unk to 100
+INFO:gguf.vocab:Setting special token type sep to 102
+INFO:gguf.vocab:Setting special token type pad to 0
+WARNING:gguf.vocab:No handler for special token type cls with id 101 - skipping
+INFO:gguf.vocab:Setting special token type mask to 103
+INFO:gguf.vocab:Setting add_bos_token to True
+INFO:gguf.vocab:Setting add_eos_token to True
+INFO:gguf.vocab:Setting add_sep_token to False
+INFO:gguf.vocab:Setting normalizer_lowercase to True
+INFO:gguf.vocab:Setting clean_spaces to True
+INFO:gguf.gguf_writer:Writing the following files:
+INFO:gguf.gguf_writer:/out/nomic-embed-text-v1-5.gguf: n_tensors = 112, total_size = 273.5M
+
+Writing:   0%|          | 0.00/274M [00:00<?, ?byte/s]
+Writing:  17%|█▋        | 46.9M/274M [00:00<00:00, 367Mbyte/s]
+Writing:  31%|███       | 84.7M/274M [00:00<00:00, 350Mbyte/s]
+Writing:  45%|████▍     | 122M/274M [00:00<00:00, 348Mbyte/s] 
+Writing:  59%|█████▊    | 160M/274M [00:00<00:00, 345Mbyte/s]
+Writing:  72%|███████▏  | 198M/274M [00:00<00:00, 344Mbyte/s]
+Writing:  87%|████████▋ | 239M/274M [00:00<00:00, 359Mbyte/s]
+Writing: 100%|██████████| 274M/274M [00:00<00:00, 353Mbyte/s]
+INFO:hf-to-gguf:Model successfully exported to /out/nomic-embed-text-v1-5.gguf

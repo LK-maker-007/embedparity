@@ -1,0 +1,3 @@
+server: errored expected: errored
+last error line: asyncio.exceptions.CancelledError
+SHOWN

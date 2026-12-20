@@ -1,0 +1,1270 @@
+{
+ "code": {
+  "embedparity/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/core/encoders.py": "eaedd809728d8de92ce35c275dd1bc985e2567cae311a9f6e0f428155306b2d2",
+  "embedparity/core/engines.py": "482959861dfc7bcce000b70978f4e8773bf1e5277688b9f6fe97d0559c36a1c5",
+  "embedparity/core/gate.py": "7d1391414e6c37bc71705acae24c7c67079a70927a700cb2bdb9f777a572276d",
+  "embedparity/core/guard.py": "d8cb755db360032df93aa873c5849aa578a7c638f8ca77453a18b0c5ad96ec56",
+  "embedparity/core/held_out.py": "ec0c4aaf687bc2daac4d87485cd09a98389651188d04f9bb17e2d81a6371d2cd",
+  "embedparity/core/machine.py": "39bc756de58a9a326dfcaa791b59db58819596afdb31da00ecd73a5d7c53efb2",
+  "embedparity/core/reference.py": "aef5403580457cbc90995d7c97f54f03507e4741cc67809c843556c0d86ee488",
+  "embedparity/core/scoring.py": "4bbba1ef11370273247201be19a2c5b939d7a62f24b3193ee5029f118cd390fc",
+  "embedparity/core/tei.py": "5861836800fab6f74a166c57cbe2ff0be097927c69aa8ca3d2c037fab8651efc",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "c3ae87640b5bcf7c821bc0117556a7b9a6dfba1872fe5e5d45cd3301b5413744",
+  "embedparity/hunt/attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/attack/applied.py": "47a5c30c0e990ab287896b50418281809e2ee3dd077dea1709d6e599ae68afeb",
+  "embedparity/hunt/attack/client.py": "f4f1dde49a5ab206523d746e20498754db2f6244a11fd34c3b9229bf99df29ef",
+  "embedparity/hunt/attack/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/attack/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/attack/mutate.py": "775d55164385fd3133f14931026b0a55969063a810bf495e8661ee5bd831186a",
+  "embedparity/hunt/attack/passes.py": "e1829690d7aef6ab40329376455876521d63d7230343bb87be55739c019ed318",
+  "embedparity/hunt/attack/paths.py": "8a6cae10aded23380f6cf142fb43d945a0fc629683b6580fba16c57fdaa8e586",
+  "embedparity/hunt/attack/traces.py": "34d6bd4805cbb0b032f8dc7363ffb782607e4b3f965be8ba0d6774191b0662ea",
+  "embedparity/hunt/base.py": "42fb1471998f342f238d67dc5a7a780209176fc8ec947e85ebad438b1dda2fd8",
+  "embedparity/hunt/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/commands/attack.py": "fbe9ea0619164807dc17f2608a67e7bf3c9b53b2cf2de3b479ea8fa56e8900dd",
+  "embedparity/hunt/commands/prepare.py": "93d83f5c65625692b74663d47de121094d135801519f4430e12514329d3c7eb8",
+  "embedparity/hunt/commands/prove.py": "93146bc5a20df028f8b1f0560e3f5140f8ea4893eeda9f292eee848e7ef8cf1f",
+  "embedparity/hunt/commands/report.py": "f2f030df7a303657a2f7bd1b291b0614781906a69224a9dc96cf5314f0715808",
+  "embedparity/hunt/judge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/judge/declared.py": "df390437681ef27fed9d903350a8e4c34c0691bd7f564d23820c91ed4f657c70",
+  "embedparity/hunt/judge/disputes.py": "d47f47f45fdf72125ba66886293ee161ce9994dda968ae77bcaeac9f0fdef81a",
+  "embedparity/hunt/judge/evaluate.py": "52010d7ff93a08578fbcd9593e5d796e1da527af8cc25973b4cab647bf0f3ef2",
+  "embedparity/hunt/judge/loud.py": "bf41abca0394ebaeb9541bfd72d52b020ccf4fecc83314c408fd60828814d4a0",
+  "embedparity/hunt/judge/oracles.py": "17c21dac73a790691a56738d44e09cfbb9f70e074862041d02e6d973b5076fb2",
+  "embedparity/hunt/judge/own_code.py": "7c589f45155341f32387da012fd28466e243f5cfba24572e6a5aabe1dc70f935",
+  "embedparity/hunt/judge/own_reference.py": "a92d034b51399c5b258c53ca0a14b1e05881e859c42979613cf8e8982a5fcbbf",
+  "embedparity/hunt/ledger.py": "6474a3a803cbffe2d8f694b2fa3bed5d8fe1b5c92d4aed277eb580772d505e09",
+  "embedparity/hunt/models.py": "21883705af3a482a12fa70cfb31488ca6a7576f896106eb7de014d72b16c1f92",
+  "embedparity/hunt/prove/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/prove/bench.py": "0c739bfcb461a5defd2b86e2b92790a021c15ea01e60a210d0530c30b4c8673f",
+  "embedparity/hunt/prove/confirm.py": "07a0df7fe8bc3288ad3ba1f633f00570a9e12ab465d3821d26239b94de460e75",
+  "embedparity/hunt/prove/harm.py": "693f78e2e2ca15b6582e72541a9e4d24eb951dceab3e7bb3afb7fd343d007436",
+  "embedparity/hunt/prove/imitate.py": "aab72601bc6fa95497cd6b20c1d8e7916adee40d69eeefe8a8232963b8444901",
+  "embedparity/hunt/prove/localise.py": "7c3fb2ad7bb81e17c2d9b5d4590998f229db3c6b89a971fd7e4296836447d187",
+  "embedparity/hunt/prove/loud.py": "dab135dcc8792a9d457ab5707bd1a544e6a3ce1748a093d3e031e995ab7c0983",
+  "embedparity/hunt/prove/repro.py": "547e2301c61d374caff2b28a157730be8aa36104797909c4d828026c91f7c748",
+  "embedparity/hunt/prove/scan.py": "942e3b738587ab88e13b1158c88302c6b0695d0efac9d7974a190921e3456ae2",
+  "embedparity/hunt/prove/sequence.py": "fc047b7b85cc1e67b5160d01203fc53ae8cc993c383106c41c7bf42c107aabeb",
+  "embedparity/hunt/prove/session.py": "ec5242d53ef732088df9e413aa0900250c7d42f28f22104f62ea46f87ae8624a",
+  "embedparity/hunt/prove/shrink.py": "e5474a753a696a12da28ebf6ab22c73bc9d96e48e926b9d38de1877df6496648",
+  "embedparity/hunt/triage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/triage/catalog.py": "e01872bb2a440e5cce039dad0c58f32637d22c782a15b156086ed3323f8c218a",
+  "embedparity/hunt/triage/tracker.py": "3e8021bc034bebf4ad2ab6125d4aaf3957e8bc7a79784cdce7b588d6f569b908",
+  "embedparity/hunt/triage/verify.py": "9db07d5e065609210392961d9aa0604cb01d0e29232468df7040110a330ac0c7"
+ },
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "tei",
+  "env": {},
+  "value": null
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "natural-0041",
+    "natural-0055",
+    "natural-0071",
+    "natural-0109",
+    "natural-0142",
+    "natural-0145",
+    "natural-0148",
+    "natural-0181",
+    "natural-0182",
+    "natural-0205",
+    "natural-0221",
+    "natural-0227",
+    "natural-0290",
+    "natural-0292",
+    "natural-0334",
+    "natural-0371",
+    "natural-0375",
+    "natural-0378",
+    "natural-0408",
+    "natural-0434"
+   ],
+   [
+    "natural-0041",
+    "natural-0055",
+    "natural-0071",
+    "natural-0109",
+    "natural-0142",
+    "natural-0145",
+    "natural-0148",
+    "natural-0181",
+    "natural-0182",
+    "natural-0205",
+    "natural-0221",
+    "natural-0227",
+    "natural-0290",
+    "natural-0292",
+    "natural-0334",
+    "natural-0371",
+    "natural-0375",
+    "natural-0378",
+    "natural-0408",
+    "natural-0434"
+   ],
+   [
+    "natural-0041",
+    "natural-0055",
+    "natural-0071",
+    "natural-0109",
+    "natural-0142",
+    "natural-0145",
+    "natural-0148",
+    "natural-0181",
+    "natural-0182",
+    "natural-0205",
+    "natural-0221",
+    "natural-0227",
+    "natural-0290",
+    "natural-0292",
+    "natural-0334",
+    "natural-0371",
+    "natural-0375",
+    "natural-0378",
+    "natural-0408",
+    "natural-0434"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "natural-0041",
+   "natural-0055",
+   "natural-0071",
+   "natural-0109",
+   "natural-0142",
+   "natural-0145",
+   "natural-0148",
+   "natural-0181",
+   "natural-0182",
+   "natural-0205",
+   "natural-0221",
+   "natural-0227",
+   "natural-0290",
+   "natural-0292",
+   "natural-0334",
+   "natural-0371",
+   "natural-0375",
+   "natural-0378",
+   "natural-0408",
+   "natural-0434"
+  ]
+ },
+ "engine": "tei",
+ "failing": [
+  "natural-0000",
+  "natural-0001",
+  "natural-0002",
+  "natural-0003",
+  "natural-0004",
+  "natural-0005",
+  "natural-0006",
+  "natural-0007",
+  "natural-0008",
+  "natural-0009",
+  "natural-0010",
+  "natural-0011",
+  "natural-0012",
+  "natural-0013",
+  "natural-0014",
+  "natural-0015",
+  "natural-0016",
+  "natural-0017",
+  "natural-0018",
+  "natural-0019",
+  "natural-0020",
+  "natural-0021",
+  "natural-0022",
+  "natural-0023",
+  "natural-0024",
+  "natural-0025",
+  "natural-0026",
+  "natural-0027",
+  "natural-0028",
+  "natural-0029",
+  "natural-0030",
+  "natural-0031",
+  "natural-0032",
+  "natural-0033",
+  "natural-0034",
+  "natural-0035",
+  "natural-0036",
+  "natural-0037",
+  "natural-0038",
+  "natural-0039",
+  "natural-0040",
+  "natural-0041",
+  "natural-0042",
+  "natural-0043",
+  "natural-0044",
+  "natural-0045",
+  "natural-0046",
+  "natural-0047",
+  "natural-0048",
+  "natural-0049",
+  "natural-0050",
+  "natural-0051",
+  "natural-0052",
+  "natural-0053",
+  "natural-0054",
+  "natural-0055",
+  "natural-0056",
+  "natural-0057",
+  "natural-0058",
+  "natural-0059",
+  "natural-0060",
+  "natural-0061",
+  "natural-0062",
+  "natural-0063",
+  "natural-0064",
+  "natural-0065",
+  "natural-0066",
+  "natural-0067",
+  "natural-0068",
+  "natural-0069",
+  "natural-0070",
+  "natural-0071",
+  "natural-0072",
+  "natural-0073",
+  "natural-0074",
+  "natural-0075",
+  "natural-0076",
+  "natural-0077",
+  "natural-0078",
+  "natural-0079",
+  "natural-0080",
+  "natural-0081",
+  "natural-0082",
+  "natural-0083",
+  "natural-0084",
+  "natural-0085",
+  "natural-0086",
+  "natural-0087",
+  "natural-0088",
+  "natural-0089",
+  "natural-0090",
+  "natural-0091",
+  "natural-0092",
+  "natural-0093",
+  "natural-0094",
+  "natural-0095",
+  "natural-0096",
+  "natural-0097",
+  "natural-0098",
+  "natural-0099",
+  "natural-0100",
+  "natural-0101",
+  "natural-0102",
+  "natural-0103",
+  "natural-0104",
+  "natural-0105",
+  "natural-0106",
+  "natural-0107",
+  "natural-0108",
+  "natural-0109",
+  "natural-0110",
+  "natural-0111",
+  "natural-0112",
+  "natural-0113",
+  "natural-0114",
+  "natural-0115",
+  "natural-0116",
+  "natural-0117",
+  "natural-0118",
+  "natural-0119",
+  "natural-0120",
+  "natural-0121",
+  "natural-0122",
+  "natural-0123",
+  "natural-0124",
+  "natural-0125",
+  "natural-0126",
+  "natural-0127",
+  "natural-0128",
+  "natural-0129",
+  "natural-0130",
+  "natural-0131",
+  "natural-0132",
+  "natural-0133",
+  "natural-0134",
+  "natural-0135",
+  "natural-0136",
+  "natural-0137",
+  "natural-0138",
+  "natural-0139",
+  "natural-0140",
+  "natural-0141",
+  "natural-0142",
+  "natural-0143",
+  "natural-0144",
+  "natural-0145",
+  "natural-0146",
+  "natural-0147",
+  "natural-0148",
+  "natural-0149",
+  "natural-0150",
+  "natural-0151",
+  "natural-0152",
+  "natural-0153",
+  "natural-0154",
+  "natural-0155",
+  "natural-0156",
+  "natural-0157",
+  "natural-0158",
+  "natural-0159",
+  "natural-0160",
+  "natural-0161",
+  "natural-0162",
+  "natural-0163",
+  "natural-0164",
+  "natural-0165",
+  "natural-0166",
+  "natural-0167",
+  "natural-0168",
+  "natural-0169",
+  "natural-0170",
+  "natural-0171",
+  "natural-0172",
+  "natural-0173",
+  "natural-0174",
+  "natural-0175",
+  "natural-0176",
+  "natural-0177",
+  "natural-0178",
+  "natural-0179",
+  "natural-0180",
+  "natural-0181",
+  "natural-0182",
+  "natural-0183",
+  "natural-0184",
+  "natural-0185",
+  "natural-0186",
+  "natural-0187",
+  "natural-0188",
+  "natural-0189",
+  "natural-0190",
+  "natural-0191",
+  "natural-0192",
+  "natural-0193",
+  "natural-0194",
+  "natural-0195",
+  "natural-0196",
+  "natural-0197",
+  "natural-0198",
+  "natural-0199",
+  "natural-0200",
+  "natural-0201",
+  "natural-0202",
+  "natural-0203",
+  "natural-0204",
+  "natural-0205",
+  "natural-0206",
+  "natural-0207",
+  "natural-0208",
+  "natural-0209",
+  "natural-0210",
+  "natural-0211",
+  "natural-0212",
+  "natural-0213",
+  "natural-0214",
+  "natural-0215",
+  "natural-0216",
+  "natural-0217",
+  "natural-0218",
+  "natural-0219",
+  "natural-0220",
+  "natural-0221",
+  "natural-0222",
+  "natural-0223",
+  "natural-0224",
+  "natural-0225",
+  "natural-0226",
+  "natural-0227",
+  "natural-0228",
+  "natural-0229",
+  "natural-0230",
+  "natural-0231",
+  "natural-0232",
+  "natural-0233",
+  "natural-0234",
+  "natural-0235",
+  "natural-0236",
+  "natural-0237",
+  "natural-0238",
+  "natural-0239",
+  "natural-0240",
+  "natural-0241",
+  "natural-0242",
+  "natural-0243",
+  "natural-0244",
+  "natural-0245",
+  "natural-0246",
+  "natural-0247",
+  "natural-0248",
+  "natural-0249",
+  "natural-0250",
+  "natural-0251",
+  "natural-0252",
+  "natural-0253",
+  "natural-0254",
+  "natural-0255",
+  "natural-0256",
+  "natural-0257",
+  "natural-0258",
+  "natural-0259",
+  "natural-0260",
+  "natural-0261",
+  "natural-0262",
+  "natural-0263",
+  "natural-0264",
+  "natural-0265",
+  "natural-0266",
+  "natural-0267",
+  "natural-0268",
+  "natural-0269",
+  "natural-0270",
+  "natural-0271",
+  "natural-0272",
+  "natural-0273",
+  "natural-0274",
+  "natural-0275",
+  "natural-0276",
+  "natural-0277",
+  "natural-0278",
+  "natural-0279",
+  "natural-0280",
+  "natural-0281",
+  "natural-0282",
+  "natural-0283",
+  "natural-0284",
+  "natural-0285",
+  "natural-0286",
+  "natural-0287",
+  "natural-0288",
+  "natural-0289",
+  "natural-0290",
+  "natural-0291",
+  "natural-0292",
+  "natural-0293",
+  "natural-0294",
+  "natural-0295",
+  "natural-0296",
+  "natural-0297",
+  "natural-0298",
+  "natural-0299",
+  "natural-0300",
+  "natural-0301",
+  "natural-0302",
+  "natural-0303",
+  "natural-0304",
+  "natural-0305",
+  "natural-0306",
+  "natural-0307",
+  "natural-0308",
+  "natural-0309",
+  "natural-0310",
+  "natural-0311",
+  "natural-0312",
+  "natural-0313",
+  "natural-0314",
+  "natural-0315",
+  "natural-0316",
+  "natural-0317",
+  "natural-0318",
+  "natural-0319",
+  "natural-0320",
+  "natural-0321",
+  "natural-0322",
+  "natural-0323",
+  "natural-0324",
+  "natural-0325",
+  "natural-0326",
+  "natural-0327",
+  "natural-0328",
+  "natural-0329",
+  "natural-0330",
+  "natural-0331",
+  "natural-0332",
+  "natural-0333",
+  "natural-0334",
+  "natural-0335",
+  "natural-0336",
+  "natural-0337",
+  "natural-0338",
+  "natural-0339",
+  "natural-0340",
+  "natural-0341",
+  "natural-0342",
+  "natural-0343",
+  "natural-0344",
+  "natural-0345",
+  "natural-0346",
+  "natural-0347",
+  "natural-0348",
+  "natural-0349",
+  "natural-0350",
+  "natural-0351",
+  "natural-0352",
+  "natural-0353",
+  "natural-0354",
+  "natural-0355",
+  "natural-0356",
+  "natural-0357",
+  "natural-0358",
+  "natural-0359",
+  "natural-0360",
+  "natural-0361",
+  "natural-0362",
+  "natural-0363",
+  "natural-0364",
+  "natural-0365",
+  "natural-0366",
+  "natural-0367",
+  "natural-0368",
+  "natural-0369",
+  "natural-0370",
+  "natural-0371",
+  "natural-0372",
+  "natural-0373",
+  "natural-0374",
+  "natural-0375",
+  "natural-0376",
+  "natural-0377",
+  "natural-0378",
+  "natural-0379",
+  "natural-0380",
+  "natural-0381",
+  "natural-0382",
+  "natural-0383",
+  "natural-0384",
+  "natural-0385",
+  "natural-0386",
+  "natural-0387",
+  "natural-0388",
+  "natural-0389",
+  "natural-0390",
+  "natural-0391",
+  "natural-0392",
+  "natural-0393",
+  "natural-0394",
+  "natural-0395",
+  "natural-0396",
+  "natural-0397",
+  "natural-0398",
+  "natural-0399",
+  "natural-0400",
+  "natural-0401",
+  "natural-0402",
+  "natural-0403",
+  "natural-0404",
+  "natural-0405",
+  "natural-0406",
+  "natural-0407",
+  "natural-0408",
+  "natural-0409",
+  "natural-0410",
+  "natural-0411",
+  "natural-0412",
+  "natural-0413",
+  "natural-0414",
+  "natural-0415",
+  "natural-0416",
+  "natural-0417",
+  "natural-0418",
+  "natural-0419",
+  "natural-0420",
+  "natural-0421",
+  "natural-0422",
+  "natural-0423",
+  "natural-0424",
+  "natural-0425",
+  "natural-0426",
+  "natural-0427",
+  "natural-0428",
+  "natural-0429",
+  "natural-0430",
+  "natural-0431",
+  "natural-0432",
+  "natural-0433",
+  "natural-0434",
+  "natural-0435",
+  "natural-0436",
+  "natural-0437",
+  "natural-0438",
+  "natural-0439",
+  "natural-0440",
+  "natural-0441",
+  "natural-0442",
+  "natural-0443",
+  "natural-0444",
+  "natural-0445",
+  "natural-0446",
+  "natural-0447",
+  "natural-0448",
+  "natural-0449",
+  "natural-0450",
+  "natural-0451",
+  "natural-0452",
+  "natural-0453",
+  "natural-0454",
+  "natural-0455",
+  "natural-0456",
+  "natural-0457",
+  "natural-0458",
+  "natural-0459",
+  "natural-0460",
+  "natural-0461",
+  "natural-0462",
+  "natural-0463",
+  "natural-0464",
+  "natural-0465",
+  "natural-0466",
+  "natural-0467",
+  "natural-0468",
+  "natural-0469",
+  "natural-0470",
+  "natural-0471",
+  "natural-0472",
+  "natural-0473",
+  "natural-0474",
+  "natural-0475",
+  "natural-0476",
+  "natural-0477",
+  "natural-0478",
+  "natural-0479",
+  "natural-0480",
+  "natural-0481",
+  "natural-0482",
+  "natural-0483",
+  "natural-0484",
+  "natural-0485",
+  "natural-0486",
+  "natural-0487",
+  "natural-0488",
+  "natural-0489",
+  "natural-0490",
+  "natural-0491",
+  "natural-0492",
+  "natural-0493",
+  "natural-0494",
+  "natural-0495",
+  "natural-0496",
+  "natural-0497",
+  "natural-0498",
+  "natural-0499"
+ ],
+ "family": "natural",
+ "files": "hub",
+ "harm": [
+  {
+   "confirmatory": true,
+   "interval": [
+    -0.0008465380308407104,
+    0.025992810249667545
+   ],
+   "mean_change": 0.0122490083230288,
+   "p": 0.960290397096029,
+   "queries": 300,
+   "reference": 0.42939,
+   "served": 0.44164,
+   "subsets": null,
+   "task": "SciFact",
+   "texts": 5483,
+   "wrong_texts": 5483
+  },
+  {
+   "confirmatory": false,
+   "interval": [
+    -0.02869642717366995,
+    0.004067225214669593
+   ],
+   "mean_change": -0.011228388173019353,
+   "p": 0.0984290157098429,
+   "queries": 50,
+   "reference": 0.17285,
+   "served": 0.16162,
+   "subsets": [
+    "default"
+   ],
+   "task": "AILAStatutes",
+   "texts": 132,
+   "wrong_texts": 132
+  }
+ ],
+ "id": "919854691a4e",
+ "imitate": {
+  "candidates": [
+   {
+    "Dense": [
+     "kept",
+     "dropped"
+    ]
+   }
+  ],
+  "cause": {
+   "Dense": [
+    "kept",
+    "dropped"
+   ]
+  },
+  "inputs": 40,
+  "status": "explained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      0
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "position_ids": [
+      "the model's own",
+      1
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      4
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      6
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      10
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      12
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      126
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      510
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      128,
+      512
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": true,
+    "change": {
+     "Dense": [
+      "kept",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.9999999999996231,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "cls"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "max"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float64"
+     ]
+    },
+    "lowest_cosine": NaN,
+    "phase": 1,
+    "visible": false
+   }
+  ]
+ },
+ "kind": "",
+ "model": "distiluse",
+ "oracle": "S7/served",
+ "path": "default:default",
+ "reproduce": {
+  "detail": "width served: 768 expected: 512\nengine against sentence-transformers, cosine: [0.0]\nSHOWN\n",
+  "files": "results/hunt/prove/laptop/distiluse/tei/repro/919854691a4e",
+  "kind": "reference",
+  "shown": true
+ },
+ "request": {},
+ "route": "/embed",
+ "scan": {
+  "chosen": {
+   "task": "AILAStatutes",
+   "why": "the highest rate that fits"
+  },
+  "rates": {
+   "AILAStatutes": {
+    "affected": 132,
+    "interval": [
+     0.9717210132013917,
+     1.0
+    ],
+    "judged": 132,
+    "rate": 1.0
+   },
+   "ArguAna": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "CQADupstackGamingRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "CQADupstackUnixRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "FiQA2018": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "HagridRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "LEMBPasskeyRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "LegalBenchCorporateLobbying": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "MLQARetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "SCIDOCS": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "SpartQA": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "StackOverflowQA": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "StatcanDialogueDatasetRetrieval": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "TempReasonL1": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   },
+   "TwitterHjerneRetrieval": {
+    "affected": 177,
+    "interval": [
+     0.9787578642323219,
+     0.9999999999999999
+    ],
+    "judged": 177,
+    "rate": 1.0
+   },
+   "WinoGrande": {
+    "affected": 200,
+    "interval": [
+     0.9811546736227335,
+     1.0
+    ],
+    "judged": 200,
+    "rate": 1.0
+   }
+  }
+ },
+ "shrink": {
+  "characters": 1,
+  "detail": {
+   "characters": {
+    "budget": 400,
+    "calls": 4,
+    "minimal": true
+   },
+   "words": {
+    "budget": 400,
+    "calls": 4,
+    "minimal": true
+   }
+  },
+  "from": "natural-0434",
+  "text": "M",
+  "unit": "input",
+  "words": 1
+ },
+ "source": "results/hunt/runs/laptop/distiluse/tei/default/passes",
+ "state": "read",
+ "tau": 0.9999,
+ "time": "2026-12-20T21:22:05Z",
+ "verdict": {
+  "link": "https://github.com/huggingface/text-embeddings-inference/issues/1026",
+  "reader": "first reader",
+  "reason": "TEI's ONNX Runtime path drops the model's Dense layer and serves 768 numbers where the reference gives 512; the cause search named it (Dense kept to dropped), and the Candle path (no ONNX files, or --dtype float16) agrees. Reported as TEI #1026 (2026-12-11), fix open in #1027; found again by this run as in FINDINGS N15. The search ranked #744 and #600 first, both other faults; #1026 is known from N15's reading.",
+  "verdict": "known"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": "https://github.com/huggingface/text-embeddings-inference/issues/1026",
+   "reader": "first reader",
+   "reason": "TEI's ONNX Runtime path drops the model's Dense layer and serves 768 numbers where the reference gives 512; the cause search named it (Dense kept to dropped), and the Candle path (no ONNX files, or --dtype float16) agrees. Reported as TEI #1026 (2026-12-11), fix open in #1027; found again by this run as in FINDINGS N15. The search ranked #744 and #600 first, both other faults; #1026 is known from N15's reading.",
+   "verdict": "known"
+  }
+ },
+ "verify": {
+  "file": "results/hunt/verify/919854691a4e.json",
+  "match": "every word, best passage",
+  "nearest": [
+   {
+    "number": 744,
+    "passage": "```\nthread 'tokio-runtime-worker' panicked at core/src/queue.rs:87:14:\nQueue background task dropped the receiver or the receiver is too behind. This is a bug.: \"Full(..)\"\nstack backtrace:\n   0:     0x623ba0dc2eff - <unknown>\n   1:     0x623ba09afe33 - <unknown>\n   2:     0x623ba0dc2652 - <unknown>\n   3:     0x623ba0dc2d63 - <unknown>\n   4:     0x623ba0dc2427 - <unknown>\n   5:     0x623ba0dfef18 - <unknown>\n   6:     0x623ba0dfee79 - <unknown>\n   7:     0x623ba0dff31c - <unknown>\n   8:     0x623ba0210bef - <unknown>\n   9:     0x623ba0210f95 - <unknown>\n  10:     0x623ba0f56d5d - <unknown>\n  11",
+    "score": 8.607,
+    "state": "closed",
+    "title": "Bug Report: Cannot embed text `Queue background task dropped the receiver or the receiver is too behind. This is a bug.: \"Full(..)\"`",
+    "url": "https://github.com/huggingface/text-embeddings-inference/issues/744"
+   },
+   {
+    "number": 600,
+    "passage": "# error info \n```\ndense-embed  | 2025-04-23T03:14:03.297238Z  INFO text_embeddings_router: router/src/lib.rs:188: Maximum number of tokens per request: 128\ndense-embed  | 2025-04-23T03:14:03.297495Z  INFO text_embeddings_core::tokenization: core/src/tokenization.rs:28: Starting 48 tokenization workers\ndense-embed  | 2025-04-23T03:14:05.341111Z  INFO text_embeddings_router: router/src/lib.rs:230: Starting model backend\ndense-embed  | 2025-04-23T03:14:05.918661Z  INFO text_embeddings_backend_candle: backends/candle/src/lib.rs:317: Starting DistilBertModel model on Cuda(CudaDevice(DeviceId(1)))\nd",
+    "score": 5.984,
+    "state": "closed",
+    "title": "distiluse-base-multilingual-cased-v2 error when start",
+    "url": "https://github.com/huggingface/text-embeddings-inference/issues/600"
+   },
+   {
+    "number": 1040,
+    "passage": "The change itself: three places that built `position_ids` from scratch in the ORT backend now read `batch.position_ids`, so a singleton, a right-padded batch and a left-padded batch all carry the tokenizer's own positions. The test pins all three, both padding sides. While rebasing onto current `main` I kept both sets of tests in `backends/ort/src/tests.rs`, since the newer tests landed where ours goes.",
+    "score": 4.75,
+    "state": "open",
+    "title": "Preserve tokenizer position IDs in the ONNX backend across batch shapes",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/1040"
+   },
+   {
+    "number": 997,
+    "passage": "charan-rathore 2026-12-18T05:26:43Z: Marked ready for review. One piece of housekeeping while I was in there: main had moved and the branch had picked up a conflict in `backends/ort/src/tests.rs` (your two new tests landed where mine goes), so I rebased onto `e5bae87` and kept both sets of tests. The PR is clean and mergeable again, head `c70e566`.\n\nThe change itself is unchanged by the rebase: the three places that built `position_ids` from scratch now read `batch.position_ids`, so a singleton, a right-padded batch and a left-padded batch all carry the tokenizer's own positions. The test pins",
+    "score": 4.75,
+    "state": "closed",
+    "title": "Preserve tokenizer position IDs in the ONNX backend across batch shapes",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/997"
+   },
+   {
+    "number": 994,
+    "passage": "In production this setup hit `CUDA_ERROR_OUT_OF_MEMORY` about 9 times a day on an indexing workload. After an OOM the router sometimes kept answering `/health` with 200 while requests waited 30 s and more in the queue.",
+    "score": 4.75,
+    "state": "open",
+    "title": "Add --max-batch-attention to bound padded batch attention size",
+    "url": "https://github.com/huggingface/text-embeddings-inference/pull/994"
+   }
+  ],
+  "terms": [
+   "distiluse-base-multilingual-cased-v1",
+   "DistilBertModel",
+   "Dense",
+   "kept",
+   "dropped",
+   "M"
+  ]
+ },
+ "where": "laptop"
+}
