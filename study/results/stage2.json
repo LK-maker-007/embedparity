@@ -8,12 +8,12 @@
   "by_verdict": {
    "confirmed-new": 0,
    "reported": 0,
-   "no-report-found": 17,
-   "known": 16,
-   "by-design": 11,
-   "false-alarm": 11,
+   "no-report-found": 20,
+   "known": 26,
+   "by-design": 27,
+   "false-alarm": 17,
    "disputed": 0,
-   "not-read": 73,
+   "not-read": 38,
    "not-confirmed": 16,
    "dismissed": 22
   },
@@ -30,9 +30,9 @@
   "tei": {
    "no-report-found": 6,
    "known": 7,
-   "by-design": 10,
+   "by-design": 13,
    "false-alarm": 8,
-   "not-read": 15,
+   "not-read": 12,
    "not-confirmed": 15,
    "dismissed": 20,
    "all": 81,
@@ -42,8 +42,8 @@
    "no-report-found": 0,
    "known": 0,
    "by-design": 0,
-   "false-alarm": 1,
-   "not-read": 17,
+   "false-alarm": 5,
+   "not-read": 13,
    "not-confirmed": 1,
    "dismissed": 2,
    "all": 21,
@@ -51,10 +51,10 @@
   },
   "sglang": {
    "no-report-found": 1,
-   "known": 5,
+   "known": 6,
    "by-design": 0,
    "false-alarm": 1,
-   "not-read": 1,
+   "not-read": 0,
    "not-confirmed": 0,
    "dismissed": 0,
    "all": 8,
@@ -62,21 +62,21 @@
   },
   "ollama": {
    "no-report-found": 2,
-   "known": 0,
-   "by-design": 1,
-   "false-alarm": 0,
-   "not-read": 12,
+   "known": 2,
+   "by-design": 2,
+   "false-alarm": 2,
+   "not-read": 7,
    "not-confirmed": 0,
    "dismissed": 0,
    "all": 15,
    "proven": 10
   },
   "llamacpp": {
-   "no-report-found": 8,
-   "known": 4,
-   "by-design": 0,
+   "no-report-found": 11,
+   "known": 11,
+   "by-design": 12,
    "false-alarm": 1,
-   "not-read": 28,
+   "not-read": 6,
    "not-confirmed": 0,
    "dismissed": 0,
    "all": 41,
@@ -98,11 +98,11 @@
   "inputs": [
    {
     "path": "findings",
-    "sha256": "ec68e44385e85021a06398b0fc3c37a5727cf7c71a2f91a53e29f7fed9ceabec"
+    "sha256": "16041ddda80aeacae9f3a5d22f66e4a93f5178bd26291c4cb5d6ffae60bcb9e8"
    }
   ],
-  "commit": "19b16c030e05f9c663be762f13ee15afa1bd875d",
-  "now": "2026-12-20T22:50:23+00:00",
+  "commit": "e9b3d275b77332f630021432f9dacb9770abf103",
+  "now": "2026-12-20T23:21:17+00:00",
   "osaudit": "0.8.2"
  }
 }
