@@ -109,7 +109,7 @@ Default serving thus stays within 0.003 of the evaluated model wherever the engi
 \subsection{Stage 2: defects}
 \label{sec:stage2}
 
-The hunt produced \HuntFindings{} findings (Table~\ref{tab:stage2}). \HuntProven{} reproduce from their own script on fresh servers, and the cause search named the cause of \HuntExplained{}. A finding is dismissed by rule when the reference's tokenizer disagrees with the model's own tokenizer file, or when the reference loses as much at the engine's number type. \HuntNotRead{} findings from the last runs still await their tracker search and verdict. Of the \HuntHarmTests{} harm tests, \HuntHarmHolmBelow{} stay below 0.05 after Holm's correction; the smallest uncorrected $p$ is \HuntHarmMinP{}.
+The hunt produced \HuntFindings{} findings (Table~\ref{tab:stage2}). \HuntProven{} reproduce from their own script on fresh servers, and the cause search named the cause of \HuntExplained{}. A finding is dismissed by rule when the reference's tokenizer disagrees with the model's own tokenizer file, or when the reference loses as much at the engine's number type. \HuntNotRead{} findings have no verdict: their proof did not finish before the session ended, or neither the cause search nor the trackers explain them, and a verdict needs one or the other. Of the \HuntHarmTests{} harm tests, \HuntHarmHolmBelow{} stay below 0.05 after Holm's correction; the smallest uncorrected $p$ is \HuntHarmMinP{}.
 
 \begin{table}[t]
 \centering
@@ -129,7 +129,7 @@ No report was found.
 
 \paragraph{llama.cpp reads past the model's length limit.} llama.cpp embeds all-MiniLM-L6-v2 up to the model's 512 positions where sentence-transformers cuts at its configured 256 tokens; the cause search named this change, \texttt{limit: 256 to 512}. No report was found.
 
-\paragraph{Known defects found again.} Without being told about them, the hunt found SGLang's hierarchical cache returning another text's vector (cosine down to 0.049, PR~\#52221), SGLang's vector lengths at float16 (PR~\#50179; at bfloat16 no report was found), llama.cpp's handling of the \texttt{dimensions} request field (issue~\#25210), and TEI dropping a model's Dense layer on its ONNX path (issue~\#1026). % source: findings/known; FINDINGS N15, N21
+\paragraph{Known defects found again.} Without being told about them, the hunt found SGLang's hierarchical cache returning another text's vector (cosine down to 0.049, PR~\#52221), SGLang's vector lengths at float16 (PR~\#50179; at bfloat16 no report was found), llama.cpp's handling of the \texttt{dimensions} request field (issue~\#25210), TEI dropping a model's Dense layer on its ONNX path (issue~\#1026), llama.cpp and Ollama skipping the tokenizer's Unicode normalisation, so that decomposed text becomes other tokens~\cite{radway2026fingerprinting}, and llama.cpp answering HTTP 500 to a text longer than its physical batch, on purpose (PR~\#7389). % source: findings/known; FINDINGS N15, N21
 TEI computes GELU with its tanh approximation for models configured with exact GELU; the cause search named it, and TEI made the choice on purpose (PR~\#753).
 
 \section{Threats to Validity}

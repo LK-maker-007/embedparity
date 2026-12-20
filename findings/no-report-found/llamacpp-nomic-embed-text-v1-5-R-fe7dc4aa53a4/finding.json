@@ -1,0 +1,2201 @@
+{
+ "code": {
+  "embedparity/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/core/encoders.py": "eaedd809728d8de92ce35c275dd1bc985e2567cae311a9f6e0f428155306b2d2",
+  "embedparity/core/engines.py": "482959861dfc7bcce000b70978f4e8773bf1e5277688b9f6fe97d0559c36a1c5",
+  "embedparity/core/gate.py": "7d1391414e6c37bc71705acae24c7c67079a70927a700cb2bdb9f777a572276d",
+  "embedparity/core/guard.py": "d8cb755db360032df93aa873c5849aa578a7c638f8ca77453a18b0c5ad96ec56",
+  "embedparity/core/held_out.py": "ec0c4aaf687bc2daac4d87485cd09a98389651188d04f9bb17e2d81a6371d2cd",
+  "embedparity/core/machine.py": "39bc756de58a9a326dfcaa791b59db58819596afdb31da00ecd73a5d7c53efb2",
+  "embedparity/core/reference.py": "aef5403580457cbc90995d7c97f54f03507e4741cc67809c843556c0d86ee488",
+  "embedparity/core/scoring.py": "4bbba1ef11370273247201be19a2c5b939d7a62f24b3193ee5029f118cd390fc",
+  "embedparity/core/tei.py": "5861836800fab6f74a166c57cbe2ff0be097927c69aa8ca3d2c037fab8651efc",
+  "embedparity/hunt/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/__main__.py": "c3ae87640b5bcf7c821bc0117556a7b9a6dfba1872fe5e5d45cd3301b5413744",
+  "embedparity/hunt/attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/attack/applied.py": "47a5c30c0e990ab287896b50418281809e2ee3dd077dea1709d6e599ae68afeb",
+  "embedparity/hunt/attack/client.py": "f4f1dde49a5ab206523d746e20498754db2f6244a11fd34c3b9229bf99df29ef",
+  "embedparity/hunt/attack/flags.py": "edc6f62dd9acdc7e5c5f261c467d5e476159fa130bd4a0a2bb9d05440244895c",
+  "embedparity/hunt/attack/inputs.py": "f7f2c229ee788d1cdf895b02e51b73c591d070c0bfb6325cc67fb03eb96f1b4d",
+  "embedparity/hunt/attack/mutate.py": "775d55164385fd3133f14931026b0a55969063a810bf495e8661ee5bd831186a",
+  "embedparity/hunt/attack/passes.py": "e1829690d7aef6ab40329376455876521d63d7230343bb87be55739c019ed318",
+  "embedparity/hunt/attack/paths.py": "8a6cae10aded23380f6cf142fb43d945a0fc629683b6580fba16c57fdaa8e586",
+  "embedparity/hunt/attack/traces.py": "34d6bd4805cbb0b032f8dc7363ffb782607e4b3f965be8ba0d6774191b0662ea",
+  "embedparity/hunt/base.py": "42fb1471998f342f238d67dc5a7a780209176fc8ec947e85ebad438b1dda2fd8",
+  "embedparity/hunt/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/commands/attack.py": "fbe9ea0619164807dc17f2608a67e7bf3c9b53b2cf2de3b479ea8fa56e8900dd",
+  "embedparity/hunt/commands/prepare.py": "93d83f5c65625692b74663d47de121094d135801519f4430e12514329d3c7eb8",
+  "embedparity/hunt/commands/prove.py": "93146bc5a20df028f8b1f0560e3f5140f8ea4893eeda9f292eee848e7ef8cf1f",
+  "embedparity/hunt/commands/report.py": "f2f030df7a303657a2f7bd1b291b0614781906a69224a9dc96cf5314f0715808",
+  "embedparity/hunt/judge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/judge/declared.py": "df390437681ef27fed9d903350a8e4c34c0691bd7f564d23820c91ed4f657c70",
+  "embedparity/hunt/judge/disputes.py": "d47f47f45fdf72125ba66886293ee161ce9994dda968ae77bcaeac9f0fdef81a",
+  "embedparity/hunt/judge/evaluate.py": "52010d7ff93a08578fbcd9593e5d796e1da527af8cc25973b4cab647bf0f3ef2",
+  "embedparity/hunt/judge/loud.py": "bf41abca0394ebaeb9541bfd72d52b020ccf4fecc83314c408fd60828814d4a0",
+  "embedparity/hunt/judge/oracles.py": "17c21dac73a790691a56738d44e09cfbb9f70e074862041d02e6d973b5076fb2",
+  "embedparity/hunt/judge/own_code.py": "7c589f45155341f32387da012fd28466e243f5cfba24572e6a5aabe1dc70f935",
+  "embedparity/hunt/judge/own_reference.py": "a92d034b51399c5b258c53ca0a14b1e05881e859c42979613cf8e8982a5fcbbf",
+  "embedparity/hunt/ledger.py": "6474a3a803cbffe2d8f694b2fa3bed5d8fe1b5c92d4aed277eb580772d505e09",
+  "embedparity/hunt/models.py": "21883705af3a482a12fa70cfb31488ca6a7576f896106eb7de014d72b16c1f92",
+  "embedparity/hunt/prove/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/prove/bench.py": "0c739bfcb461a5defd2b86e2b92790a021c15ea01e60a210d0530c30b4c8673f",
+  "embedparity/hunt/prove/confirm.py": "07a0df7fe8bc3288ad3ba1f633f00570a9e12ab465d3821d26239b94de460e75",
+  "embedparity/hunt/prove/harm.py": "693f78e2e2ca15b6582e72541a9e4d24eb951dceab3e7bb3afb7fd343d007436",
+  "embedparity/hunt/prove/imitate.py": "f6d5f2a2b5a44c125419c75af0d6ca158e7f2b5e942797d6f2643a3c6384c6c4",
+  "embedparity/hunt/prove/localise.py": "7c3fb2ad7bb81e17c2d9b5d4590998f229db3c6b89a971fd7e4296836447d187",
+  "embedparity/hunt/prove/loud.py": "dab135dcc8792a9d457ab5707bd1a544e6a3ce1748a093d3e031e995ab7c0983",
+  "embedparity/hunt/prove/repro.py": "547e2301c61d374caff2b28a157730be8aa36104797909c4d828026c91f7c748",
+  "embedparity/hunt/prove/scan.py": "942e3b738587ab88e13b1158c88302c6b0695d0efac9d7974a190921e3456ae2",
+  "embedparity/hunt/prove/sequence.py": "fc047b7b85cc1e67b5160d01203fc53ae8cc993c383106c41c7bf42c107aabeb",
+  "embedparity/hunt/prove/session.py": "ec5242d53ef732088df9e413aa0900250c7d42f28f22104f62ea46f87ae8624a",
+  "embedparity/hunt/prove/shrink.py": "e5474a753a696a12da28ebf6ab22c73bc9d96e48e926b9d38de1877df6496648",
+  "embedparity/hunt/triage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "embedparity/hunt/triage/catalog.py": "e01872bb2a440e5cce039dad0c58f32637d22c782a15b156086ed3323f8c218a",
+  "embedparity/hunt/triage/tracker.py": "3e8021bc034bebf4ad2ab6125d4aaf3957e8bc7a79784cdce7b588d6f569b908",
+  "embedparity/hunt/triage/verify.py": "9db07d5e065609210392961d9aa0604cb01d0e29232468df7040110a330ac0c7"
+ },
+ "config": {
+  "args": [],
+  "changed": null,
+  "engine": "llamacpp",
+  "env": {},
+  "value": null
+ },
+ "confirm": {
+  "attempts": [
+   [
+    "edge-long-word",
+    "edge-repeat"
+   ],
+   [
+    "edge-long-word",
+    "edge-repeat"
+   ],
+   [
+    "edge-long-word",
+    "edge-repeat"
+   ]
+  ],
+  "state": "confirmed",
+  "steady": [
+   "edge-long-word",
+   "edge-repeat"
+  ]
+ },
+ "engine": "llamacpp",
+ "failing": [
+  "edge-long-word",
+  "edge-repeat"
+ ],
+ "family": "edge",
+ "files": "hub",
+ "id": "fe7dc4aa53a4",
+ "imitate": {
+  "candidates": [],
+  "cause": null,
+  "inputs": 22,
+  "status": "unexplained",
+  "tried": [
+   {
+    "agrees": false,
+    "change": {},
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "token_type_ids": [
+      0,
+      1
+     ]
+    },
+    "lowest_cosine": 0.2912103739163853,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.24746327260352996,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.32657485571239314,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.30395161408272936,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.3120604866155142,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "add_special_tokens": [
+      true,
+      false
+     ]
+    },
+    "lowest_cosine": 0.2076757919313825,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "tokenizer.json": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      2
+     ]
+    },
+    "lowest_cosine": 0.43157907033449455,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      10
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      12
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      62
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      64
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      766
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      768
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      998
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      1000
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      2046
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "cls"
+     ]
+    },
+    "lowest_cosine": 0.2866246295898771,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "max"
+     ]
+    },
+    "lowest_cosine": 0.16516351887249403,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "mean_sqrt_len_tokens"
+     ]
+    },
+    "lowest_cosine": 0.2926018813773118,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.29758476198412853,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.31298601596599385,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.29368904713846233,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "lowest_cosine": 0.29248517724867257,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "float64"
+     ]
+    },
+    "lowest_cosine": 0.29260183803070944,
+    "phase": 1,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      2
+     ]
+    },
+    "lowest_cosine": 0.4535472669625356,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      2
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.41634521100020017,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      2
+     ]
+    },
+    "lowest_cosine": 0.4338587750608865,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      8192,
+      2
+     ]
+    },
+    "lowest_cosine": 0.2918871679235695,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      2
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.4272164170864601,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      8192,
+      2
+     ]
+    },
+    "lowest_cosine": 0.4332215506286787,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.34238760062691187,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "[SEP]": [
+      "once",
+      "twice"
+     ]
+    },
+    "lowest_cosine": 0.3444977848451881,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "[SEP]": [
+      "once",
+      "dropped"
+     ]
+    },
+    "lowest_cosine": 0.34941575200508823,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.3274870569025121,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.3283615172405434,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      10
+     ]
+    },
+    "lowest_cosine": 0.32657485571239314,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      12
+     ]
+    },
+    "lowest_cosine": 0.32657485571239314,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[CLS]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      62
+     ]
+    },
+    "lowest_cosine": 0.32657485571239314,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.3290457337972308,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.2791870489842376,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.3139734550750779,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      10
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.31298601596599385,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      12
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.31298601596599385,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      62
+     ],
+     "pooling_mode": [
+      "mean",
+      "lasttoken"
+     ]
+    },
+    "lowest_cosine": 0.31298601596599385,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.3175922355058881,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.3128724530547581,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      10
+     ]
+    },
+    "lowest_cosine": 0.3120604866155142,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      12
+     ]
+    },
+    "lowest_cosine": 0.3120604866155142,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "twice"
+     ],
+     "max_length": [
+      8192,
+      62
+     ]
+    },
+    "lowest_cosine": 0.3120604866155142,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.2963187519881271,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ],
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "lowest_cosine": 0.3053845960304209,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      8192,
+      10
+     ]
+    },
+    "lowest_cosine": 0.30395161408272936,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      8192,
+      12
+     ]
+    },
+    "lowest_cosine": 0.30395161408272936,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "[SEP]": [
+      "once",
+      "dropped"
+     ],
+     "max_length": [
+      8192,
+      62
+     ]
+    },
+    "lowest_cosine": 0.30395161408272936,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.29863058845876367,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      10
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.29758476198412853,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      12
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.29758476198412853,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_length": [
+      8192,
+      62
+     ],
+     "pooling_mode": [
+      "mean",
+      "weightedmean"
+     ]
+    },
+    "lowest_cosine": 0.29758476198412853,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      8192,
+      10
+     ]
+    },
+    "lowest_cosine": 0.29368904713846233,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      8192,
+      12
+     ]
+    },
+    "lowest_cosine": 0.29368904713846233,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "dtype": [
+      "float32",
+      "bfloat16"
+     ],
+     "max_length": [
+      8192,
+      62
+     ]
+    },
+    "lowest_cosine": 0.29368904713846233,
+    "phase": 1,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "is_causal": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.4070844161790564,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "activation_function": [
+      "swiglu",
+      "gelu"
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "attention_probs_dropout_prob": [
+      0.0,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "embd_pdrop": [
+      0.0,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "head_dim": [
+      64,
+      128
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "head_dim": [
+      64,
+      256
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "head_dim": [
+      64,
+      112
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "silu",
+      "gelu"
+     ]
+    },
+    "lowest_cosine": 0.33451970854811197,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "silu",
+      "gelu_pytorch_tanh"
+     ]
+    },
+    "lowest_cosine": 0.33462839421729124,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_act": [
+      "silu",
+      "gelu_new"
+     ]
+    },
+    "lowest_cosine": 0.3346284128275729,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "hidden_dropout_prob": [
+      0.0,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      1024
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      384
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      128
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      4096
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      2048
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      2560
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      1536
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "hidden_size": [
+      768,
+      256
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.1
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "initializer_range": [
+      0.02,
+      0.01
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      1536
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      4096
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      1152
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      512
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      9728
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      8960
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      12288
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "intermediate_size": [
+      3072,
+      14336
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_epsilon": [
+      1e-12,
+      1e-06
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_epsilon": [
+      1e-12,
+      1e-05
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-12,
+      1e-05
+     ]
+    },
+    "lowest_cosine": 0.292607687617623,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "layer_norm_eps": [
+      1e-12,
+      1e-07
+     ]
+    },
+    "lowest_cosine": 0.29260191726920004,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      512
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      514
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      8192
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      32768
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      40960
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      8194
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      131072
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "max_position_embeddings": [
+      2048,
+      7999
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "mlp_fc1_bias": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "mlp_fc2_bias": [
+      false,
+      true
+     ]
+    },
+    "lowest_cosine": 0.2926018815240165,
+    "phase": 2,
+    "visible": false
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "bert"
+     ]
+    },
+    "lowest_cosine": 0.003611332969090835,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "modernbert"
+     ]
+    },
+    "failed": "StrictDataclassFieldValidationError: Validation error for field 'rope_parameters':\n    TypeError: Field 'rope_parameters' with value {'rope_theta': 1000.0, 'rope_type': 'default'} doesn't match any type in (dict[typing.Literal['full_attention', 'sliding_attention'], dict], <class 'NoneType'>). Errors: Invalid key or value in dict 'rope_parameters'; Field 'rope_parameters' expected NoneType, got dict (value: {'rope_theta': 1000.0, 'rope_type': 'default'})",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "xlm-roberta"
+     ]
+    },
+    "lowest_cosine": -0.03967526676381188,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "qwen3"
+     ]
+    },
+    "failed": "RuntimeError: The size of tensor a (12) must match the size of tensor b (32) at non-singleton dimension 1",
+    "phase": 2
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "roberta"
+     ]
+    },
+    "lowest_cosine": -0.04284263317837683,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "agrees": false,
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "distilbert"
+     ]
+    },
+    "lowest_cosine": 0.0028627702814416588,
+    "phase": 2,
+    "visible": true
+   },
+   {
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "mpnet"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamSynchronize\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "model_type": [
+      "nomic_bert",
+      "gemma3_text"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "n_positions": [
+      8192,
+      512
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "n_positions": [
+      8192,
+      2048
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      16
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      32
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      2
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      3
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      6
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      4
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      8
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_attention_heads": [
+      12,
+      28
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      24
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      6
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      28
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      22
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      36
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      2
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      16
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "num_hidden_layers": [
+      12,
+      3
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      1
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      50283
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      151643
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      3
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      2
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      128001
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      11
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "pad_token_id": [
+      0,
+      151645
+     ]
+    },
+    "failed": "AssertionError: Padding_idx must be within num_embeddings",
+    "phase": 2
+   },
+   {
+    "change": {
+     "qkv_proj_bias": [
+      false,
+      true
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "resid_pdrop": [
+      0.0,
+      0.1
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "rotary_emb_base": [
+      1000,
+      160000.0
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "rotary_emb_base": [
+      1000,
+      20000.0
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "rotary_emb_base": [
+      1000,
+      10000
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "summary_first_dropout": [
+      0.0,
+      0.1
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "summary_type": [
+      "cls_index",
+      "first"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "torch_dtype": [
+      "float32",
+      "bfloat16"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "torch_dtype": [
+      "float32",
+      "float16"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.7.0"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.8.2"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.51.3"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.11.3"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.51.0"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.57.1"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.36.2"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "transformers_version": [
+      "5.3.0.dev0",
+      "4.52.4"
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      2,
+      1
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      2,
+      0
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "type_vocab_size": [
+      2,
+      4
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "use_cache": [
+      true,
+      false
+     ]
+    },
+    "failed": "AcceleratorError: CUDA error: device-side assert triggered\nSearch for `cudaErrorAssert' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 710 (CUDA_ERROR_ASSERT) from cuStreamIsCapturing\n\n",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      30522
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      250002
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      50368
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      151936
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      50265
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      30527
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      151669
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   },
+   {
+    "change": {
+     "vocab_size": [
+      30528,
+      250037
+     ]
+    },
+    "failed": "RuntimeError: You set `ignore_mismatched_sizes` to `False`, thus raising an error. For details look at the above report!",
+    "phase": 2
+   }
+  ]
+ },
+ "kind": "",
+ "localise": {
+  "separates": [],
+  "table": [
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/embeddings",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/embedding",
+    "setting": "default"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "--cache-idle-slots=off"
+   },
+   {
+    "engine": "llamacpp",
+    "fails": true,
+    "files": "hub",
+    "route": "/v1/embeddings",
+    "setting": "--cache-prompt=off"
+   }
+  ]
+ },
+ "model": "nomic-embed-text-v1-5",
+ "oracle": "R",
+ "path": "default:default",
+ "reproduce": {
+  "detail": "width served: 768 expected: 768\nengine against sentence-transformers, cosine: [0.38678527263001994]\nSHOWN\n",
+  "files": "results/hunt/prove/box-cpu/nomic-embed-text-v1-5/llamacpp/repro/fe7dc4aa53a4",
+  "kind": "reference",
+  "shown": true
+ },
+ "request": {},
+ "route": "/v1/embeddings",
+ "shrink": {
+  "characters": 101,
+  "detail": {
+   "characters": {
+    "budget": 400,
+    "calls": 400,
+    "minimal": false
+   }
+  },
+  "from": "edge-long-word",
+  "text": "ackinductivepropertiesinmillioninUKhaveabnormalPrPpositivityofcolorectalcancerpatientsarediagnosedwit",
+  "unit": "input",
+  "words": 1
+ },
+ "source": "results/hunt/runs/box-cpu/nomic-embed-text-v1-5/llamacpp/default/passes",
+ "state": "read",
+ "tau": 0.9999,
+ "time": "2026-12-20T23:16:28Z",
+ "verdict": {
+  "link": null,
+  "reader": "first reader",
+  "reason": "The failing inputs are words over 100 characters (edge-long-word, edge-repeat): llama.cpp's WordPiece loop splits them where the model's tokenizer maps them to [UNK], the defect of FINDINGS N3, here on nomic-embed-text-v1.5 (cosine 0.387); N3's searches found no report.",
+  "verdict": "no report found"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": null,
+   "reader": "first reader",
+   "reason": "The failing inputs are words over 100 characters (edge-long-word, edge-repeat): llama.cpp's WordPiece loop splits them where the model's tokenizer maps them to [UNK], the defect of FINDINGS N3, here on nomic-embed-text-v1.5 (cosine 0.387); N3's searches found no report.",
+   "verdict": "no report found"
+  }
+ },
+ "where": "box-cpu"
+}

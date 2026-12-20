@@ -330,13 +330,21 @@
   "words": 1
  },
  "source": "results/hunt/paths/laptop/mpnet/tei/precision_--dtype=float16",
- "state": "proven",
- "time": "2026-12-18T03:02:04Z",
+ "state": "read",
+ "time": "2026-12-20T23:18:14Z",
  "verdict": {
   "link": null,
   "reader": "first reader",
-  "reason": "TEI's Candle backend on all-mpnet-base-v2 gives another vector when the text spells <pad> (N18: positions numbered straight through it, found by hand) and for </s> alone (0.9988, unexplained). First 40 of 90 and 52 read; #363 (MPNet in TEI) and its review comments say nothing of positions or padding; #774 points at #646, Qwen3's pad side.",
+  "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk (FINDINGS N26), but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
   "verdict": "no report found"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": null,
+   "reader": "first reader",
+   "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk (FINDINGS N26), but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
+   "verdict": "no report found"
+  }
  },
  "verify": {
   "file": "results/hunt/verify/c858fda8bcc4.json",

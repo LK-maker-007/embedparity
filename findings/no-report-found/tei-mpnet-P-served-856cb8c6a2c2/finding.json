@@ -323,13 +323,21 @@
   "words": 1
  },
  "source": "results/hunt/paths/laptop/mpnet/tei/files_without_onnx_openvino",
- "state": "proven",
- "time": "2026-12-18T03:02:25Z",
+ "state": "read",
+ "time": "2026-12-20T23:18:28Z",
  "verdict": {
   "link": null,
   "reader": "first reader",
-  "reason": "The same flaw as 00a9d1c911c6 seen as two TEI paths disagreeing: on all-mpnet-base-v2 the Candle path (no ONNX files) differs from the ONNX path on </s> alone and on <pad>, shrunk to '</s>'. First 40 of 37 read: none names special tokens typed as text; #649 and #278 are other inconsistencies.",
+  "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk (FINDINGS N26), but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
   "verdict": "no report found"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": null,
+   "reader": "first reader",
+   "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk (FINDINGS N26), but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
+   "verdict": "no report found"
+  }
  },
  "verify": {
   "file": "results/hunt/verify/856cb8c6a2c2.json",
