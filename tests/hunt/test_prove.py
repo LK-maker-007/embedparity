@@ -184,15 +184,21 @@ def test_a_config_field_is_tried_with_the_values_real_models_give_it_and_only_af
     inner = Transformer(str(build_tiny_bert(tmp_path / "inner", initializer_range=0.5)))
     SentenceTransformer(modules=[inner, Pooling(16, "mean"), Normalize()], device="cpu").save(str(tmp_path / "bert"))
     ids = [list(inner.tokenizer(text)["input_ids"]) for text in TEXTS]
-    seen = {"hidden_act": ["gelu", "relu", "gelu_new", "silu"], "layer_norm_eps": [1e-12, 1e-5]}
+    seen = {
+        "hidden_act": ["gelu", "relu", "gelu_new", "silu"],
+        "layer_norm_eps": [1e-12, 1e-5],
+        "model_type": ["roberta", "qwen3"],
+        "vocab_size": [250002],
+    }
     twin = Twin(tmp_path / "bert", TEXTS[0], ids[0], values=seen)
     assert twin.plain["hidden_act"] == "gelu"
-    offered = [
-        s["hidden_act"]
-        for s in twin.single_changes(twin.plain, 10, False, False, phase=2)
-        if s["hidden_act"] != "gelu"
-    ]
+    changes = twin.single_changes(twin.plain, 10, False, False, phase=2)
+    offered = [s["hidden_act"] for s in changes if s["hidden_act"] != "gelu"]
     assert offered == ["relu", "gelu_new", "silu"]
+    # RoBERTa's weights are BERT's by name and shape, so that load is tried; Qwen3 or another vocabulary cannot load
+    # these weights, so they are never loaded at all
+    assert sorted(s["model_type"] for s in changes if s["model_type"] != "bert") == ["roberta"]
+    assert not [s for s in changes if s["vocab_size"] != twin.plain["vocab_size"]]
     # gelu_new moves this tiny model's vectors by less than tau, so the test takes an activation that shows
     found = explain(twin, twin.plain, ids, twin.encode({**twin.plain, "hidden_act": "relu"}, ids))
     assert found["cause"] == {"hidden_act": ["gelu", "relu"]}

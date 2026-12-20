@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 import torch
 from sentence_transformers.sentence_transformer.modules import Normalize, Pooling
-from transformers import AutoTokenizer
+from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 from embedparity.core.gate import TAU
 from embedparity.core.reference import load_reference_model
@@ -56,6 +56,7 @@ class Twin:
         self.tokenizer = AutoTokenizer.from_pretrained(str(snapshot))
         self.prefix, self.suffix = _frame(self.content(text), ids)
         self.base = load_reference_model(snapshot, device=device, text_only=False)
+        self.shapes = {name: tuple(p.shape) for name, p in self.base[0].auto_model.state_dict().items()}
         self.loaded: tuple[tuple[Any, ...], Any] | None = None
         self.readable: dict[bool, bool] = {}
         self.config = json.loads((snapshot / "config.json").read_text(encoding="utf-8"))
@@ -267,8 +268,19 @@ class Twin:
             choices["is_causal"] = [c for c in (False, True) if self._can_read(c)]
             for field in self.fields:
                 seen = [v for v in self.values.get(field, []) if _scalar(v) and v != self.config[field]]
-                choices[field] = seen[:VALUES_PER_FIELD]
+                choices[field] = [v for v in seen[:VALUES_PER_FIELD] if self._same_weights({field: v})]
         return [{**start, name: v} for name, options in choices.items() for v in options if v != start[name]]
+
+    def _same_weights(self, changes: Mapping[str, Any]) -> bool:
+        # A change that renames or reshapes a weight cannot load the trained weights, so no served vector follows it;
+        # it is checked on the meta device, which allocates nothing (a model_type change OOM-killed a 36 GB box)
+        try:
+            config = AutoConfig.from_pretrained(str(self.snapshot), **changes)
+            with torch.device("meta"):
+                built = AutoModel.from_config(config)
+        except Exception:
+            return False
+        return {name: tuple(p.shape) for name, p in built.state_dict().items()} == self.shapes
 
 
 def _scalar(value: Any) -> bool:
