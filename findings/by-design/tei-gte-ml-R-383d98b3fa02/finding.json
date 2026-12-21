@@ -2109,18 +2109,18 @@
  "source": "results/hunt/runs/box/gte-ml/tei/default/mutation/round-3/passes",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T23:17:45Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": "https://github.com/huggingface/text-embeddings-inference/pull/753",
   "reader": "first reader",
-  "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh'. The cause search named this change (hidden_act gelu to gelu_pytorch_tanh), and TEI's GTE model takes config.hidden_act (backends/candle/src/models/gte.rs:231,244 at v1.10.1; FINDINGS N29).",
+  "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh'. The cause search named this change (hidden_act gelu to gelu_pytorch_tanh), and TEI's GTE model takes config.hidden_act (backends/candle/src/models/gte.rs:231,244 at v1.10.1).",
   "verdict": "by design"
  },
  "verdicts": {
   "first reader": {
    "link": "https://github.com/huggingface/text-embeddings-inference/pull/753",
    "reader": "first reader",
-   "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh'. The cause search named this change (hidden_act gelu to gelu_pytorch_tanh), and TEI's GTE model takes config.hidden_act (backends/candle/src/models/gte.rs:231,244 at v1.10.1; FINDINGS N29).",
+   "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh'. The cause search named this change (hidden_act gelu to gelu_pytorch_tanh), and TEI's GTE model takes config.hidden_act (backends/candle/src/models/gte.rs:231,244 at v1.10.1).",
    "verdict": "by design"
   }
  },

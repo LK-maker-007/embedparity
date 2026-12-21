@@ -6,6 +6,7 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 
-# Raw passes and runs, about 17 GB; findings/ is the record kept in git, and the pins that make runs repeatable
+# Raw passes and runs, about 17 GB; git keeps findings/, the pins, and the run records the paper reads, added by name
 results/*
 !results/pins/
+!results/README.md

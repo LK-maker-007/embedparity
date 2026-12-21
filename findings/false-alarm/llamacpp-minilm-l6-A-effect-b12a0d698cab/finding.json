@@ -112,12 +112,20 @@
  },
  "source": "results/hunt/applied/laptop/minilm-l6/llamacpp",
  "state": "searched",
- "time": "2026-12-17T22:58:50Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": null,
   "reader": "first reader",
-  "reason": "llama.cpp pads the context to 256, so --ctx-size 64 is the same server (FINDINGS N5)",
+  "reason": "llama.cpp pads the context to a multiple of 256 (src/llama-context.cpp:441 at v1.2.0), so --ctx-size 64 is the same server.",
   "verdict": "false alarm"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": null,
+   "reader": "first reader",
+   "reason": "llama.cpp pads the context to a multiple of 256 (src/llama-context.cpp:441 at v1.2.0), so --ctx-size 64 is the same server.",
+   "verdict": "false alarm"
+  }
  },
  "verify": {
   "file": "results/hunt/verify/b12a0d698cab.json",

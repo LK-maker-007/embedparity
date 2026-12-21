@@ -922,18 +922,18 @@
  "source": "results/hunt/runs/laptop/distiluse/tei/default/passes",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T21:23:02Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": "https://github.com/huggingface/text-embeddings-inference/issues/1026",
   "reader": "first reader",
-  "reason": "The dimensions request truncates the 768-wide vector TEI's ONNX path serves without the model's Dense layer, so the 256 numbers are the wrong ones (cosine 0.055); it fails on /embed and /v1/embeddings at the default and passes at --dtype float16, the Candle path. Same cause as TEI #1026 (FINDINGS N15).",
+  "reason": "The dimensions request truncates the 768-wide vector TEI's ONNX path serves without the model's Dense layer, so the 256 numbers are the wrong ones (cosine 0.055); it fails on /embed and /v1/embeddings at the default and passes at --dtype float16, the Candle path. Same cause as TEI #1026.",
   "verdict": "known"
  },
  "verdicts": {
   "first reader": {
    "link": "https://github.com/huggingface/text-embeddings-inference/issues/1026",
    "reader": "first reader",
-   "reason": "The dimensions request truncates the 768-wide vector TEI's ONNX path serves without the model's Dense layer, so the 256 numbers are the wrong ones (cosine 0.055); it fails on /embed and /v1/embeddings at the default and passes at --dtype float16, the Candle path. Same cause as TEI #1026 (FINDINGS N15).",
+   "reason": "The dimensions request truncates the 768-wide vector TEI's ONNX path serves without the model's Dense layer, so the 256 numbers are the wrong ones (cosine 0.055); it fails on /embed and /v1/embeddings at the default and passes at --dtype float16, the Candle path. Same cause as TEI #1026.",
    "verdict": "known"
   }
  },

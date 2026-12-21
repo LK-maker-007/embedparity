@@ -359,18 +359,18 @@
  "source": "results/hunt/runs/box/me5-large/sglang/default/passes",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T23:17:59Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": "https://github.com/sgl-project/sglang/issues/55413",
   "reader": "first reader",
-  "reason": "SGLang v1.0.0 died on multilingual-e5-large: its log shows 'assert torch.equal(positions, expected_pos)', the XLM-RoBERTa position assertion that issue #55413 and PR #55414 report on multilingual-e5-base and PR #44237 on bge-m3 (FINDINGS M62).",
+  "reason": "SGLang v1.0.0 died on multilingual-e5-large: its log shows 'assert torch.equal(positions, expected_pos)', the XLM-RoBERTa position assertion that issue #55413 and PR #55414 report on multilingual-e5-base and PR #44237 on bge-m3.",
   "verdict": "known"
  },
  "verdicts": {
   "first reader": {
    "link": "https://github.com/sgl-project/sglang/issues/55413",
    "reader": "first reader",
-   "reason": "SGLang v1.0.0 died on multilingual-e5-large: its log shows 'assert torch.equal(positions, expected_pos)', the XLM-RoBERTa position assertion that issue #55413 and PR #55414 report on multilingual-e5-base and PR #44237 on bge-m3 (FINDINGS M62).",
+   "reason": "SGLang v1.0.0 died on multilingual-e5-large: its log shows 'assert torch.equal(positions, expected_pos)', the XLM-RoBERTa position assertion that issue #55413 and PR #55414 report on multilingual-e5-base and PR #44237 on bge-m3.",
    "verdict": "known"
   }
  },

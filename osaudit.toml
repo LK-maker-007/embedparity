@@ -161,3 +161,11 @@ reason = "a pull request number of llama.cpp"
 [[numbers.allow]]
 value = "1043"
 reason = "an issue number of TEI, the report we filed"
+
+[[numbers.allow]]
+value = "35391"
+reason = "an issue number of llama.cpp, the report we filed"
+
+[[numbers.allow]]
+value = "60159"
+reason = "an issue number of SGLang, the report we filed"

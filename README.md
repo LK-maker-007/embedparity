@@ -43,6 +43,9 @@ The hunter's code holds no check written for a known bug, and no list of models 
 | `paper/` | the paper's LaTeX source |
 | `tests/` | the same split as the code; a fake server walks our own code through every oracle and proof step, and is never evidence that the hunter finds bugs |
 | `findings/` | every finding the hunter has made, one folder each, sorted by verdict |
+| `results/` | the run records the paper reads, listed in `results/README.md` |
+
+At the top level, `osaudit.toml` traces every number in the paper to those records, `uv.lock` pins the laptop environment, `requirements-gpu.txt` pins a rented machine's with hashes, and `.github/workflows/tests.yml` runs the linter and the tests on every push.
 
 ## Findings
 

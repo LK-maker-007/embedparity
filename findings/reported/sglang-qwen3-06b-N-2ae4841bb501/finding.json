@@ -1354,6 +1354,11 @@
  "state": "measured",
  "tau": 0.9999,
  "time": "2026-12-17T22:31:53Z",
+ "upstream": {
+  "link": "https://github.com/sgl-project/sglang/issues/60159",
+  "quote": null,
+  "state": "reported"
+ },
  "verdict": {
   "link": null,
   "reader": "first reader",

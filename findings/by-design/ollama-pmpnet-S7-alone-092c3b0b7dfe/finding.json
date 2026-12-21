@@ -316,18 +316,18 @@
  "source": "results/hunt/paths/laptop/pmpnet/ollama/route__api_embeddings",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T23:16:49Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": "https://github.com/ollama/ollama/pull/6325",
   "reader": "first reader",
-  "reason": "Ollama's legacy /api/embeddings answers an empty prompt with HTTP 200 and an empty vector (width 0); PR #6325 made it so (FINDINGS N6).",
+  "reason": "Ollama's legacy /api/embeddings answers an empty prompt with HTTP 200 and an empty vector (width 0); PR #6325 made it so.",
   "verdict": "by design"
  },
  "verdicts": {
   "first reader": {
    "link": "https://github.com/ollama/ollama/pull/6325",
    "reader": "first reader",
-   "reason": "Ollama's legacy /api/embeddings answers an empty prompt with HTTP 200 and an empty vector (width 0); PR #6325 made it so (FINDINGS N6).",
+   "reason": "Ollama's legacy /api/embeddings answers an empty prompt with HTTP 200 and an empty vector (width 0); PR #6325 made it so.",
    "verdict": "by design"
   }
  },

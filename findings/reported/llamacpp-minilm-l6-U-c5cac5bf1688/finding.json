@@ -69,9 +69,11 @@
     "length-255-08",
     "length-255-09",
     "length-255-10",
+    "length-255-11",
     "length-255-12",
     "length-255-13",
     "length-255-14",
+    "length-255-15",
     "length-255-16",
     "length-255-17",
     "length-255-18",
@@ -89,9 +91,11 @@
     "length-255-08",
     "length-255-09",
     "length-255-10",
+    "length-255-11",
     "length-255-12",
     "length-255-13",
     "length-255-14",
+    "length-255-15",
     "length-255-16",
     "length-255-17",
     "length-255-18",
@@ -109,9 +113,11 @@
     "length-255-08",
     "length-255-09",
     "length-255-10",
+    "length-255-11",
     "length-255-12",
     "length-255-13",
     "length-255-14",
+    "length-255-15",
     "length-255-16",
     "length-255-17",
     "length-255-18",
@@ -131,9 +137,11 @@
    "length-255-08",
    "length-255-09",
    "length-255-10",
+   "length-255-11",
    "length-255-12",
    "length-255-13",
    "length-255-14",
+   "length-255-15",
    "length-255-16",
    "length-255-17",
    "length-255-18",
@@ -153,9 +161,11 @@
   "length-255-08",
   "length-255-09",
   "length-255-10",
+  "length-255-11",
   "length-255-12",
   "length-255-13",
   "length-255-14",
+  "length-255-15",
   "length-255-16",
   "length-255-17",
   "length-255-18",
@@ -180,255 +190,29 @@
    "wrong_texts": 3680
   }
  ],
- "id": "1214f180f8c3",
- "imitate": {
-  "candidates": [
-   {
-    "limit": [
-     256,
-     512
-    ]
-   }
-  ],
-  "cause": {
-   "limit": [
-    256,
-    512
-   ]
-  },
-  "inputs": 38,
-  "status": "explained",
-  "tried": [
-   {
-    "agrees": false,
-    "change": {},
-    "lowest_cosine": 0.9983704101357196,
-    "visible": false
-   },
-   {
-    "agrees": false,
-    "change": {
-     "direction": [
-      "both ways",
-      "left to right"
-     ]
-    },
-    "lowest_cosine": 0.6992884277654479,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "pooling": [
-      "mean",
-      "cls"
-     ]
-    },
-    "lowest_cosine": 0.26138145019733866,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "pooling": [
-      "mean",
-      "lasttoken"
-     ]
-    },
-    "lowest_cosine": 0.6958980691946404,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "tokens": [
-      "reference",
-      "none"
-     ]
-    },
-    "lowest_cosine": 0.28126529508775605,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "tokens": [
-      "reference",
-      "first missing"
-     ]
-    },
-    "lowest_cosine": 0.31671075620867634,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "tokens": [
-      "reference",
-      "first twice"
-     ]
-    },
-    "lowest_cosine": 0.5515353160785466,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "tokens": [
-      "reference",
-      "last missing"
-     ]
-    },
-    "lowest_cosine": 0.7315903821224429,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "tokens": [
-      "reference",
-      "last twice"
-     ]
-    },
-    "lowest_cosine": 0.9077703149407312,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "tokens": [
-      "reference",
-      "last three times"
-     ]
-    },
-    "lowest_cosine": 0.7900077994655298,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "tokens": [
-      "reference",
-      "tokenizer.json alone"
-     ]
-    },
-    "lowest_cosine": 0.9990952699006919,
-    "visible": true
-   },
-   {
-    "agrees": false,
-    "change": {
-     "activation": [
-      "gelu",
-      "gelu_pytorch_tanh"
-     ]
-    },
-    "lowest_cosine": 0.9983620531297734,
-    "visible": false
-   },
-   {
-    "agrees": true,
-    "change": {
-     "limit": [
-      256,
-      512
-     ]
-    },
-    "lowest_cosine": 0.999996700406658,
-    "visible": true
-   }
-  ]
- },
+ "id": "c5cac5bf1688",
  "kind": "",
- "localise": {
-  "separates": [
-   "engine=llamacpp"
-  ],
-  "table": [
-   {
-    "engine": "llamacpp",
-    "fails": true,
-    "files": "hub",
-    "route": "/v1/embeddings",
-    "setting": "default"
-   },
-   {
-    "engine": "llamacpp",
-    "fails": true,
-    "files": "hub",
-    "route": "/embeddings",
-    "setting": "default"
-   },
-   {
-    "engine": "llamacpp",
-    "fails": true,
-    "files": "hub",
-    "route": "/embedding",
-    "setting": "default"
-   },
-   {
-    "engine": "llamacpp",
-    "fails": true,
-    "files": "hub",
-    "route": "/v1/embeddings",
-    "setting": "--cache-idle-slots=off"
-   },
-   {
-    "engine": "llamacpp",
-    "fails": true,
-    "files": "hub",
-    "route": "/v1/embeddings",
-    "setting": "--cache-prompt=off"
-   },
-   {
-    "engine": "tei",
-    "fails": false,
-    "files": "hub",
-    "route": "/embed",
-    "setting": "default"
-   },
-   {
-    "engine": "ollama",
-    "fails": false,
-    "files": "hub",
-    "route": "/api/embed",
-    "setting": "default"
-   }
-  ]
- },
  "model": "minilm-l6",
- "oracle": "R",
+ "oracle": "U",
  "path": "default:default",
  "reproduce": {
-  "detail": "width served: 384 expected: 384\nengine against sentence-transformers, cosine: [0.9990561747091273]\nSHOWN\n",
-  "files": "results/hunt/prove/laptop/minilm-l6/llamacpp/repro/1214f180f8c3",
-  "kind": "reference",
-  "shown": true
+  "detail": "no script is written for a U finding",
+  "shown": null
  },
  "request": {},
  "route": "/v1/embeddings",
  "shrink": {
-  "characters": 1018,
-  "detail": {
-   "characters": {
-    "budget": 200,
-    "calls": 200,
-    "minimal": false
-   },
-   "words": {
-    "budget": 200,
-    "calls": 200,
-    "minimal": false
-   }
-  },
-  "from": "length-255-12",
-  "text": "or outpatient clinics. Cellular clocks are associated with mitosis timing in NIH 3T3 cells. Drosophila supracellular actomyosin structures are found at boundaries in wing imaginal discs. In rhesus macaques, daily subcutaneous injections of emtricitabine are ineffective at protecting against rectally transmitted simian-human immunodeficiency virus. Converting apoE4 to apoE3 by gene editing worsens the pathology associated with apoE4 in human iPSCderived neurons. Expression of oncolytic virus antigens as peptides makes relapse more likely. In S. cerevisiae, the absence of RNA surveillance pathways reduces sensitivity to high iron conditions. Cancer-associated fibroblasts (CAFs) interact with cancer cells to mediate formation and activation of CAFs. Intake of folic acid (FA) and vitamin B6 (VB6) increases levels of homocysteine. HOXB4 facilitates HSC expansion when co-cultured with HSCs. Interferon stimulated genes (ISGs) Irf1, Irg1, Ifi27, and Rsad2 inhibit West Nile virus replication in cortical neurons.",
-  "unit": "input",
-  "words": 139
+  "reason": "U has no smaller case that fails by itself",
+  "unit": null
  },
  "source": "results/hunt/runs/laptop/minilm-l6/llamacpp/default/passes",
- "state": "read",
- "time": "2026-12-17T22:54:54Z",
+ "state": "upstream",
+ "time": "2026-12-21T09:40:38Z",
+ "upstream": {
+  "link": "https://github.com/ggml-org/llama.cpp/issues/35391",
+  "quote": null,
+  "state": "reported"
+ },
  "verdict": {
   "link": null,
   "reader": "first reader",
@@ -436,59 +220,56 @@
   "verdict": "no report found"
  },
  "verify": {
-  "file": "results/hunt/verify/1214f180f8c3.json",
+  "file": "results/hunt/verify/c5cac5bf1688.json",
   "match": "every word, best passage",
   "nearest": [
    {
-    "number": 19401,
-    "passage": "```\nfrom llama_cpp import Llama\nimport ollama\nfrom sentence_transformers import SentenceTransformer\nllm = Llama.from_pretrained(repo_id=\"Qwen/Qwen3-Embedding-0.6B-GGUF\",filename=\"Qwen3-Embedding-0.6B-f16.gguf\",  embedding=True, n_ctx=8192, n_gpu_layers=0, verbose=False)\nhug_model = torch.compile(SentenceTransformer(\"Qwen/Qwen3-Embedding-0.6B\"))\nhug_model.max_seq_length = 8192\nresults = {\"Length\": [], \"Sign differences\": []}\nquery_total = ''.join(__import__('random').choices('abcdefghijklmnopqrstuvwxyz ', k=8000))\nfor i in range(100, 5000, 100):\n  query = query_total[:i]\n  embedding = llm.creat",
-    "score": 7.994,
+    "number": 14543,
+    "passage": "ghost 2025-07-09T18:06:43Z: It is not just Qwen, every model I tried same story. Now all-minilm-l6-v2 etc.. It is embedding that is buggy. \nShould return ONE vector, but returns many.\n\ncat ./server-emb\n#!/bin/bash\nLLAMA_BIN=\"llama-cpp-server/build/bin/llama-server\"\nLLAMA_MODEL=\"all-MiniLM-L6-v2.Q4_K_M.gguf\"\nLLAMA_MODEL_PATH=\"/GGUF/emb\"\nLLAMA_OPTS=\"-ngl 0 -c 1024 --mlock --port 8081 --embedding --pooling mean\"\n${LLAMA_BIN} ${LLAMA_OPTS} -m ${LLAMA_MODEL_PATH}/${LLAMA_MODEL} ${@}\n\ncat test-embedding.sh\ncurl -s -X POST http://localhost:8081/embedding \\\n  -H \"Content-Type: application/json\" \\\n  -d",
+    "score": 3.794,
     "state": "closed",
-    "title": "Eval bug: The embedding creation results significantly mismatch the results from the huggingface model",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/19401"
+    "title": "Misc. bug: Embedding/pooling: I receive 10xvector not 1xvector",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/14543"
    },
    {
     "number": 5423,
     "passage": "cebtenzzre 2024-02-12T20:21:13Z: @iamlemec I think this PR was merged prematurely - have you tested the output? I am just trying to generate embedding for the sentence \"The quick brown fox jumps over the lazy dog.\" using all-MiniLM-L6-v2 without any quantization (32-bit floating point).\r\n\r\nI am comparing to this sentence-transformers example:\r\n```python\r\nfrom sentence_transformers import SentenceTransformer\r\nmodel = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')\r\nsentences = ['The quick brown fox jumps over the lazy dog.']\r\nembeddings = model.encode(sentences, normalize_embeddin",
-    "score": 6.814,
+    "score": 3.754,
     "state": "merged",
     "title": "Add support for BERT embedding models",
     "url": "https://github.com/ggml-org/llama.cpp/pull/5423"
    },
    {
-    "number": 5801,
-    "passage": "model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')\r\nembeddings = model.encode(sentences)\r\nprint(embeddings)\r\n```",
-    "score": 6.116,
+    "number": 7130,
+    "passage": "Observations:\r\n1. `main` runs fine on vulkan backend, with a normal LLM model such as llama 3\r\n2. `embedding` works on CPU backend with embedding models such as All-MiniLM\r\n3. `embedding` \"works\" on vulkan backend with a normal LLM model such as llama 3, though the output is not meaningful\r\n4. `embedding` fails to run on CPU backend with the following log with embedding models such as All-MiniLM\r\n```\r\nmain: build = 2794 (628b2991)\r\nmain: built with Clang 18.1.4 for\r\nmain: seed  = 1715115389\r\nllama_model_loader: loaded meta data with 24 key-value pairs and 101 tensors from ..\\..\\..\\models\\all-M",
+    "score": 3.413,
     "state": "closed",
-    "title": "Inconsistent Bert Embedding output from embedding.cpp vs llama.cpp server",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/5801"
+    "title": "Embedding fails to run on vulkan backend",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/7130"
    },
    {
-    "number": 5403,
-    "passage": "../convert-hf-to-gguf.py ../models/sentence-transformers_paraphrase-multilingual-MiniLM-L12-v2/ \r\nNotImplementedError: Architecture \"BertModel\" not supported!",
-    "score": 6.022,
+    "number": 14029,
+    "passage": "CISC 2025-06-05T13:09:25Z: See `BertModel` for how they are set:\r\nhttps://github.com/ggml-org/llama.cpp/blob/5e1c3aed4074480f63e914d6c44c93536ed1452a/convert_hf_to_gguf.py#L3700-L3713",
+    "score": 3.212,
     "state": "closed",
-    "title": "convert models to gguf: explain how to implement additional model architecture ",
-    "url": "https://github.com/ggml-org/llama.cpp/issues/5403"
+    "title": "llama : support qwen3 rerank and embeddings",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/14029"
    },
    {
-    "number": 14493,
-    "passage": "ngxson 2025-07-17T20:08:41Z: An easier way to avoid touching this loop - which now becomes more and more fragile - is to simply handle this truncation in `launch_slot_with_task`. You can truncate `slot.prompt_tokens` right after it's being std::moved",
-    "score": 6.016,
-    "state": "open",
-    "title": "Allow truncation when embedding",
-    "url": "https://github.com/ggml-org/llama.cpp/pull/14493"
+    "number": 7924,
+    "passage": "Finally, the bert-base-uncased `config.json` has its architecture set to `BertForMaskedLM`. But unless I change this to `BertModel` the script will return `ERROR:hf-to-gguf:Model BertForMaskedLM is not supported`.",
+    "score": 3.212,
+    "state": "closed",
+    "title": "Bug: Error while converting BERT to GGUF: Can not map tensor 'bert.embeddings.LayerNorm.beta'",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/7924"
    }
   ],
   "terms": [
-   "embedding different sentence-transformers",
-   "embedding wrong results",
-   "embeddings mismatch",
+   "prompt_tokens usage embedding",
+   "token count embedding",
    "BertModel embedding wrong",
    "all-MiniLM-L6-v2",
-   "embedding length",
-   "truncation max_seq_length",
-   "embedding max length"
+   "embedding length"
   ]
  },
  "where": "laptop"

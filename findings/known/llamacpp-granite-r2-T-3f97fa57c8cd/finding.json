@@ -269,18 +269,18 @@
  "source": "results/hunt/runs/box-cpu/granite-r2/llamacpp/default/passes",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T23:15:59Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": "https://arxiv.org/abs/2609.20614",
   "reader": "first reader",
-  "reason": "Every failing input is NFD text with combining marks. llama.cpp and Ollama do not apply the tokenizer's normalizer: 'llama.cpp and ollama do not parse the normalization field of the tokenization configuration file, and do not even provide native infrastructure to perform NFC normalization' (arXiv 2609.20614, FINDINGS A33), so the decomposed marks become other tokens.",
+  "reason": "Every failing input is NFD text with combining marks. llama.cpp and Ollama do not apply the tokenizer's normalizer: 'llama.cpp and ollama do not parse the normalization field of the tokenization configuration file, and do not even provide native infrastructure to perform NFC normalization' (arXiv 2609.20614), so the decomposed marks become other tokens.",
   "verdict": "known"
  },
  "verdicts": {
   "first reader": {
    "link": "https://arxiv.org/abs/2609.20614",
    "reader": "first reader",
-   "reason": "Every failing input is NFD text with combining marks. llama.cpp and Ollama do not apply the tokenizer's normalizer: 'llama.cpp and ollama do not parse the normalization field of the tokenization configuration file, and do not even provide native infrastructure to perform NFC normalization' (arXiv 2609.20614, FINDINGS A33), so the decomposed marks become other tokens.",
+   "reason": "Every failing input is NFD text with combining marks. llama.cpp and Ollama do not apply the tokenizer's normalizer: 'llama.cpp and ollama do not parse the normalization field of the tokenization configuration file, and do not even provide native infrastructure to perform NFC normalization' (arXiv 2609.20614), so the decomposed marks become other tokens.",
    "verdict": "known"
   }
  },

@@ -296,18 +296,18 @@
  "source": "results/hunt/runs/box/me5-large/tei/default/mutation/round-3/passes",
  "state": "read",
  "tau": 0.9999,
- "time": "2026-12-20T17:33:41Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": "https://github.com/huggingface/text-embeddings-inference/pull/753",
   "reader": "first reader",
-  "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh' (merged 2026-01-30) says 'This might lead to subtle differences on the produced logits'; the cause search named this change itself (FINDINGS N26)",
+  "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh' (merged 2026-01-30) says 'This might lead to subtle differences on the produced logits'; the cause search named this change itself.",
   "verdict": "by design"
  },
  "verdicts": {
   "first reader": {
    "link": "https://github.com/huggingface/text-embeddings-inference/pull/753",
    "reader": "first reader",
-   "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh' (merged 2026-01-30) says 'This might lead to subtle differences on the produced logits'; the cause search named this change itself (FINDINGS N26)",
+   "reason": "TEI computes GELU with its tanh approximation where the config says gelu, on purpose: PR #753 'Default HiddenAct::Gelu to GeLU + tanh' (merged 2026-01-30) says 'This might lead to subtle differences on the produced logits'; the cause search named this change itself.",
    "verdict": "by design"
   }
  },

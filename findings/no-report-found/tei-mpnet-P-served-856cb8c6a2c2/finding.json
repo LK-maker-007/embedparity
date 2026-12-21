@@ -324,18 +324,18 @@
  },
  "source": "results/hunt/paths/laptop/mpnet/tei/files_without_onnx_openvino",
  "state": "read",
- "time": "2026-12-20T23:18:28Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": null,
   "reader": "first reader",
-  "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk (FINDINGS N26), but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
+  "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk, as in the typed <pad> false alarms, but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
   "verdict": "no report found"
  },
  "verdicts": {
   "first reader": {
    "link": null,
    "reader": "first reader",
-   "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk (FINDINGS N26), but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
+   "reason": "Re-read 2026-12-21. The finding shrinks to '</s>' typed alone, which TEI's Candle path serves at cosine 0.9988 to the reference, unexplained by the cause search; its <pad> inputs are the reference's quirk, as in the typed <pad> false alarms, but '</s>' is not a padding token. The earlier searches (first 40 of 90 and 52, and of 37) found no report of special tokens typed as text.",
    "verdict": "no report found"
   }
  },

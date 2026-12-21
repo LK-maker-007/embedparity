@@ -263,7 +263,7 @@
  },
  "source": "results/hunt/applied/laptop/minilm-l6/tei",
  "state": "upstream",
- "time": "2026-12-21T09:08:54Z",
+ "time": "2026-12-21T09:42:16Z",
  "upstream": {
   "link": "https://github.com/huggingface/text-embeddings-inference/issues/1043",
   "quote": null,
@@ -272,8 +272,16 @@
  "verdict": {
   "link": null,
   "reader": "first reader",
-  "reason": "TEI's ORT backend serves the ONNX export's own pooled output and ignores --pooling and normalize, while /info reports the setting. No report in the first 40 of 83, nor in 17 query strings searched by hand (FINDINGS N1, N17). TEI's ORT tests assert that the graph's output wins (N9), so the precedence may be intended; the silent misreport is not.",
+  "reason": "TEI's ORT backend serves the ONNX export's own pooled output and ignores --pooling and normalize, while /info reports the setting. No report in the first 40 of 83, nor in 17 query strings searched by hand. TEI's ORT tests assert that the graph's output wins (backends/ort/src/tests.rs), so the precedence may be intended; the misreport is not.",
   "verdict": "no report found"
+ },
+ "verdicts": {
+  "first reader": {
+   "link": null,
+   "reader": "first reader",
+   "reason": "TEI's ORT backend serves the ONNX export's own pooled output and ignores --pooling and normalize, while /info reports the setting. No report in the first 40 of 83, nor in 17 query strings searched by hand. TEI's ORT tests assert that the graph's output wins (backends/ort/src/tests.rs), so the precedence may be intended; the misreport is not.",
+   "verdict": "no report found"
+  }
  },
  "verify": {
   "file": "results/hunt/verify/3a6ba6bbe892.json",

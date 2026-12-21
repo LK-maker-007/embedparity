@@ -32,10 +32,12 @@ done
 
 harm=results/hunt/harm/laptop/minilm-l6/tei/pooling=cls-hub/harm.json
 words=(results/hunt/paths/laptop/minilm-l6/llamacpp/run.json results/hunt/paths/laptop/minilm-l6/ollama/run.json)
-cache=findings/known/sglang-qwen3-06b-P-alone-9f478e87056d/finding.json
-limit=findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json
-special=findings/no-report-found/tei-mpnet-R-00a9d1c911c6/finding.json
-bfloat16=findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json
+# A finding moves between verdict folders, so each is found by its folder name
+finding() { local found=(findings/*/"$1"/finding.json); [ -f "${found[0]}" ] && echo "${found[0]}"; }
+cache=$(finding sglang-qwen3-06b-P-alone-9f478e87056d)
+limit=$(finding llamacpp-minilm-l6-R-1214f180f8c3)
+special=$(finding tei-mpnet-R-00a9d1c911c6)
+bfloat16=$(finding sglang-qwen3-06b-N-2ae4841bb501)
 # Each box of the earlier run checked its references against the published scores; the TEI box's records hold all ten
 earlier=(results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/*/tei/run.json)
 facts=(--input results/pins/cover.json --input "$harm" --input "${words[0]}" --input "${words[1]}" --input "$cache")

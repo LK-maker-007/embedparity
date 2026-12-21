@@ -334,18 +334,18 @@
  },
  "source": "results/hunt/paths/laptop/ko-sroberta/tei/files_without_onnx_openvino",
  "state": "read",
- "time": "2026-12-20T22:08:51Z",
+ "time": "2026-12-21T09:42:16Z",
  "verdict": {
   "link": null,
   "reader": "first reader",
-  "reason": "Re-signed 2026-12-21: the first verdict predates FINDINGS N26. A text that spells <pad> gets its positions numbered straight through it by the engine, while transformers skips a position at a padding id; TEI and vLLM agree with each other on this for two XLM-RoBERTa models and the cause search named it there (N26), so it is the reference's quirk, not an engine flaw, and a typed <pad> does not occur in real text.",
+  "reason": "Re-signed 2026-12-21: the first verdict predates the reading of typed <pad> on TEI and vLLM. A text that spells <pad> gets its positions numbered straight through it by the engine, while transformers skips a position at a padding id; TEI and vLLM agree with each other on this for two XLM-RoBERTa models and the cause search named it there, so it is the reference's quirk, not an engine flaw, and a typed <pad> does not occur in real text.",
   "verdict": "false alarm"
  },
  "verdicts": {
   "first reader": {
    "link": null,
    "reader": "first reader",
-   "reason": "Re-signed 2026-12-21: the first verdict predates FINDINGS N26. A text that spells <pad> gets its positions numbered straight through it by the engine, while transformers skips a position at a padding id; TEI and vLLM agree with each other on this for two XLM-RoBERTa models and the cause search named it there (N26), so it is the reference's quirk, not an engine flaw, and a typed <pad> does not occur in real text.",
+   "reason": "Re-signed 2026-12-21: the first verdict predates the reading of typed <pad> on TEI and vLLM. A text that spells <pad> gets its positions numbered straight through it by the engine, while transformers skips a position at a padding id; TEI and vLLM agree with each other on this for two XLM-RoBERTa models and the cause search named it there, so it is the reference's quirk, not an engine flaw, and a typed <pad> does not occur in real text.",
    "verdict": "false alarm"
   }
  },
