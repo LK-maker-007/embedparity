@@ -1,0 +1,106 @@
+{
+ "model": "bge-small",
+ "name": "BAAI/bge-small-en-v1.5",
+ "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+ "engine": "tei",
+ "images": {
+  "serve": "ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a"
+ },
+ "machine": {
+  "code": "3a9c1274fb4c0d6490eaae5052378ddeebdfd362",
+  "device": "cuda",
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "memory": "36g",
+  "torch": "2.14.1+cu130",
+  "threads": 11,
+  "attention": "math",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ],
+  "torch_cuda": "13.0",
+  "fp32_precision": {
+   "global": "none",
+   "matmul": "none",
+   "cudnn": "none"
+  },
+  "deterministic": false,
+  "deterministic_warn_only": false,
+  "sdp": {
+   "math": true,
+   "efficient": true,
+   "flash": true,
+   "cudnn": true
+  },
+  "cublas_workspace": ":4096:8"
+ },
+ "status": "ok",
+ "n": 10429,
+ "d_case": 0,
+ "d_ref": 0,
+ "l1": false,
+ "deviant": [],
+ "l2_p": 1.0,
+ "l2_mean_delta": 0.0,
+ "l2_interval": [
+  0.0,
+  0.0
+ ],
+ "scores": {
+  "reference/SciFact": 0.71271,
+  "reference/STS12": 0.7744333571822757,
+  "served/SciFact": 0.71271,
+  "served/STS12": 0.7743379914487168
+ },
+ "s_drop": 9.53657335588387e-05,
+ "s": false,
+ "p_det": {
+  "label": "deterministic",
+  "alone_repeat_min": 0.9999999999999992,
+  "alone_repeat_below": 0,
+  "batch_min": 0.9999993478739602,
+  "batch_below": 0,
+  "request_repeat_min": 0.9999994652698978,
+  "request_repeat_below": 0
+ },
+ "q": {
+  "d_q": 0,
+  "d_q_ref": 0,
+  "flag": false,
+  "seconds": 0.33022817200003374
+ },
+ "pass_seconds": {
+  "served_seconds": 8.541612520999934,
+  "alone_first_seconds": 3.7423889700000927,
+  "alone_second_seconds": 3.3786569520000285,
+  "batched_first_seconds": 0.33022817200003374,
+  "batched_second_seconds": 0.3402495150000959
+ },
+ "reproduction": {
+  "published": {
+   "SciFact": {
+    "published": 0.71273,
+    "gap": 2.0000000000020002e-05
+   },
+   "STS12": {
+    "published": 0.7744334044593039,
+    "gap": 5.292629845499164e-08
+   }
+  },
+  "diagnosis": null
+ },
+ "seconds": 62.481372594833374
+}

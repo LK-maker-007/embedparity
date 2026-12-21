@@ -1,0 +1,133 @@
+{
+ "model": "bge-m3",
+ "name": "BAAI/bge-m3",
+ "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+ "engine": "tei",
+ "images": {
+  "serve": "ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a"
+ },
+ "machine": {
+  "code": "3a9c1274fb4c0d6490eaae5052378ddeebdfd362",
+  "device": "cuda",
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "memory": "36g",
+  "torch": "2.14.1+cu130",
+  "threads": 11,
+  "attention": "math",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ],
+  "torch_cuda": "13.0",
+  "fp32_precision": {
+   "global": "none",
+   "matmul": "none",
+   "cudnn": "none"
+  },
+  "deterministic": false,
+  "deterministic_warn_only": false,
+  "sdp": {
+   "math": true,
+   "efficient": true,
+   "flash": true,
+   "cudnn": true
+  },
+  "cublas_workspace": ":4096:8"
+ },
+ "status": "ok",
+ "n": 10429,
+ "d_case": 26,
+ "d_ref": 0,
+ "l1": true,
+ "deviant": [
+  471,
+  478,
+  631,
+  964,
+  1016,
+  1417,
+  1471,
+  1540,
+  1685,
+  1896,
+  2148,
+  2149,
+  2225,
+  2390,
+  2723,
+  2740,
+  2848,
+  3518,
+  3630,
+  3959,
+  4205,
+  4433,
+  4534,
+  4655,
+  4841,
+  5383
+ ],
+ "l2_p": 0.125,
+ "l2_mean_delta": -0.00026791423640285325,
+ "l2_interval": [
+  -0.0006824255403856216,
+  2.0200897968694065e-05
+ ],
+ "scores": {
+  "reference/SciFact": 0.64366,
+  "reference/STS12": 0.787342697822123,
+  "served/SciFact": 0.64339,
+  "served/STS12": 0.7874650557012262
+ },
+ "s_drop": -0.0001223578791031965,
+ "s": false,
+ "p_det": {
+  "label": "deterministic",
+  "alone_repeat_min": 0.9999999999999989,
+  "alone_repeat_below": 0,
+  "batch_min": 0.9999490247310011,
+  "batch_below": 0,
+  "request_repeat_min": 0.9999523764249133,
+  "request_repeat_below": 0
+ },
+ "q": {
+  "d_q": 0,
+  "d_q_ref": 0,
+  "flag": false,
+  "seconds": 0.6917981729998246
+ },
+ "pass_seconds": {
+  "served_seconds": 20.72861471899978,
+  "alone_first_seconds": 5.0610588029999235,
+  "alone_second_seconds": 5.96930309399977,
+  "batched_first_seconds": 0.6917981729998246,
+  "batched_second_seconds": 0.6739027530002204
+ },
+ "reproduction": {
+  "published": {
+   "SciFact": {
+    "published": 0.64366,
+    "gap": 0.0
+   },
+   "STS12": {
+    "published": 0.7873342460860246,
+    "gap": 8.472569414830211e-06
+   }
+  },
+  "diagnosis": null
+ },
+ "seconds": 242.81110525131226
+}

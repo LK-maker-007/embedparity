@@ -1,0 +1,115 @@
+{
+ "model": "bge-large",
+ "name": "BAAI/bge-large-en-v1.5",
+ "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+ "engine": "tei",
+ "images": {
+  "serve": "ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a"
+ },
+ "machine": {
+  "code": "3a9c1274fb4c0d6490eaae5052378ddeebdfd362",
+  "device": "cuda",
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "memory": "36g",
+  "torch": "2.14.1+cu130",
+  "threads": 11,
+  "attention": "math",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ],
+  "torch_cuda": "13.0",
+  "fp32_precision": {
+   "global": "none",
+   "matmul": "none",
+   "cudnn": "none"
+  },
+  "deterministic": false,
+  "deterministic_warn_only": false,
+  "sdp": {
+   "math": true,
+   "efficient": true,
+   "flash": true,
+   "cudnn": true
+  },
+  "cublas_workspace": ":4096:8"
+ },
+ "status": "ok",
+ "n": 10429,
+ "d_case": 8,
+ "d_ref": 0,
+ "l1": true,
+ "deviant": [
+  30,
+  177,
+  5569,
+  7378,
+  7643,
+  9419,
+  9754,
+  9871
+ ],
+ "l2_p": 1.0,
+ "l2_mean_delta": 5.95615218253485e-05,
+ "l2_interval": [
+  0.0,
+  0.0001786845654760455
+ ],
+ "scores": {
+  "reference/SciFact": 0.7463,
+  "reference/STS12": 0.7904890824247505,
+  "served/SciFact": 0.74636,
+  "served/STS12": 0.7902616211393193
+ },
+ "s_drop": 0.00022746128543116306,
+ "s": false,
+ "p_det": {
+  "label": "deterministic",
+  "alone_repeat_min": 0.9999999999999989,
+  "alone_repeat_below": 0,
+  "batch_min": 0.9999982884438926,
+  "batch_below": 0,
+  "request_repeat_min": 0.9999980319223405,
+  "request_repeat_below": 0
+ },
+ "q": {
+  "d_q": 3,
+  "d_q_ref": 0,
+  "flag": true,
+  "seconds": 0.6343775999998797
+ },
+ "pass_seconds": {
+  "served_seconds": 19.158687227999962,
+  "alone_first_seconds": 4.9827286009999625,
+  "alone_second_seconds": 5.610891259000255,
+  "batched_first_seconds": 0.6343775999998797,
+  "batched_second_seconds": 0.668069664000086
+ },
+ "reproduction": {
+  "published": {
+   "SciFact": {
+    "published": 0.74644,
+    "gap": 0.000140000000000029
+   },
+   "STS12": {
+    "published": 0.7904889235593613,
+    "gap": 1.1431740676304258e-07
+   }
+  },
+  "diagnosis": null
+ },
+ "seconds": 151.64437317848206
+}

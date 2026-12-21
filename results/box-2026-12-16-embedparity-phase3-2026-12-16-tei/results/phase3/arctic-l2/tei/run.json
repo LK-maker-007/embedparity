@@ -1,0 +1,164 @@
+{
+ "model": "arctic-l2",
+ "name": "Snowflake/snowflake-arctic-embed-l-v2.0",
+ "revision": "edc2df7b6c25794b340229ca082e7c78782e6374",
+ "engine": "tei",
+ "images": {
+  "serve": "ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a"
+ },
+ "machine": {
+  "code": "19bf172e8d4462d9cd155879af5b7bfb1369451f",
+  "device": "cuda",
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "memory": "36g",
+  "torch": "2.14.1+cu130",
+  "threads": 11,
+  "attention": "math",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ],
+  "torch_cuda": "13.0",
+  "fp32_precision": {
+   "global": "none",
+   "matmul": "none",
+   "cudnn": "none"
+  },
+  "deterministic": false,
+  "deterministic_warn_only": false,
+  "sdp": {
+   "math": true,
+   "efficient": true,
+   "flash": true,
+   "cudnn": true
+  },
+  "cublas_workspace": ":4096:8"
+ },
+ "status": "ok",
+ "n": 10429,
+ "d_case": 57,
+ "d_ref": 0,
+ "l1": true,
+ "deviant": [
+  179,
+  467,
+  556,
+  603,
+  753,
+  910,
+  980,
+  1778,
+  1858,
+  1908,
+  1949,
+  2101,
+  2396,
+  2858,
+  3028,
+  3154,
+  3292,
+  3539,
+  3660,
+  4043,
+  4210,
+  4247,
+  4333,
+  4423,
+  4921,
+  5099,
+  5155,
+  5299,
+  5348,
+  5393,
+  5431,
+  5440,
+  5628,
+  5830,
+  5943,
+  6009,
+  6023,
+  6098,
+  6366,
+  7051,
+  7104,
+  7116,
+  7797,
+  7929,
+  7992,
+  8126,
+  8179,
+  8222,
+  8262,
+  8324,
+  8390,
+  8978,
+  9046,
+  9137,
+  9291,
+  10072,
+  10355
+ ],
+ "l2_p": 0.5,
+ "l2_mean_delta": -4.6977487414599324e-05,
+ "l2_interval": [
+  -0.0003452365964205943,
+  0.00024689467943984596
+ ],
+ "scores": {
+  "reference/SciFact": 0.70975,
+  "reference/STS12": 0.7122579530572275,
+  "served/SciFact": 0.70971,
+  "served/STS12": 0.7119278151531878
+ },
+ "s_drop": 0.00033013790403968457,
+ "s": false,
+ "p_det": {
+  "label": "deterministic",
+  "alone_repeat_min": 0.9999999999999986,
+  "alone_repeat_below": 0,
+  "batch_min": 0.9999987034049693,
+  "batch_below": 0,
+  "request_repeat_min": 0.9999987753401874,
+  "request_repeat_below": 0
+ },
+ "q": {
+  "d_q": 0,
+  "d_q_ref": 0,
+  "flag": false,
+  "seconds": 0.6683854800003246
+ },
+ "pass_seconds": {
+  "served_seconds": 21.722625356999743,
+  "alone_first_seconds": 6.4878304789999675,
+  "alone_second_seconds": 6.146743647999756,
+  "batched_first_seconds": 0.6683854800003246,
+  "batched_second_seconds": 0.6337848550001581
+ },
+ "reproduction": {
+  "published": {
+   "SciFact": {
+    "published": 0.70896,
+    "gap": 0.0007899999999999574
+   },
+   "STS12": {
+    "published": 0.712258,
+    "gap": 2.6597759994473336e-08
+   }
+  },
+  "diagnosis": null
+ },
+ "seconds": 418.108446598053
+}

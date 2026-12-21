@@ -1,0 +1,106 @@
+{
+ "model": "minilm-l6",
+ "name": "sentence-transformers/all-MiniLM-L6-v2",
+ "revision": "8b3219a92973c328a8e22fadcfa821b5dc75636a",
+ "engine": "tei",
+ "images": {
+  "serve": "ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a"
+ },
+ "machine": {
+  "code": "3a9c1274fb4c0d6490eaae5052378ddeebdfd362",
+  "device": "cuda",
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "memory": "36g",
+  "torch": "2.14.1+cu130",
+  "threads": 11,
+  "attention": "math",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ],
+  "torch_cuda": "13.0",
+  "fp32_precision": {
+   "global": "none",
+   "matmul": "none",
+   "cudnn": "none"
+  },
+  "deterministic": false,
+  "deterministic_warn_only": false,
+  "sdp": {
+   "math": true,
+   "efficient": true,
+   "flash": true,
+   "cudnn": true
+  },
+  "cublas_workspace": ":4096:8"
+ },
+ "status": "ok",
+ "n": 10429,
+ "d_case": 0,
+ "d_ref": 0,
+ "l1": false,
+ "deviant": [],
+ "l2_p": 1.0,
+ "l2_mean_delta": 0.0021937835758214343,
+ "l2_interval": [
+  0.0,
+  0.005617801306404677
+ ],
+ "scores": {
+  "reference/SciFact": 0.64508,
+  "reference/STS12": 0.7236902261199744,
+  "served/SciFact": 0.64728,
+  "served/STS12": 0.7236342937273087
+ },
+ "s_drop": 5.5932392665658526e-05,
+ "s": false,
+ "p_det": {
+  "label": "deterministic",
+  "alone_repeat_min": 0.9999999999999992,
+  "alone_repeat_below": 0,
+  "batch_min": 0.9999993119518604,
+  "batch_below": 0,
+  "request_repeat_min": 0.9999995203569019,
+  "request_repeat_below": 0
+ },
+ "q": {
+  "d_q": 0,
+  "d_q_ref": 0,
+  "flag": false,
+  "seconds": 0.30767919599998095
+ },
+ "pass_seconds": {
+  "served_seconds": 7.7369456050000736,
+  "alone_first_seconds": 2.8872384380001677,
+  "alone_second_seconds": 2.878573764999828,
+  "batched_first_seconds": 0.30767919599998095,
+  "batched_second_seconds": 0.31838345500000287
+ },
+ "reproduction": {
+  "published": {
+   "SciFact": {
+    "published": 0.64508,
+    "gap": 0.0
+   },
+   "STS12": {
+    "published": 0.7236899998079941,
+    "gap": 2.406014951716884e-07
+   }
+  },
+  "diagnosis": null
+ },
+ "seconds": 49.13381242752075
+}

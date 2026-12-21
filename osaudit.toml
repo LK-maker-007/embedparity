@@ -21,7 +21,7 @@ instruments = ["study/method.py", "embedparity/core/gate.py", "embedparity/hunt/
 
 [[results.depends]]
 file = "study/results/facts.json"
-instruments = ["study/facts.py"]
+instruments = ["study/facts.py", "embedparity/v1/calibrate.py"]
 
 # Numbers quoted from the work the paper cites
 [[numbers.allow]]

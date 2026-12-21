@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "embedparity"
 version = "0.1.0"
 description = "Retrieval quality lost when embedding models are served through inference engines"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "mteb==2.28.2",
@@ -35,6 +37,8 @@ include = ["embedparity*"]
 [tool.ruff]
 line-length = 119
 target-version = "py311"
+# The catalog's proof scripts are kept byte for byte as they ran
+extend-exclude = ["findings"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B", "SIM", "C4"]

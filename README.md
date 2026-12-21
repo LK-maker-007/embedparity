@@ -1,6 +1,6 @@
 # embedparity
 
-embedparity looks for silent bugs in embedding servers (TEI, vLLM, SGLang, Ollama and llama.cpp) and measures what each one costs retrieval. The yardstick is the sentence-transformers float32 reference, the one behind published MTEB scores.
+embedparity looks for silent bugs in embedding servers (TEI, vLLM, SGLang, Ollama and llama.cpp) and measures what each one costs retrieval. The yardstick is the model run by sentence-transformers at float32, which reproduces the published MTEB SciFact score of eight of ten models within 0.002.
 
 A silent bug returns HTTP 200 with a wrong vector. Nothing in a log shows it; search just gets worse.
 
@@ -59,3 +59,7 @@ python -m embedparity.hunt catalog
 ```
 
 `session/` holds the scripts for a rented GPU machine. Its runs are pinned to image digests and model revisions in `results/pins/hunt.json`.
+
+## License
+
+Apache-2.0, in `LICENSE`.

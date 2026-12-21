@@ -8,12 +8,16 @@ mkdir -p study/results
 
 hunt=(results/box-2026-12-17-embedparity-hunt-2026-12-17/results results/box-2026-12-20-embedparity-final-2026-12-20-*/results)
 inputs=(--input results/phase3-report-2026-12-16/report.json --input results/pins/hunt.json)
+scores=()
 for root in "${hunt[@]}"; do
     for run in "$root"/hunt/runs/box/*/*/default/run.json; do
         inputs+=(--input "$run")
         cell="${run#"$root"/hunt/runs/box/}"
         score="$root/hunt/default/box/${cell%/default/run.json}/score.json"
-        if [ -f "$score" ]; then inputs+=(--input "$score"); fi
+        if [ -f "$score" ]; then
+            inputs+=(--input "$score")
+            scores+=("$score")
+        fi
     done
 done
 "$osaudit" run "${inputs[@]}" -o study/results/stage1.json -- "$py" study/stage1.py \
@@ -32,7 +36,12 @@ cache=findings/known/sglang-qwen3-06b-P-alone-9f478e87056d/finding.json
 limit=findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json
 special=findings/no-report-found/tei-mpnet-R-00a9d1c911c6/finding.json
 bfloat16=findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json
-"$osaudit" run --input results/pins/cover.json --input "$harm" --input "${words[0]}" --input "${words[1]}" \
-    --input "$cache" --input "$limit" --input "$special" --input "$bfloat16" -o study/results/facts.json -- \
+# Each box of the earlier run checked its references against the published scores; the TEI box's records hold all ten
+earlier=(results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/*/tei/run.json)
+facts=(--input results/pins/cover.json --input "$harm" --input "${words[0]}" --input "${words[1]}" --input "$cache")
+facts+=(--input "$limit" --input "$special" --input "$bfloat16")
+for file in "${earlier[@]}" "${scores[@]}"; do facts+=(--input "$file"); done
+"$osaudit" run "${facts[@]}" -o study/results/facts.json -- \
     "$py" study/facts.py --cover results/pins/cover.json --pooling-harm "$harm" --long-word "${words[@]}" \
-    --cache-finding "$cache" --limit-finding "$limit" --special-finding "$special" --bfloat16-finding "$bfloat16"
+    --cache-finding "$cache" --limit-finding "$limit" --special-finding "$special" --bfloat16-finding "$bfloat16" \
+    --reproduction "${earlier[@]}" --hunt-scores "${scores[@]}"

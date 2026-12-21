@@ -1,0 +1,172 @@
+{
+ "model": "bge-base",
+ "name": "BAAI/bge-base-en-v1.5",
+ "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+ "engine": "tei",
+ "images": {
+  "serve": "ghcr.io/huggingface/text-embeddings-inference:89-1.10.1@sha256:03ac3b0267c70c205532c74123a2b5c88c2c5560807884f4642e5b433bf4147a"
+ },
+ "machine": {
+  "code": "19bf172e8d4462d9cd155879af5b7bfb1369451f",
+  "device": "cuda",
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "memory": "36g",
+  "torch": "2.14.1+cu130",
+  "threads": 11,
+  "attention": "math",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ],
+  "torch_cuda": "13.0",
+  "fp32_precision": {
+   "global": "none",
+   "matmul": "none",
+   "cudnn": "none"
+  },
+  "deterministic": false,
+  "deterministic_warn_only": false,
+  "sdp": {
+   "math": true,
+   "efficient": true,
+   "flash": true,
+   "cudnn": true
+  },
+  "cublas_workspace": ":4096:8"
+ },
+ "status": "ok",
+ "n": 10429,
+ "d_case": 0,
+ "d_ref": 0,
+ "l1": false,
+ "deviant": [],
+ "l2_p": 1.0,
+ "l2_mean_delta": 0.0021653421759280644,
+ "l2_interval": [
+  0.0,
+  0.005588447270707448
+ ],
+ "scores": {
+  "reference/SciFact": 0.74039,
+  "reference/STS12": 0.7802846963863554,
+  "served/SciFact": 0.74256,
+  "served/STS12": 0.7801603706173525
+ },
+ "s_drop": 0.0001243257690028976,
+ "s": false,
+ "p_det": {
+  "label": "deterministic",
+  "alone_repeat_min": 0.9999999999999989,
+  "alone_repeat_below": 0,
+  "batch_min": 0.9999991398517778,
+  "batch_below": 0,
+  "request_repeat_min": 0.9999990654436691,
+  "request_repeat_below": 0
+ },
+ "q": {
+  "d_q": 0,
+  "d_q_ref": 0,
+  "flag": false,
+  "seconds": 0.449582866000128
+ },
+ "pass_seconds": {
+  "served_seconds": 12.161260654000216,
+  "alone_first_seconds": 4.5406518810004854,
+  "alone_second_seconds": 4.18419834100041,
+  "batched_first_seconds": 0.449582866000128,
+  "batched_second_seconds": 0.45772011100052623
+ },
+ "reproduction": {
+  "published": {
+   "SciFact": {
+    "published": 0.74345,
+    "gap": 0.0030600000000000627
+   },
+   "STS12": {
+    "published": 0.7802846881992981,
+    "gap": 1.673124631063061e-07
+   }
+  },
+  "diagnosis": {
+   "SciFact": {
+    "published": 0.74345,
+    "variants": {
+     "fp16": {
+      "score": 0.74162,
+      "gap": 0.0018300000000001093,
+      "prompts": [
+       "",
+       "Represent this sentence for searching relevant passages: "
+      ]
+     },
+     "bf16": {
+      "score": 0.74368,
+      "gap": 0.00022999999999995246,
+      "prompts": [
+       "",
+       "Represent this sentence for searching relevant passages: "
+      ]
+     },
+     "no-prompt": {
+      "score": 0.73763,
+      "gap": 0.005820000000000047,
+      "prompts": [
+       ""
+      ]
+     },
+     "model-prompts": {
+      "score": 0.74039,
+      "gap": 0.0030600000000000627,
+      "prompts": [
+       "",
+       "Represent this sentence for searching relevant passages: "
+      ]
+     },
+     "padding-flipped": {
+      "score": 0.73574,
+      "gap": 0.007710000000000106,
+      "prompts": [
+       "",
+       "Represent this sentence for searching relevant passages: "
+      ]
+     },
+     "eager-attention": {
+      "score": 0.74039,
+      "gap": 0.0030600000000000627,
+      "prompts": [
+       "",
+       "Represent this sentence for searching relevant passages: "
+      ]
+     },
+     "max-512": {
+      "score": 0.74039,
+      "gap": 0.0030600000000000627,
+      "prompts": [
+       "",
+       "Represent this sentence for searching relevant passages: "
+      ]
+     }
+    },
+    "closing": [
+     "bf16",
+     "fp16"
+    ],
+    "verdict": "several"
+   }
+  }
+ },
+ "seconds": 578.9297740459442
+}
