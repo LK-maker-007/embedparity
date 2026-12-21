@@ -262,8 +262,13 @@
   "unit": null
  },
  "source": "results/hunt/applied/laptop/minilm-l6/tei",
- "state": "measured",
- "time": "2026-12-20T16:48:22Z",
+ "state": "upstream",
+ "time": "2026-12-21T09:08:54Z",
+ "upstream": {
+  "link": "https://github.com/huggingface/text-embeddings-inference/issues/1043",
+  "quote": null,
+  "state": "reported"
+ },
  "verdict": {
   "link": null,
   "reader": "first reader",
