@@ -28,7 +28,7 @@ PINS = Path("results") / "pins" / "hunt.json"
 WHERE = ("laptop", "box", "box-cpu")
 
 
-# DESIGN-HUNT 7: the laptop runs CPU images under the 4-CPU, 8 GB cap; the box gives its GPU to each container
+# The laptop runs CPU images under the 4-CPU, 8 GB cap; the box gives its GPU to each container
 LAPTOP_LIMITS = ("--cpuset-cpus", "0-3", "--memory", "8g")
 # Both engines claim most of the GPU for their cache pool; the reference needs room beside them for two copies
 BOX_ROOM = {"vllm": ("--gpu-memory-utilization", "0.55"), "sglang": ("--mem-fraction-static", "0.55")}
@@ -36,7 +36,7 @@ BOX_ROOM = {"vllm": ("--gpu-memory-utilization", "0.55"), "sglang": ("--mem-frac
 
 def hunt_pins() -> dict[str, Any]:
     pins = json.loads(PINS.read_text(encoding="utf-8"))
-    # DESIGN-HUNT 14.17.2: the laptop's CPU images, same digests, run on a rented box's processor
+    # The laptop's CPU images, same digests, run on a rented box's processor
     pins["where"].setdefault("box-cpu", pins["where"]["laptop"])
     for place, engines_here in pins["where"].items():
         for engine, entry in engines_here.items():
@@ -75,7 +75,7 @@ def code_record() -> dict[str, str]:
 
 
 def pair_tau(key: str, engine: str, where: str) -> float:
-    # DESIGN-HUNT 14.17.3: the default run measures how much the engine's own type rounds; a run saved before has none
+    # The default run measures how much the engine's own type rounds; a run saved before has none
     path = ROOT / "runs" / where / key / engine / "default" / "run.json"
     return float(json.loads(path.read_text(encoding="utf-8")).get("tau", TAU)) if path.exists() else TAU
 
@@ -116,7 +116,7 @@ def api_senders(engine: str, base_url: str, served_model: str, width: int) -> di
     def make(api: str, body: dict[str, Any]) -> Send:
         return sender(Target(engine, base_url, api, served_model, {**extra, **body}))
 
-    # DESIGN-HUNT 4: D on the engine's own route at half the width; E on the OpenAI route all five serve
+    # D on the engine's own route at half the width; E on the OpenAI route all five serve
     return {
         "dimensions": make(API[engine], {"dimensions": width // 2}),
         "float": make("openai", {"encoding_format": "float"}),

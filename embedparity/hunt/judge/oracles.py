@@ -101,7 +101,7 @@ def reference(
 
 
 def undispute(oracles: Mapping[str, OracleResult], disputed: Collection[str]) -> dict[str, OracleResult]:
-    # Where the reference tokenizer and the model's own file disagree, the engine is not charged (FINDINGS N10)
+    # Where the reference tokenizer and the model's own file disagree, the engine is not charged
     out = dict(oracles)
     for name, result in oracles.items():
         taken = [pid for pid in result.failing if pid in disputed]

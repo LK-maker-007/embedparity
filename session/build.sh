@@ -24,7 +24,7 @@ mkdir -p "$stage/embedparity/results/pins" "$stage/embedparity/results/reference
     "$stage/embedparity/results/gpu-gate" "$stage/embedparity/bin"
 cp results/pins/images.json results/pins/phase3.json results/pins/hunt.json "$stage/embedparity/results/pins/"
 # The cause search changes each config field to the values the Hub's configs hold; with no count on the box it would
-# change none, so the newest count travels with the code (DESIGN-HUNT 14.18.1, 14.22)
+# change none, so the newest count travels with the code
 fields="$(ls results/hunt/cover/fields-*.json | sort | awk 'END {print}')"
 mkdir -p "$stage/embedparity/results/hunt/cover"
 cp "$fields" "$stage/embedparity/results/hunt/cover/"

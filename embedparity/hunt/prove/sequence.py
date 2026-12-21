@@ -30,7 +30,7 @@ def _below(left: np.ndarray, right: np.ndarray, tau: float) -> np.ndarray:
 
 
 def twice(bench: Bench, finding: Finding, served: Served, items: Sequence[Probe]) -> dict[str, PassResult]:
-    # The two passes of a path (DESIGN-HUNT 14.1): every text in batches, then every text again alone
+    # The two passes of a path: every text in batches, then every text again alone
     send, layout = send_for(finding, served), plan(items, SEED)
     return {
         "served": batched("served", send, items, layout["served"]),

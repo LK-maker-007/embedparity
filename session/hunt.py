@@ -34,7 +34,7 @@ from session.serve import s0  # noqa: E402
 
 HUNT = "embedparity.hunt"
 COMMANDS = ("measure", "auto", "harm")
-# DESIGN-HUNT 14.22: each place's jobs run in their own root, and a root belongs to one lane
+# Each place's jobs run in their own root, and a root belongs to one lane
 ROOTS = {"box": Path("."), "box-cpu": Path("results/roots/cpu"), "laptop": Path("results/roots/laptop")}
 LANES = {"box": "gpu", "box-cpu": "cpu", "laptop": "cpu"}
 

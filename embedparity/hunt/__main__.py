@@ -28,7 +28,7 @@ from embedparity.hunt.commands.report import run_verify, show
 from embedparity.hunt.ledger import LEDGER, append, latest
 from embedparity.hunt.triage import catalog, verify
 
-# Set by the box session, where the laptop's leftovers also run under place "laptop" (DESIGN-HUNT 14.22)
+# Set by the box session, where the laptop's leftovers also run under place "laptop"
 ON_BOX = "EMBEDPARITY_ON_BOX"
 
 
@@ -72,7 +72,7 @@ def run_auto(key: str, engine: str, where: str, device: str, tasks: list[str]) -
 def run_campaign(where: str, device: str, tasks: list[str], keys: list[str], shard: str = "0/1") -> None:
     pins = hunt_pins()
     mine, boxes = (int(part) for part in shard.split("/"))
-    # DESIGN-HUNT 14.17.2: each box takes the models whose place in the list falls to it
+    # Each box takes the models whose place in the list falls to it
     chosen = [key for index, key in enumerate(keys or [e["key"] for e in pins["models"]]) if index % boxes == mine]
     for key in chosen:
         for engine, entry in pins["where"][where].items():
@@ -164,7 +164,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "auto":
         run_auto(args.key, args.engine, args.where, args.device, args.task)
     elif args.command == "measure":
-        # DESIGN-HUNT 14.22, stage 1: the default server scored whole, nothing hunted
+        # Stage 1: the default server scored whole, nothing hunted
         if default_run(args.key, args.engine, args.where, args.device) == "ok":
             run_measure(args.key, args.engine, args.where, args.device)
     elif args.command == "campaign":

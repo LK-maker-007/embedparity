@@ -14,7 +14,7 @@ FOLDERS = {
     "by design": "by-design",
     "false alarm": "false-alarm",
 }
-# DESIGN-HUNT 14.18.3: the maintainers' answer outranks the reader, and only theirs makes a finding new
+# The maintainers' answer outranks the reader, and only theirs makes a finding new
 UPSTREAM = {
     "confirmed": "confirmed-new",
     "reported": "reported",

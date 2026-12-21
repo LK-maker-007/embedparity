@@ -126,7 +126,7 @@
    "name": "Alibaba-NLP/gte-Qwen2-1.5B-instruct",
    "revision": "a9af15a6372d7d6b25e9fb07c2ccb9e1fe645644",
    "token_limit": 32768,
-   "why": "SGLang's docs and CI use it as their embeddings example (FINDINGS N11)"
+   "why": "SGLang's docs and CI use it as their embeddings example"
   },
   {
    "key": "mpnet",

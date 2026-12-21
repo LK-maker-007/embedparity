@@ -17,7 +17,7 @@ from embedparity.hunt.attack.inputs import Probe
 BATCH = 32
 DUPLICATE_BATCH = 16
 CONCURRENCY = (8, 32)
-# Under load every input was sent beside up to 32 others, which took 85 of pmpnet's 101 minutes (FINDINGS P11).
+# Under load every input was sent beside up to 32 others, which took 85 of pmpnet's 101 minutes.
 # A fault that hits 1.5% of inputs is still met by 200 of them with 95% probability
 UNDER_LOAD = 200
 SEED = 0
@@ -295,7 +295,7 @@ def run_all(
     prefix_order = [index for group in sorted(groups) for index in sorted(groups[group])]
     keep(alone("prefix", send, probes, prefix_order))
     if api is not None:
-        # DESIGN-HUNT 7 step 3: the dimensions field, then float, base64 and float again on one route
+        # The dimensions field, then float, base64 and float again on one route
         batches = natural_batches(probes)
         keep(batched("dimensions", api["dimensions"], probes, batches))
         for name, key in (("e-float", "float"), ("e-base64", "base64"), ("e-float-again", "float")):

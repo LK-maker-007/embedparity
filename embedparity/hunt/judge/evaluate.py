@@ -20,7 +20,7 @@ from embedparity.hunt.judge.oracles import (
     tokens,
 )
 
-# DESIGN-HUNT section 4: each self-consistency oracle and the two passes it compares
+# Each self-consistency oracle and the two passes it compares
 PAIRS = {
     "S1": ("alone", "shuffled"),
     "S2": ("served", "permuted"),
@@ -79,7 +79,7 @@ def evaluate(
         index, chosen = rows(_usable(results, ["served"], sane))
         served_width = results["served"].vectors.shape[1]
         if served_width != ref.shape[1]:
-            # A wrong width cannot be compared with the reference; S7 already reports it (DESIGN-HUNT 14.4)
+            # A wrong width cannot be compared with the reference; S7 already reports it
             skipped = {"not_applicable": f"served width {served_width}, reference width {ref.shape[1]}"}
             out["R"] = OracleResult("R", (), np.zeros(0), skipped)
             out["N"] = OracleResult("N", (), np.zeros(0), skipped)

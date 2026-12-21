@@ -1,5 +1,5 @@
 {
- "design": "DESIGN-HUNT 14.22, user 2026-12-20: \"Cheaper, cap $30\"",
+ "design": "user 2026-12-20: \"Cheaper, cap $30\"",
  "minutes": "estimates for balancing the boxes only [H]: a measure 8, a GPU hunt 50, a CPU hunt 150",
  "jobs": [
   {"command": "measure", "key": "minilm-l6", "engine": "tei", "where": "box", "minutes": 8},

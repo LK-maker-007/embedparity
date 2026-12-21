@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 Kind = Literal["bool", "choice", "int", "float", "str"]
-# DESIGN-HUNT 6.1 and 6.2: whole words or word starts, never matches inside another word
+# Whole words or word starts, never matches inside another word
 SELECT = re.compile(
     r"\b(batch|cache|prefix|chunk|parallel|concurren|slot|dtype|precision|float|half|attention|flash|context|ctx"
     r"|truncat|pool|normaliz|kv|quantiz|worker|thread)",
@@ -140,7 +140,7 @@ def parse_help(engine: str, text: str) -> tuple[list[Flag], list[str]]:
         seen.add(name)
         negative = next((n for n in names[1:] if n.startswith("--no-")), None)
         after = signature[signature.find(name) + len(name) :]
-        # "--quantization, -q QUANTIZATION": aliases after a comma would hide the value placeholder (FINDINGS P1)
+        # "--quantization, -q QUANTIZATION": aliases after a comma would hide the value placeholder
         after = re.sub(r"^(,\s*-{1,2}[A-Za-z0-9][\w-]*)+", "", after)
         placeholder = bool(_PLACEHOLDER.match(after)) and negative is None
         default = _default(body)
@@ -222,7 +222,7 @@ def summary(flags: Sequence[Flag]) -> list[dict[str, Any]]:
 
 
 def control(engine: str, changing: Sequence[Flag], own: str) -> Config | None:
-    # DESIGN-HUNT 9: the first pooling flag with choices, set to the first of these that is not the model's own
+    # The first pooling flag with choices, set to the first of these that is not the model's own
     for flag in changing:
         if flag.choices and re.search(r"\bpool(ing|er)\b", help_text(flag), re.IGNORECASE):
             value = next((v for v in CONTROL_POOLING if v != own and v in flag.choices), None)

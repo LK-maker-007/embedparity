@@ -136,7 +136,7 @@ def run(key: str, engine: str, where: str, index: int) -> None:
 
 
 def default_tau(served: Any, ref: np.ndarray) -> float:
-    # DESIGN-HUNT 14.17.3: the engine's own type, measured by how far its rows round, sets the pair's tolerance
+    # The engine's own type, measured by how far its rows round, sets the pair's tolerance
     if served.vectors.shape[1] != ref.shape[1]:
         return TAU
     index = np.flatnonzero(served.accepted & np.isfinite(served.vectors).all(axis=1))
@@ -153,7 +153,7 @@ def run_control(key: str, engine: str, where: str, attempt: int = 1, also: tuple
     cut = entry["token_limit"] // 4
     body: dict[str, Any] = {}
     if engine == "ollama":
-        # DESIGN-HUNT 9: Ollama has no pooling flag, so a context below the long inputs is its control
+        # Ollama has no pooling flag, so a context below the long inputs is its control
         config, body = Config(engine, changed="options.num_ctx", value=str(cut)), {"options": {"num_ctx": cut}}
     else:
         saved = json.loads(flags_path(where, engine).read_text(encoding="utf-8"))["changing"]
@@ -163,15 +163,13 @@ def run_control(key: str, engine: str, where: str, attempt: int = 1, also: tuple
         ]
         found = control(engine, flags, own)
         if found is None:
-            raise ValueError(
-                f"{engine} lists no pooling flag with choices: DESIGN-HUNT 9 is amended before its control"
-            )
+            raise ValueError(f"{engine} lists no pooling flag with choices, so its control needs one named by hand")
         config = found
-    # DESIGN-HUNT 8b step 4: one more factor at a time, named in the folder, to narrow a cause
+    # One more factor at a time, named in the folder, to narrow a cause
     for item in also:
         name, value = item.split("=", 1)
         config = Config(engine, (*config.args, f"--{name}", value), config.env, config.changed, config.value)
-    # DESIGN-HUNT 8b: repeats on fresh servers go beside the first, so 2 of 3 can be read from disk
+    # Repeats on fresh servers go beside the first, so 2 of 3 can be read from disk
     suffix = "".join(f"+{item}" for item in also) + ("" if attempt == 1 else f"-attempt-{attempt}")
     out = ROOT / "runs" / where / key / engine / f"control-{config_id(config)}{suffix}"
     if out.exists():
@@ -200,7 +198,7 @@ def run_control(key: str, engine: str, where: str, attempt: int = 1, also: tuple
     tau = pair_tau(key, engine, where)
     oracle = reference(result.vectors[index], arrays["ref"][index], arrays["floor"][index], ids, tau)
     checked = len(index) - oracle.detail["d_ref"]
-    # It fires when R fails on more than half the inputs it checks (DESIGN-HUNT 9)
+    # It fires when R fails on more than half the inputs it checks
     fired = checked > 0 and len(oracle.failing) > checked / 2
     record.update(
         status="ok",
@@ -225,7 +223,7 @@ def run_paths(key: str, engine: str, where: str) -> None:
     arrays = np.load(ROOT / "reference" / f"{key}.npz")
     repo_files = list_repo_files(entry["name"], revision=entry["revision"])
     specs = discover(engine, saved_flags(where, engine, "preserving"), repo_files)
-    # Every path is on disk before any request (DESIGN-HUNT 2 rule 3)
+    # Every path is on disk before any request
     write_json(out / "paths.json", {"repo_files": repo_files, "paths": [asdict(spec) for spec in specs]})
     snapshot = fetch_snapshot(entry["name"], entry["revision"])
     results: dict[str, dict[str, Any]] = {}
@@ -303,7 +301,7 @@ def run_applied(key: str, engine: str, where: str, without_exports: bool = False
     default_dir = paths_out / folder("default:default")
     local = None
     if without_exports:
-        # One factor at a time (DESIGN-HUNT 8b): the same settings on the other backend, against that backend's path
+        # One factor at a time: the same settings on the other backend, against that backend's path
         specs = json.loads((paths_out / "paths.json").read_text(encoding="utf-8"))["paths"]
         files = next(spec for spec in specs if spec["axis"] == "files")
         default_dir = paths_out / folder(f"files:{files['name']}")
@@ -319,7 +317,7 @@ def run_applied(key: str, engine: str, where: str, without_exports: bool = False
     ids = [p.id for p in probes]
     limit = entry["token_limit"] // 4
     own = own_pooling(fetch_snapshot(entry["name"], entry["revision"]))
-    # DESIGN-HUNT 14.2: one setting per class, each against the default path's served pass
+    # One setting per class, each against the default path's served pass
     cases: list[tuple[str, Config, dict[str, Any]]] = []
     pooling = control(engine, saved_flags(where, engine, "changing"), own)
     if engine == "vllm":
@@ -416,7 +414,7 @@ def run_traces(key: str, engine: str, where: str) -> None:
             extra = EXTRA_BODY.get(engine, {})
             route = ROUTES[engine][0]
             send = route_sender(served.base_url, route, served.served_model, extra)
-            # Each request's solo vector comes from the same server, alone and idle (DESIGN-HUNT 14.3)
+            # Each request's solo vector comes from the same server, alone and idle
             solo = alone("alone", send, probes, plan(probes, SEED)["alone"])
             np.save(out / "alone.npy", solo.vectors)
             tau = pair_tau(key, engine, where)

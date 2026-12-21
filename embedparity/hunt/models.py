@@ -18,7 +18,7 @@ NAMED = re.compile(r"embed|pooling", re.IGNORECASE)
 SUFFIXES = (".md", ".mdx", ".rst", ".py", ".rs", ".go", ".ipynb")
 TASKS = ("sentence-similarity", "feature-extraction")
 COVER = Path("results") / "hunt" / "cover"
-# DESIGN-HUNT 14.17.1: the Hub's most-downloaded models tagged sentence-transformers, read once and kept
+# The Hub's most-downloaded models tagged sentence-transformers, read once and kept
 LISTED = 1000
 
 
@@ -136,7 +136,7 @@ def field_values(folder: Path = COVER) -> dict[str, list[Any]]:
     return {field: [value for value, _ in values] for field, values in fields.items()}
 
 
-# DESIGN-HUNT 14.17.1: architectures are taken in order of use until they hold this share of it
+# Architectures are taken in order of use until they hold this share of it
 COVERED = 0.95
 # A model is pinned when its float32 weights take at most this share of the GPU, the rest left to the engine
 FIT_SHARE = 0.8

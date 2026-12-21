@@ -76,7 +76,7 @@ def imitate(session: Session, bench: Bench, finding: Finding) -> dict[str, Any]:
 
 
 def beyond_rounding(session: Session, bench: Bench, finding: Finding) -> tuple[list[str], list[list[float]]]:
-    # DESIGN-HUNT 4: the same texts through the reference at the engine's own type show what rounding alone costs
+    # The same texts through the reference at the engine's own type show what rounding alone costs
     index = [bench.index[pid] for pid in finding.failing]
     ref = bench.ref[index].astype(np.float64)
     served = load_pass(Path(finding.source), "served")[0][index].astype(np.float64)

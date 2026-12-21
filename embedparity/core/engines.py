@@ -32,12 +32,12 @@ HEALTH = {"tei": "/health", "vllm": "/health", "sglang": "/health", "ollama": "/
 EXTRA_BODY: dict[str, dict[str, Any]] = {"vllm": {"truncate_prompt_tokens": -1}}
 # The box runs every container on its GPU without limits; the laptop's CPU run (step S5) sets these instead
 # The 4090 hosts' container runtime refuses vLLM v0.35.0's "cuda>=13.2" label on their CUDA 13.0 driver, which the
-# L40S hosts with the same driver do not check; this switches off only that label check (FINDINGS P21)
+# L40S hosts with the same driver do not check; this switches off only that label check
 GPU_ARGS: tuple[str, ...] = ("--gpus", "all", "-e", "NVIDIA_DISABLE_REQUIRE=1")
 RUN_ARGS: tuple[str, ...] = GPU_ARGS
 LIMIT_ARGS: tuple[str, ...] = ()
 HEALTH_TIMEOUT_S = 1800.0
-# A server that answered once and then answers none of this many 10 s probes has hung, as SGLang did (FINDINGS M57)
+# A server that answered once and then answers none of this many 10 s probes has hung, as SGLang did
 HEALTH_PROBE_S, SILENT_PROBES = 10.0, 6
 REQUEST_TIMEOUT_S = 600.0
 DATA = Path.home() / ".cache" / "embedparity" / "engines"
@@ -368,7 +368,7 @@ def serve(
     gguf: Path | None = None,
 ) -> Iterator[Served]:
     images = pins["engines"][engine]["images"]
-    # The hunter's settings (DESIGN-HUNT 6): flags after the engine's own arguments, variables through docker
+    # The hunter's settings: flags after the engine's own arguments, variables through docker
     env_args = [arg for name, value in sorted((env or {}).items()) for arg in ("-e", f"{name}={value}")]
     log = out / f"{engine}.log"
     hf = (DATA / "hf").as_posix()
@@ -379,7 +379,7 @@ def serve(
     for folder in (tei_data, DATA / "hf", DATA / "ollama", gguf_dir):
         folder.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
-    # DESIGN-HUNT 14.9: a local model copy (TEI) and a given GGUF file (llama.cpp) are the hunter's file paths
+    # A local model copy (TEI) and a given GGUF file (llama.cpp) are the hunter's file paths
     if model_dir is not None and engine != "tei":
         raise ValueError(f"model_dir is implemented for tei only, not {engine!r}")
     if gguf is not None and engine != "llamacpp":

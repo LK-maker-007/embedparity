@@ -15,7 +15,7 @@ from embedparity.hunt.attack.passes import Send, run_all
 from embedparity.hunt.judge.evaluate import evaluate, findings
 from embedparity.hunt.judge.oracles import OracleResult
 
-# DESIGN-HUNT 8a: the operators and their order are fixed; none is aimed at a known bug
+# The operators and their order are fixed; none is aimed at a known bug
 OPERATORS = ("cut", "extend", "splice", "insert", "repeat", "whitespace", "case")
 TOP, ROUNDS = 50, 5
 # Seven children of one very long parent cost more than all other mutants; the length probes cover long texts

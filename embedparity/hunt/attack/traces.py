@@ -17,7 +17,7 @@ from embedparity.hunt.attack.client import Reply, Route, embed_route, route_body
 from embedparity.hunt.attack.inputs import Probe
 from embedparity.hunt.judge.oracles import OracleResult, row_cosines
 
-# DESIGN-HUNT 14.9: trace sizes, times and the search budget, fixed before any run
+# Trace sizes, times and the search budget, fixed before any run
 MIN_EVENTS, MAX_EVENTS, HORIZON_MS, MAX_CANCEL_MS = 2, 40, 500, 50
 CANCEL_SHARE = 0.2
 SEEDS, ROUNDS, MUTANTS, TOP, REPLAYS = 100, 5, 50, 20, 3
@@ -185,7 +185,7 @@ def search(
         print(f"traces round {round_index}: {len(population)} run, {failing} failing", flush=True)
         if round_index == rounds:
             break
-        # The highest-scoring traces seed the next round, as in DESIGN-HUNT 8a and GRIEF (FINDINGS A31)
+        # The highest-scoring traces seed the next round, as in GRIEF
         ranked = sorted(judged.values(), key=lambda item: score(item[1]), reverse=True)[:TOP]
         population = []
         for index in range(MUTANTS):
@@ -196,7 +196,7 @@ def search(
     for trace, result in judged.values():
         if not result.failing:
             continue
-        # A failing trace counts only when it fails again in 2 of 3 replays (DESIGN-HUNT 14.3)
+        # A failing trace counts only when it fails again in 2 of 3 replays
         replays = [bool(run(trace).failing) for _ in range(REPLAYS)]
         entry = {
             "trace": asdict(trace),

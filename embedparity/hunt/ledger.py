@@ -188,7 +188,7 @@ def _group(
         # Lengths depend on the type itself, so each type answers for its own
         own = finding.oracle.startswith(("A-", "P")) or (finding.oracle == "N" and finding.config.changed == "--dtype")
         if finding.path != DEFAULT and not own:
-            # What the default path also shows is charged to the default path once (DESIGN-HUNT 14.11)
+            # What the default path also shows is charged to the default path once
             shown = by_default.get(finding.oracle, set())
             failing = set() if shown and finding.oracle in UNSTEADY else failing - shown
         if finding.oracle.startswith("S7/") and finding.oracle != "S7/dimensions":

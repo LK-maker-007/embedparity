@@ -10,7 +10,7 @@ from embedparity.hunt.ledger import Finding
 from embedparity.hunt.prove.bench import ATTEMPTS, NEEDED, Bench, send_for
 from embedparity.hunt.prove.shrink import ddmin
 
-# Each step of the shrink is a fresh server, minutes on a GPU engine (DESIGN-HUNT 14.17.4)
+# Each step of the shrink is a fresh server, minutes on a GPU engine
 SHRINK_STARTS = 40
 
 

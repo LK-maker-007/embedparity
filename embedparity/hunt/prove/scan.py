@@ -18,7 +18,7 @@ from embedparity.core.engines import InputsRejected
 from embedparity.hunt.judge.oracles import NORM_TOL, norms, row_cosines
 
 BENCHMARKS = ("MTEB(eng, v2)", "MTEB(Multilingual, v2)")
-# DESIGN-HUNT 14.17.5: the largest corpus scanned, the texts drawn per task, and the time a whole score may take
+# The largest corpus scanned, the texts drawn per task, and the time a whole score may take
 CAP_DOCUMENTS = 60_000
 BOX_SAMPLE = (500, 500)
 SMALL_SAMPLE = (100, 100)

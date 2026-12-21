@@ -19,9 +19,9 @@ from embedparity.hunt.attack.inputs import Probe
 from embedparity.hunt.attack.passes import PassResult, Send, alone, batched, plan
 from embedparity.hunt.judge.oracles import OracleResult, agree, norms, reference, rounding_tau, sanity
 
-# DESIGN-HUNT 14.1: switches are boolean flags about caching or chunking; exports are optional model files
+# Switches are boolean flags about caching or chunking; exports are optional model files
 SWITCH = re.compile(r"\b(cache|prefix|chunk)", re.IGNORECASE)
-# Parts no embedding model here has: every such switch costs a server start and can change nothing (FINDINGS P8)
+# Parts no embedding model here has: every such switch costs a server start and can change nothing
 ELSEWHERE = re.compile(
     r"mamba|ssm|disaggregat|dsa|mla|swa|sliding|hybrid|shard|nccl|indexer|lmcache|weight|\bmis\b|fp4", re.IGNORECASE
 )
@@ -101,7 +101,7 @@ def run_path(send: Send, probes: Sequence[Probe], out: Path, seed: int, default:
     layout = plan(probes, seed)
     results = {"served": batched("served", send, probes, layout["served"])}
     if default:
-        # The default's repeat tells the dtype test whether the default itself is bit-stable (DESIGN-HUNT 14.9)
+        # The default's repeat tells the dtype test whether the default itself is bit-stable
         results["repeat"] = batched("repeat", send, probes, layout["served"])
     results["alone"] = alone("alone", send, probes, layout["alone"])
     for name, result in results.items():

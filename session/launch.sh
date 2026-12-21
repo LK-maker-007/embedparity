@@ -3,7 +3,7 @@
 set -uo pipefail
 
 # With LAUNCH_HUNT set, CASES is BOXES:BOX, ENGINE the box's PLACE:ENGINE images, and session/hunt.py runs that box's
-# share of session/plan.json (DESIGN-HUNT 14.22); LAUNCH_ROOTS and LAUNCH_ROOTS_SHA name the laptop's roots archive
+# share of session/plan.json; LAUNCH_ROOTS and LAUNCH_ROOTS_SHA name the laptop's roots archive
 usage="usage: session/launch.sh BASE TARBALL_SHA256 TARBALL STARTED RATE CAP [CASES] [ENGINE]"
 base="${1:?$usage}"
 sha="${2:?$usage}"

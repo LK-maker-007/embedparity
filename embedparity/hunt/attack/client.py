@@ -27,7 +27,7 @@ class Reply:
 
 
 def _vector(value: Any) -> Any:
-    # encoding_format base64 sends little-endian float32 bytes in place of a list (DESIGN-HUNT 4, oracle E)
+    # encoding_format base64 sends little-endian float32 bytes in place of a list, for oracle E
     if isinstance(value, str):
         return np.frombuffer(base64.b64decode(value), dtype="<f4").tolist()
     return value
@@ -62,7 +62,7 @@ def embed_raw(
             base_url, list(texts), lambda limit: _http("POST", base_url + path, body, timeout=limit), TIMEOUT_S
         )
     except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException) as error:
-        # A dropped connection is a rejection, never a vector (FINDINGS M58)
+        # A dropped connection is a rejection, never a vector
         return Reply(0, None, None, f"{type(error).__name__}: {error}", time.monotonic() - started)
     seconds = time.monotonic() - started
     if status != 200:
@@ -97,7 +97,7 @@ class Route:
     batch: bool = True
 
 
-# DESIGN-HUNT 14.9: every embedding route each engine serves at its pin; the first is the one V1 used
+# Every embedding route each engine serves at its pin; the first is the one V1 used
 ROUTES: dict[str, tuple[Route, ...]] = {
     "tei": (Route("tei", "/embed"), Route("tei", "/v1/embeddings")),
     "llamacpp": (

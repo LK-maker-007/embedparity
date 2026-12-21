@@ -10,7 +10,7 @@ from embedparity.hunt.attack.flags import Config
 from embedparity.hunt.judge.oracles import OracleResult, row_cosines
 
 NORM_MOVE = 1e-4
-# DESIGN-HUNT 14.2, read at each pin: the request fields that turn normalisation off (TEI types.rs:442-444,
+# Read at each pin: the request fields that turn normalisation off (TEI types.rs:442-444,
 # llama.cpp server-context.cpp:6877-6881) and the request option that limits Ollama's context
 NORMALIZE_OFF: dict[str, dict[str, Any]] = {"tei": {"normalize": False}, "llamacpp": {"embd_normalize": -1}}
 CONTEXT_OPTION = {"ollama": "num_ctx"}
@@ -91,7 +91,7 @@ def effect(
     else:
         raise ValueError(f"Unknown setting class {kind!r}")
     share = float(np.mean(moved)) if len(ids) else 0.0
-    # The setting took no effect when fewer than half of the rows it must change moved (DESIGN-HUNT 14.9)
+    # The setting took no effect when fewer than half of the rows it must change moved
     failing = (setting,) if len(ids) and share < 0.5 else ()
     detail = {"kind": kind, "rows": len(ids), "moved": int(np.count_nonzero(moved)), "share": share}
     return OracleResult("A-effect", failing, moved.astype(np.float64), detail, tuple(ids))

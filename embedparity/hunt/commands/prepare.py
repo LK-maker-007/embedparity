@@ -134,7 +134,7 @@ def make_reference(key: str, device: str) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     made_by: dict[str, Any] = {"code": "transformers"}
     if own_code.ships_code(snapshot):
-        # A model that ships its code is what that code computes; its card loads it that way (FINDINGS P7)
+        # A model that ships its code is what that code computes; its card loads it that way
         local, gpu = own_code.with_code(local_copy(key, snapshot), entry.get("code", {})), device.startswith("cuda")
         own = own_code.encode(local, texts, out.with_suffix(".own"), run_limits(gpu), gpu)
         ids, counts = own.ids, [min(len(i), own.limit) for i in own.ids]

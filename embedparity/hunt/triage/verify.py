@@ -20,7 +20,7 @@ WORD = re.compile(r"[A-Za-z_][\w.]{3,}")
 
 
 def terms(entry: Mapping[str, Any], architecture: str | None, name: str) -> list[str]:
-    # DESIGN-HUNT 14.18.2: every term comes from the finding itself, none from a list of ours
+    # Every term comes from the finding itself, none from a list of ours
     out = [name.split("/")[-1], architecture or ""]
     for field, values in ((entry.get("imitate") or {}).get("cause") or {}).items():
         out += [field, *(str(v) for v in values if WORD.fullmatch(str(v)) and str(v) not in ("True", "False", "None"))]
@@ -54,7 +54,7 @@ def words(entry: Mapping[str, Any], searched: Sequence[str]) -> set[str]:
 def comments(repo: str, number: int, kind: str) -> list[dict[str, Any]]:
     said = _gh(["api", f"repos/{repo}/issues/{number}/comments?per_page=100"])
     if kind == "prs":
-        # A reviewer's remark on one line of code is kept apart; SGLang's cache fault was named in one (FINDINGS N21)
+        # A reviewer's remark on one line of code is kept apart; SGLang's cache fault was named in one
         said += _gh(["api", f"repos/{repo}/pulls/{number}/comments?per_page=100"])
     return said
 

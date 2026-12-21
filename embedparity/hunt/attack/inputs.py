@@ -13,7 +13,7 @@ NATURAL = 500
 PER_FAMILY = 20
 PREFIX_GROUPS, PREFIX_SIZE = 40, 4
 LONG_WORD_CHARS = 2000
-# DESIGN-HUNT section 5: six fixed Unicode blocks, as inclusive code-point ranges
+# Six fixed Unicode blocks, as inclusive code-point ranges
 BLOCKS: dict[str, tuple[tuple[int, int], ...]] = {
     "latin1": ((0xC0, 0xD6), (0xD8, 0xF6), (0xF8, 0xFF)),
     "cjk": ((0x4E00, 0x9FFF),),

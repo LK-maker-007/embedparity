@@ -16,7 +16,7 @@ silence="${WATCH_SILENCE:-900}"
 rx_min="${WATCH_RX_MIN:-1048576}"
 unreachable="${WATCH_UNREACHABLE:-1200}"
 after_end="${WATCH_AFTER_END:-3600}"
-# A failed launch holds the box for a fix; with no relaunch within this long, the box is ended (DESIGN-HUNT 14.22)
+# A failed launch holds the box for a fix; with no relaunch within this long, the box is ended
 hold_limit="${WATCH_HOLD_LIMIT:-1800}"
 base="${WATCH_LOCAL_BASE:-/home/riftuser}"
 if ! [[ "$instance" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
