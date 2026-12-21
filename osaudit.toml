@@ -78,6 +78,14 @@ reason = "the HTTP status code for success"
 [[numbers.allow]]
 value = "4090"
 reason = "part of a GPU model name, RTX 4090"
+file = "paper/main.tex"
+line = 79
+
+[[numbers.allow]]
+value = "4090"
+reason = "part of a GPU model name, RTX 4090"
+file = "paper/main.tex"
+line = 105
 
 [[numbers.allow]]
 value = "8.9"
