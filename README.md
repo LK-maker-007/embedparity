@@ -16,7 +16,7 @@ A silent bug returns HTTP 200 with a wrong vector. Nothing in a log shows it; se
 
 ## What is written by hand
 
-The hunter's code holds no check written for a known bug, and no list of models or search words. The models it adds come from a rule over the Hub's 1,000 most-downloaded embedding models (`python -m embedparity.hunt cover`); seven pinned before that rule existed were chosen by hand, each with its reason in `results/pins/hunt.json`. These parts were also written by people, and each is fixed before any run:
+The hunter's code holds no check written for a known bug, and no list of models or search words. The models it adds come from a rule over the Hub's 1,000 most-downloaded embedding models (`python -m embedparity.hunt cover`); seven pinned before that rule existed were chosen by hand, each with its reason in `results/pins/hunt.json`. These parts are also set by hand, and each is fixed before any run:
 
 - the input families (natural text, lengths around the limit, scripts, special tokens, shared prefixes) and the seven mutation operators;
 - the words that pick which of an engine's flags to try, and the words `cache`, `prefix` and `chunk` that mark a switch;

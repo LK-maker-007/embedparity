@@ -60,11 +60,11 @@ cite = "pape2026silent"
 
 [[numbers.allow]]
 value = "-4"
-reason = "the exponent of vLLM's own parity tolerance, 5e-4, read in its test code at the pinned release"
+reason = "the exponent of vLLM's own parity tolerance, 5e-4, read in its test code at commit 7d183981 (main, 2026-12-10)"
 
 [[numbers.allow]]
 value = "-5"
-reason = "the exponent of SGLang's own cosine tolerance, 1e-5, read in its test code at the pinned release"
+reason = "the exponent of SGLang's own cosine tolerance, 1e-5, read in its test code at commit 7b45c744 (main, 2026-12-10)"
 
 [[numbers.allow]]
 value = "64"

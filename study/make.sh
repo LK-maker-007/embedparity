@@ -30,6 +30,9 @@ harm=results/hunt/harm/laptop/minilm-l6/tei/pooling=cls-hub/harm.json
 words=(results/hunt/paths/laptop/minilm-l6/llamacpp/run.json results/hunt/paths/laptop/minilm-l6/ollama/run.json)
 cache=findings/known/sglang-qwen3-06b-P-alone-9f478e87056d/finding.json
 limit=findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json
+special=findings/no-report-found/tei-mpnet-R-00a9d1c911c6/finding.json
+bfloat16=findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json
 "$osaudit" run --input results/pins/cover.json --input "$harm" --input "${words[0]}" --input "${words[1]}" \
-    --input "$cache" --input "$limit" -o study/results/facts.json -- "$py" study/facts.py \
-    --cover results/pins/cover.json --pooling-harm "$harm" --long-word "${words[@]}" --cache-finding "$cache" --limit-finding "$limit"
+    --input "$cache" --input "$limit" --input "$special" --input "$bfloat16" -o study/results/facts.json -- \
+    "$py" study/facts.py --cover results/pins/cover.json --pooling-harm "$harm" --long-word "${words[@]}" \
+    --cache-finding "$cache" --limit-finding "$limit" --special-finding "$special" --bfloat16-finding "$bfloat16"

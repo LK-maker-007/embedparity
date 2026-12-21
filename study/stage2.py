@@ -34,6 +34,17 @@ def findings(catalog: Path) -> list[dict[str, Any]]:
     for path in sorted(catalog.glob("*/*/finding.json")):
         entry = json.loads(path.read_text(encoding="utf-8"))
         shown = bool((entry.get("reproduce") or {}).get("shown"))
+        harm = []
+        for scored in entry.get("harm") or []:
+            if not isinstance(scored, dict):
+                continue
+            # A score by dot product, and the part of it the lengths alone explain, are tests of their own
+            dot = scored.get("dot_product") or {}
+            kinds = {"cosine": scored, "dot product": dot, "lengths alone": dot.get("lengths_alone") or {}}
+            for kind, test in kinds.items():
+                if test.get("p") is not None:
+                    change = test.get("mean_change")
+                    harm.append({"task": scored.get("task"), "kind": kind, "change": change, "p": test["p"]})
         out.append(
             {
                 "folder": path.parts[-3],
@@ -44,11 +55,7 @@ def findings(catalog: Path) -> list[dict[str, Any]]:
                 "oracle": entry["oracle"],
                 "proven": shown,
                 "cause": (entry.get("imitate") or {}).get("cause"),
-                "harm": [
-                    {"task": h.get("task"), "change": h.get("mean_change"), "p": h["p"]}
-                    for h in entry.get("harm") or []
-                    if isinstance(h, dict) and h.get("p") is not None
-                ],
+                "harm": harm,
             }
         )
     return out
@@ -66,9 +73,15 @@ def main() -> None:
     # Every harm test of every finding is one family; tests that share a served run are not independent
     tests = {f"{row['id']}/{i}": h["p"] for row in rows for i, h in enumerate(row["harm"])}
     adjusted = holm(tests, len(tests))
+    lowest = min(((h["p"], row, h) for row in rows for h in row["harm"]), key=lambda t: t[0], default=None)
+    at = None
+    if lowest:
+        _, row, test = lowest
+        at = f"{row['engine']} {row['model']} {test['task']} {test['kind']}"
     summary = {
         "harm_tests": len(tests),
-        "harm_min_p": min(tests.values(), default=None),
+        "harm_min_p": lowest[0] if lowest else None,
+        "harm_min_at": at,
         "harm_below_after_holm": sum(p < 0.05 for p in adjusted.values()),
         "findings": len(rows),
         "proven": sum(row["proven"] for row in rows),
@@ -95,7 +108,7 @@ def main() -> None:
             "HuntKnown": summary["by_verdict"]["known"],
             "HuntNotRead": summary["by_verdict"]["not-read"],
             "HuntHarmTests": summary["harm_tests"],
-            "HuntHarmMinP": f"{summary['harm_min_p']:.2f}" if tests else "?",
+            "HuntHarmMinP": f"{summary['harm_min_p']:.2g}" if tests else "?",
             "HuntHarmHolmBelow": summary["harm_below_after_holm"],
         }
         args.macros.write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()), encoding="utf-8")
