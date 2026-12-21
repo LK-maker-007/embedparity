@@ -21,10 +21,24 @@
   "llamacpp": 512,
   "scifact_change": 0.009063412876586015
  },
+ "special_token": {
+  "text": "</s>",
+  "cosine": 0.9988144432158317,
+  "separates": [
+   "files=without-exports"
+  ]
+ },
+ "bfloat16_earlier_run": {
+  "scifact_change": -0.0006901894735988702,
+  "p": 0.0625
+ },
  "printed": {
   "coverage_share": 0.9565,
   "length_change": 0.0091,
-  "pooling_p": 0.83
+  "pooling_p": 0.83,
+  "special_cosine": 0.9988,
+  "bfloat16_earlier_change": -0.0007,
+  "bfloat16_earlier_p": 0.06
  },
  "provenance": {
   "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
@@ -41,7 +55,11 @@
    "--cache-finding",
    "findings/known/sglang-qwen3-06b-P-alone-9f478e87056d/finding.json",
    "--limit-finding",
-   "findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json"
+   "findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json",
+   "--special-finding",
+   "findings/no-report-found/tei-mpnet-R-00a9d1c911c6/finding.json",
+   "--bfloat16-finding",
+   "findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json"
   ],
   "cwd": ".",
   "inputs": [
@@ -68,10 +86,18 @@
    {
     "path": "findings/no-report-found/llamacpp-minilm-l6-R-1214f180f8c3/finding.json",
     "sha256": "358d7da72249f2d9315cf0abb4c00e3c75195fc3eb8f4cce2468fa06299b2f84"
+   },
+   {
+    "path": "findings/no-report-found/tei-mpnet-R-00a9d1c911c6/finding.json",
+    "sha256": "180a3cb3f9fae6598b1af7010caf8d54243a762180126afb67b13ad83dd60dfe"
+   },
+   {
+    "path": "findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json",
+    "sha256": "780865aed6dc3c6c6b527afdcf007f77ff293810a1413e0fe68a71fca344dfb1"
    }
   ],
-  "commit": "f1fc331c8abbfae1b4c3198131fe2b746a054260",
-  "now": "2026-12-20T23:36:09+00:00",
+  "commit": "7e1e3f094d42180fcb1cc276531ba58a2a25f6f6",
+  "now": "2026-12-21T08:22:15+00:00",
   "osaudit": "0.8.2"
  }
 }
