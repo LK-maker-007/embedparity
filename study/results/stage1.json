@@ -907,7 +907,7 @@
    },
    {
     "path": "results/pins/hunt.json",
-    "sha256": "73fe5a081efe5d3049e55e360ca8f46cab03cca4c91b7b73dd1e66b8c96e652b"
+    "sha256": "771d9f21f7e8c596880a1bff59fbe7b790def91499cfd3e70040a0de80b5bd54"
    },
    {
     "path": "results/box-2026-12-17-embedparity-hunt-2026-12-17/results/hunt/runs/box/gemma300/sglang/default/run.json",
@@ -1158,8 +1158,8 @@
     "sha256": "9b0c64ac85e958e68bab37c7852cb8dc43655c739ec86b83620deeba07694645"
    }
   ],
-  "commit": "b7b694b78de854891dbac7c1023ec2f0cbd4f1ae",
-  "now": "2026-12-21T09:45:52+00:00",
+  "commit": "a212becae7752d7d84562b49284079522cddfce7",
+  "now": "2026-12-21T09:59:25+00:00",
   "osaudit": "0.8.2"
  }
 }

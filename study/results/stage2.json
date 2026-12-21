@@ -107,8 +107,8 @@
     "sha256": "87bcfba04c6210e4cb5ea60a14add52999f22de1089c5a4cce8000c3ab9f7443"
    }
   ],
-  "commit": "b7b694b78de854891dbac7c1023ec2f0cbd4f1ae",
-  "now": "2026-12-21T09:45:56+00:00",
+  "commit": "a212becae7752d7d84562b49284079522cddfce7",
+  "now": "2026-12-21T09:59:29+00:00",
   "osaudit": "0.8.2"
  }
 }
