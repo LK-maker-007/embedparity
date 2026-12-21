@@ -24,8 +24,8 @@
   "cwd": ".",
   "inputs": [],
   "no_input": "the settings are constants in the code the instrument imports",
-  "commit": "013224c0105a63f59ab197752c1b0263cb82425f",
-  "now": "2026-12-21T09:10:48+00:00",
+  "commit": "b7b694b78de854891dbac7c1023ec2f0cbd4f1ae",
+  "now": "2026-12-21T09:46:00+00:00",
   "osaudit": "0.8.2"
  }
 }
