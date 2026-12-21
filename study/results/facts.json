@@ -32,13 +32,36 @@
   "scifact_change": -0.0006901894735988702,
   "p": 0.0625
  },
+ "reproduction": {
+  "tolerance": 0.002,
+  "models": 10,
+  "within": 8,
+  "missed": {
+   "bge-base": {
+    "gap": -0.0030600000000000627,
+    "bfloat16_gap": 0.00022999999999995246,
+    "bfloat16_closer": true
+   },
+   "me5-large": {
+    "gap": 0.0022400000000000198,
+    "bfloat16_gap": 0.0014399999999999968,
+    "bfloat16_closer": true
+   }
+  },
+  "both_harnesses": 6,
+  "largest_gap_between_harnesses": 0.0
+ },
  "printed": {
   "coverage_share": 0.9565,
   "length_change": 0.0091,
   "pooling_p": 0.83,
   "special_cosine": 0.9988,
   "bfloat16_earlier_change": -0.0007,
-  "bfloat16_earlier_p": 0.06
+  "bfloat16_earlier_p": 0.06,
+  "reproduction_gaps": {
+   "bge-base": 0.0031,
+   "me5-large": 0.0022
+  }
  },
  "provenance": {
   "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
@@ -59,7 +82,39 @@
    "--special-finding",
    "findings/no-report-found/tei-mpnet-R-00a9d1c911c6/finding.json",
    "--bfloat16-finding",
-   "findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json"
+   "findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json",
+   "--reproduction",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/arctic-l2/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-base/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-large/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-m3/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-small/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/granite-r2/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/me5-large/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/me5-small/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/minilm-l6/tei/run.json",
+   "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/pmpnet/tei/run.json",
+   "--hunt-scores",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-0/results/hunt/default/box/bge-m3/vllm/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-0/results/hunt/default/box/nomic-embed-text-v1-5/tei/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-1/results/hunt/default/box/nomic-embed-text-v1-5/vllm/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-2/results/hunt/default/box/minilm-l6/tei/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-2/results/hunt/default/box/qwen3-06b/tei/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/granite-r2/llamacpp/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/granite-r2/tei/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/minilm-l6/llamacpp/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/minilm-l6/vllm/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/qwen3-06b/sglang/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-4/results/hunt/default/box/bge-base/llamacpp/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-4/results/hunt/default/box/granite-r2/vllm/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-4/results/hunt/default/box/qwen3-06b/vllm/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-6/results/hunt/default/box/nomic-embed-text-v1-5/llamacpp/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/bge-large/llamacpp/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/bge-small/llamacpp/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/gte-large-en-v1-5/tei/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/gte-ml/tei/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/mpnet/tei/score.json",
+   "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/qwen3-06b/llamacpp/score.json"
   ],
   "cwd": ".",
   "inputs": [
@@ -94,10 +149,130 @@
    {
     "path": "findings/no-report-found/sglang-qwen3-06b-N-2ae4841bb501/finding.json",
     "sha256": "780865aed6dc3c6c6b527afdcf007f77ff293810a1413e0fe68a71fca344dfb1"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/arctic-l2/tei/run.json",
+    "sha256": "f69f7dc3d4bf345a49b0ddefa51c4bbf9fb0a9497d8e413645dfa4b816d76404"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-base/tei/run.json",
+    "sha256": "1aaccd1e8902c44265f74d2e79da5e325a0261110768a2a2525c3e1fc887bf0f"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-large/tei/run.json",
+    "sha256": "0bf654b37e31005f4a07324d552be94d9c0ef9a88f116f65d90919d168b72f5e"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-m3/tei/run.json",
+    "sha256": "370c2e0cc9ab3ccbda658ba372e668cffc2b7a4f5471c1498993e6bb884f9b73"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/bge-small/tei/run.json",
+    "sha256": "0fa5e2cce1ddfb2ef82657342a6892bfd5a8d991663f172a48ba994d8a2b4690"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/granite-r2/tei/run.json",
+    "sha256": "a551c0734c695bf0cbfd1c0d5bab24baf47012238b10c20489c8b278fbe826e9"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/me5-large/tei/run.json",
+    "sha256": "d13afc60b0f07853a61be63f6fcff655d09045c4c87924710ba31b4391f8d08a"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/me5-small/tei/run.json",
+    "sha256": "a5bb4e8db223bedd629117799147a2c092215f0aadbf131054bf6170862cb4f3"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/minilm-l6/tei/run.json",
+    "sha256": "ed10364037b1f1f7c1b0b96d8890ccade570b0ad52b5c832911eaaab0d423fe2"
+   },
+   {
+    "path": "results/box-2026-12-16-embedparity-phase3-2026-12-16-tei/results/phase3/pmpnet/tei/run.json",
+    "sha256": "08ec55c4cc6c127e84eaf5cbad764f0709995608ddfda8638ebe34361347df67"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-0/results/hunt/default/box/bge-m3/vllm/score.json",
+    "sha256": "619bc1a68e7b63e9fee6e0536a9c2687b0e7092eee50a7223d1204dc0827ce32"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-0/results/hunt/default/box/nomic-embed-text-v1-5/tei/score.json",
+    "sha256": "3a301c85aff62c1a9fa36010ac0f7ee6ed7e9954470e8997bf3851c69c572fe6"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-1/results/hunt/default/box/nomic-embed-text-v1-5/vllm/score.json",
+    "sha256": "2f08eae01ceb72c0fecfd640638e5cb8f5b81cb8b3509897abd2b793bf8faa7b"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-2/results/hunt/default/box/minilm-l6/tei/score.json",
+    "sha256": "e8484074a914ceca1ff543efaa4f5a59b93d52cb35a3afc8147cbc192289de10"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-2/results/hunt/default/box/qwen3-06b/tei/score.json",
+    "sha256": "5431eda5285600777e7ef991302c1d19d4e5e75ff60a52acd1ecb98a9f2c3f3c"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/granite-r2/llamacpp/score.json",
+    "sha256": "784fa01e8f53be23cf7d752ecdcf95da8830bda535b0d1f6915d6ae512b9da16"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/granite-r2/tei/score.json",
+    "sha256": "8e4d4cbe0664f9ff378692cc79d002e0bedc252a9b15c605ad6fd2cbb447f823"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/minilm-l6/llamacpp/score.json",
+    "sha256": "34a0a926419c1e640ed9d14c1a145cf09d73f0800100596d1ba830d4612382fc"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/minilm-l6/vllm/score.json",
+    "sha256": "0184fa00d9d579eb76cc48c0aa10b1166ee1236930b6e736c338ba9e66c2ba2a"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-3/results/hunt/default/box/qwen3-06b/sglang/score.json",
+    "sha256": "4ba5792699120b018beaff8647b5423301bedd01bb69eeec333e6de328bacc82"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-4/results/hunt/default/box/bge-base/llamacpp/score.json",
+    "sha256": "25bf6fcf7105b42e293787efc1f11ea986693d9d5152e1538d4623340b3ebaf4"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-4/results/hunt/default/box/granite-r2/vllm/score.json",
+    "sha256": "c86f16dcf05af77c4ee8b837e4e3e26233f118d8b207cd6151b04911bcf9f676"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-4/results/hunt/default/box/qwen3-06b/vllm/score.json",
+    "sha256": "21191a77ed5b8e6a88c80a5c143f8419de1b9c788f1243a16c9658a02f2771a4"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-6/results/hunt/default/box/nomic-embed-text-v1-5/llamacpp/score.json",
+    "sha256": "98ba81eae7c37d09681f4f29eeab1cccaafb61c04ab9e43c6679e27998f87f67"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/bge-large/llamacpp/score.json",
+    "sha256": "f4dda7155e3ff9eaa28f5836e0b5c9ec727a5051bebbfe68af2965cc6c5cf324"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/bge-small/llamacpp/score.json",
+    "sha256": "192e09b9e677589b8cecb1c9ab89679c2d1644c262270847a7ee8aad05891be8"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/gte-large-en-v1-5/tei/score.json",
+    "sha256": "174e823d3e467cd93e670fef75be4515da28d4caa8e621d556fe89f77ab5bed6"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/gte-ml/tei/score.json",
+    "sha256": "6cb60928593a50813a2142d19cde59ebb9a543e5fb8e0cb2d6afd9b101cb00f6"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/mpnet/tei/score.json",
+    "sha256": "affd891e5d729f4b3676232bf681f5b2efbb7b1586b390b9fef6425efdd371b4"
+   },
+   {
+    "path": "results/box-2026-12-20-embedparity-final-2026-12-20-7/results/hunt/default/box/qwen3-06b/llamacpp/score.json",
+    "sha256": "9b0c64ac85e958e68bab37c7852cb8dc43655c739ec86b83620deeba07694645"
    }
   ],
-  "commit": "7e1e3f094d42180fcb1cc276531ba58a2a25f6f6",
-  "now": "2026-12-21T08:22:15+00:00",
+  "commit": "c4acad3eb38c60eec1d50407067e4a7e447a155e",
+  "now": "2026-12-21T08:46:10+00:00",
   "osaudit": "0.8.2"
  }
 }
