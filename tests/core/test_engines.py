@@ -130,7 +130,8 @@ def test_embed_sends_the_key_and_never_reports_it(stub: StubEngine) -> None:
 
 
 def _tokenizer(repo: str, revision: str):
-    return AutoTokenizer.from_pretrained(repo, revision=revision, local_files_only=True)
+    # Pinned revisions: a fresh machine fetches the same files the cache holds
+    return AutoTokenizer.from_pretrained(repo, revision=revision)
 
 
 @pytest.mark.parametrize("pinned", [MINILM, E5], ids=["wordpiece", "sentencepiece"])
