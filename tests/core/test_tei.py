@@ -20,6 +20,13 @@ ORT_FAILED_LINE = (
 )
 
 
+@pytest.fixture(autouse=True)
+def laptop_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The memory guard reads this machine's RAM; a 7 GiB CI runner would refuse the 8 GB default before the test runs
+    pages = {"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 16 * 2**30 // 4096}
+    monkeypatch.setattr(tei.os, "sysconf", lambda name: pages[name])
+
+
 class StubTei:
     def __init__(self) -> None:
         self.unhealthy = 2

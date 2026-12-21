@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -167,11 +168,13 @@ def test_the_command_line_takes_exactly_one_command() -> None:
 
 
 def test_limit_cpus_pins_the_process_and_torch() -> None:
-    script = "import os, torch; from embedparity.v1.calibrate import limit_cpus; limit_cpus((0, 1, 2, 3)); "
+    # Two CPUs the machine has, so a two-core CI runner can pin them too
+    cpus = sorted(os.sched_getaffinity(0))[:2]
+    script = f"import os, torch; from embedparity.v1.calibrate import limit_cpus; limit_cpus({tuple(cpus)}); "
     script += "print(sorted(os.sched_getaffinity(0)), torch.get_num_threads())"
     output = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True).stdout
 
-    assert output.strip() == "[0, 1, 2, 3] 4"
+    assert output.strip() == f"{cpus} {len(cpus)}"
 
 
 def test_machine_settings_default_to_the_laptop_and_parse_cpu_lists() -> None:
