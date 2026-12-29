@@ -122,6 +122,14 @@ reason = "a pull request number of SGLang"
 [[numbers.allow]]
 value = "50179"
 reason = "a pull request number of SGLang"
+file = "paper/main.tex"
+line = 135
+
+[[numbers.allow]]
+value = "50179"
+reason = "a pull request number of SGLang"
+file = "paper/main.tex"
+line = 137
 
 [[numbers.allow]]
 value = "52221"
@@ -169,3 +177,7 @@ reason = "an issue number of llama.cpp, the report we filed"
 [[numbers.allow]]
 value = "60159"
 reason = "an issue number of SGLang, the report we filed"
+
+[[numbers.allow]]
+value = "50674"
+reason = "an issue number of transformers"
